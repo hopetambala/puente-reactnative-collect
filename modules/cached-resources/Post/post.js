@@ -8,22 +8,38 @@ import { fulfillWithTimeLimit, generateRandomID } from "@modules/utils";
 
 const POST_TIMEOUT_MS = 15000;
 
+/**
+ * Posts a record online under the local id the phone gave it. Returns the saved
+ * record, or null when the save can't be confirmed (a timeout, an error, or no
+ * value), in which case the caller keeps the record in the offline queue.
+ *
+ * The local id travels as `objectIdOffline`, the key Cloud Code de-duplicates
+ * on. A post that timed out may still have landed; when the queued copy syncs,
+ * Cloud Code finds that record and returns it instead of saving a second one.
+ */
+const postOnline = async (post, postParams, localId) => {
+  const result = await fulfillWithTimeLimit(
+    POST_TIMEOUT_MS,
+    post({
+      ...postParams,
+      localObject: { ...postParams.localObject, objectIdOffline: localId },
+    }),
+    null
+  );
+  if (result.timedOut || result.error || !result.value) return null;
+  return result.value;
+};
+
 const postIdentificationForm = async (postParams) => {
+  const localId = `PatientID-${generateRandomID()}`;
   const isConnected = await checkOnlineStatus();
   if (isConnected) {
-    const result = await fulfillWithTimeLimit(
-      POST_TIMEOUT_MS,
-      postObjectsToClass(postParams),
-      null
-    );
-    if (result.timedOut) throw new Error("postIdentificationForm timed out");
-    if (result.error) throw result.error;
-    if (!result.value) throw new Error("postIdentificationForm returned null");
-    return JSON.parse(JSON.stringify(result.value));
+    const saved = await postOnline(postObjectsToClass, postParams, localId);
+    if (saved) return JSON.parse(JSON.stringify(saved));
   }
 
   const offlineResidentIdForms = await getData("offlineIDForms");
-  const localObject = { ...postParams.localObject, objectId: `PatientID-${generateRandomID()}` };
+  const localObject = { ...postParams.localObject, objectId: localId };
   // isOfflineLocal is on idParams (queue routing), NOT inside localObject —
   // Cloud Code reads only form.localObject so this never reaches Parse on sync.
   const idParams = { ...postParams, localObject, isOfflineLocal: true };
@@ -44,20 +60,14 @@ const postIdentificationForm = async (postParams) => {
  *********************************************** */
 
 const postAssetForm = async (postParams) => {
+  const localId = `AssetID-${generateRandomID()}`;
   const isConnected = await checkOnlineStatus();
   if (isConnected) {
-    const result = await fulfillWithTimeLimit(
-      POST_TIMEOUT_MS,
-      postObjectsToClass(postParams),
-      null
-    );
-    if (result.timedOut) throw new Error("postAssetForm timed out");
-    if (result.error) throw result.error;
-    if (!result.value) throw new Error("postAssetForm returned null");
-    return JSON.parse(JSON.stringify(result.value));
+    const saved = await postOnline(postObjectsToClass, postParams, localId);
+    if (saved) return JSON.parse(JSON.stringify(saved));
   }
   const offlineData = await getData("offlineAssetIDForms");
-  const localObject = { ...postParams.localObject, objectId: `AssetID-${generateRandomID()}` };
+  const localObject = { ...postParams.localObject, objectId: localId };
   const assetIdParams = { ...postParams, localObject, isOfflineLocal: true };
 
   const existing = offlineData ?? [];
@@ -65,18 +75,21 @@ const postAssetForm = async (postParams) => {
   return { ...localObject, isOfflineLocal: true };
 };
 
-const postSupplementaryFormBase = async (postParams, { offlineKey, fnName }) => {
+const postSupplementaryFormBase = async (postParams, { offlineKey }) => {
+  // Never re-key a record that already carries one, or a re-queue would
+  // defeat the dedupe it exists for.
+  const localId = postParams?.localObject?.objectId ?? `SupID-${generateRandomID()}`;
   const isConnected = await checkOnlineStatus();
   if (isConnected && postParams?.parseParentClassID && !postParams?.isOfflineLocal) {
-    const result = await fulfillWithTimeLimit(
-      POST_TIMEOUT_MS,
-      postObjectsToClassWithRelation(postParams),
-      null
+    // Online, the id goes as objectIdOffline: Parse rejects an objectId it
+    // does not know.
+    const { objectId, ...onlineObject } = postParams.localObject ?? {}; // eslint-disable-line no-unused-vars
+    const saved = await postOnline(
+      postObjectsToClassWithRelation,
+      { ...postParams, localObject: onlineObject },
+      localId
     );
-    if (result.timedOut) throw new Error(`${fnName} timed out`);
-    if (result.error) throw result.error;
-    if (!result.value) throw new Error(`${fnName} returned null`);
-    return result.value;
+    if (saved) return saved;
   }
 
   // Stamp a local id before queueing. A partially-failed sync leaves the WHOLE
@@ -86,21 +99,14 @@ const postSupplementaryFormBase = async (postParams, { offlineKey, fnName }) => 
   // (2026-07-16). Without a stamp there is no idempotency key, and a retry
   // creates a DUPLICATE health record — one more on every further retry.
   //
-  // Offline branch only: posting online sends localObject straight to Parse,
-  // which rejects an objectId it does not know.
   const supForms = await getData(offlineKey);
   const existing = supForms ?? [];
   const queued = {
     ...postParams,
-    localObject: {
-      ...postParams.localObject,
-      // Never re-key a record that already carries one, or a re-queue would
-      // defeat the dedupe it exists for.
-      objectId: postParams?.localObject?.objectId ?? `SupID-${generateRandomID()}`,
-    },
+    localObject: { ...postParams.localObject, objectId: localId },
   };
   await storeData([...existing, queued], offlineKey);
-  return queued;
+  return { ...queued, isOfflineLocal: true };
 };
 
 /** ***********************************************
@@ -115,7 +121,6 @@ const postSupplementaryFormBase = async (postParams, { offlineKey, fnName }) => 
 const postSupplementaryForm = (postParams) =>
   postSupplementaryFormBase(postParams, {
     offlineKey: "offlineSupForms",
-    fnName: "postSupplementaryForm",
   });
 
 /** ***********************************************
@@ -130,7 +135,6 @@ const postSupplementaryForm = (postParams) =>
 const postSupplementaryAssetForm = (postParams) =>
   postSupplementaryFormBase(postParams, {
     offlineKey: "offlineAssetSupForms",
-    fnName: "postSupplementaryAssetForm",
   });
 
 /**

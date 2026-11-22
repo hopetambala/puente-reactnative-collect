@@ -78,16 +78,78 @@ describe("postSupplementaryAssetForm", () => {
     ).resolves.not.toThrow();
   });
 
-  test("should throw when fulfillWithTimeLimit returns a null value, not silently return null", async () => {
+  test("queues the form when the online save returns no value, instead of losing it", async () => {
     checkOnlineStatus.mockResolvedValue(true);
     fulfillWithTimeLimit.mockResolvedValue({ timedOut: false, error: null, value: null });
+    storeData.mockClear();
 
-    await expect(
-      postSupplementaryAssetForm({
-        parseParentClassID: "SomeOther-123",
-        localObject: {},
-      })
-    ).rejects.toThrow();
+    const result = await postSupplementaryAssetForm({
+      parseParentClassID: "SomeOther-123",
+      localObject: {},
+    });
+
+    expect(result.isOfflineLocal).toBe(true);
+    expect(storeData).toHaveBeenCalledWith(expect.anything(), "offlineAssetSupForms");
+  });
+});
+
+// C21: an online save that can't be confirmed is queued, not lost. The phone
+// gives the record its local id BEFORE posting, sends it as objectIdOffline,
+// and queues the same record under that id. Cloud Code de-duplicates on it at
+// sync, so a post that landed without a reply is not saved twice.
+describe("online saves that can't be confirmed", () => {
+  const lastQueued = (key) => {
+    const call = storeData.mock.calls.filter((c) => c[1] === key).pop();
+    return call[0][call[0].length - 1];
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    checkOnlineStatus.mockResolvedValue(true);
+    getData.mockResolvedValue(null);
+    storeData.mockResolvedValue([]);
+    fulfillWithTimeLimit.mockImplementation(async (ms, task) => {
+      await task;
+      return { timedOut: true, value: null };
+    });
+    postObjectsToClass.mockResolvedValue({ id: "saved" });
+    postObjectsToClassWithRelation.mockResolvedValue({ id: "saved" });
+  });
+
+  it.each([
+    ["resident", postIdentificationForm, "offlineIDForms", /^PatientID-/],
+    ["asset", postAssetForm, "offlineAssetIDForms", /^AssetID-/],
+  ])("a %s posts with its local id and is queued under the same id", async (_, post, queue, prefix) => {
+    const result = await post({ parseClass: "SurveyData", localObject: { fname: "Ana" } });
+
+    const sent = postObjectsToClass.mock.calls[0][0].localObject;
+    expect(sent.objectIdOffline).toMatch(prefix);
+    expect(sent.objectId).toBeUndefined();
+    expect(lastQueued(queue).localObject.objectId).toEqual(sent.objectIdOffline);
+    expect(result.isOfflineLocal).toBe(true);
+  });
+
+  it("a supplementary form posts with its local id and is queued under the same id", async () => {
+    const result = await postSupplementaryForm({
+      parseClass: "Vitals",
+      parseParentClassID: "realParentId",
+      localObject: { heartRate: "70" },
+    });
+
+    const sent = postObjectsToClassWithRelation.mock.calls[0][0].localObject;
+    expect(sent.objectIdOffline).toMatch(/^SupID-/);
+    expect(sent.objectId).toBeUndefined();
+    expect(lastQueued("offlineSupForms").localObject.objectId).toEqual(sent.objectIdOffline);
+    expect(result.isOfflineLocal).toBe(true);
+  });
+
+  it("a confirmed save is returned and nothing is queued", async () => {
+    fulfillWithTimeLimit.mockResolvedValue({ timedOut: false, value: { objectId: "saved", fname: "Ana" } });
+
+    const result = await postIdentificationForm({ parseClass: "SurveyData", localObject: { fname: "Ana" } });
+
+    expect(result).toEqual({ objectId: "saved", fname: "Ana" });
+    expect(storeData).not.toHaveBeenCalled();
   });
 });
 
