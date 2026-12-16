@@ -146,6 +146,19 @@ export async function loadOrganizationScopeCached(organization, parseInstance) {
 /** Never offered to a new account: a junk bucket, not a partner. */
 const NON_SELECTABLE_SHORT_CODES = new Set(["internal-test"]);
 
+/**
+ * Whether a stored organization string is a name a person could have meant.
+ *
+ * Rejects blanks and a stringified object ("[object Object]"), which is what
+ * String() makes of a picker's option object. One signup did send that, and it
+ * became an Organization row that anyone picking it was filed under. Kept
+ * identical to isRealOrganizationName in Manage and cloudcode.
+ */
+export function isRealOrganizationName(name) {
+  if (typeof name !== "string" || name.trim() === "") return false;
+  return !/^\[object [A-Za-z]+\]$/.test(name.trim());
+}
+
 /** Cache key for the selectable names, separate from the alias-set cache. */
 export const ORGANIZATION_NAMES_CACHE_KEY = "organization_names";
 
@@ -181,7 +194,7 @@ export async function loadSelectableOrganizations(parseInstance) {
       .filter((r) => r.get("active") !== false)
       .filter((r) => !NON_SELECTABLE_SHORT_CODES.has(r.get("shortCode")))
       .map((r) => r.get("name"))
-      .filter(Boolean)
+      .filter(isRealOrganizationName)
       // Sorted for scanning, not insertion-ordered. Accent-aware because the
       // names are Spanish.
       .sort((a, b) => a.localeCompare(b, "es"));
@@ -191,7 +204,8 @@ export async function loadSelectableOrganizations(parseInstance) {
   } catch (error) {
     try {
       const cached = await getData(ORGANIZATION_NAMES_CACHE_KEY);
-      return cached || [];
+      // An older build may have cached a junk name before this filter existed.
+      return (cached || []).filter(isRealOrganizationName);
     } catch (cacheError) {
       return [];
     }
