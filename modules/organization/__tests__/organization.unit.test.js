@@ -165,6 +165,28 @@ describe("loadSelectableOrganizations", () => {
     expect(await loadSelectableOrganizations(Parse)).toEqual(["Live Org"]);
   });
 
+  it("omits an organization whose name is not a real name", async () => {
+    // A signup once sent an option object, which became an Organization named
+    // "[object Object]". Offered here, anyone who picks it is filed under no
+    // real organization. Same exclusion Manage's picker applies.
+    const Parse = parseStub([
+      rec("Puente", "puente"),
+      rec("[object Object]", "object-object"),
+      rec("   ", "blank"),
+    ]);
+
+    expect(await loadSelectableOrganizations(Parse)).toEqual(["Puente"]);
+  });
+
+  it("drops a junk name from a list cached before it was filtered", async () => {
+    // Offline, the list comes from the cache, which an older build may have
+    // written with the junk name in it.
+    getData.mockResolvedValue(["[object Object]", "Puente"]);
+    const Parse = parseStub([], { shouldThrow: true });
+
+    expect(await loadSelectableOrganizations(Parse)).toEqual(["Puente"]);
+  });
+
   it("omits the internal-test organization", async () => {
     // Same exclusion Manage's picker applies. It is a junk bucket, not a
     // partner, and offering it to a real signup is how records end up there.
