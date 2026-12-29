@@ -1,0 +1,9 @@
+Please focus on these changes:
+
+• While signed in, turn on airplane mode, fully close the app and reopen it. Confirm you are still signed in and can reach your queued forms.
+• With forms queued offline, reconnect and sync. Confirm every form uploads and a form linked to a resident stays linked to that resident.
+• On the sign-up screen, search for your organization. Confirm only real organization names are offered.
+• With VoiceOver on, move through the main buttons. Confirm each one is announced once and opens with a double tap.
+• Run a general smoke test: sign in, create a resident, complete a form, attach a photo or location when appropriate, and sync.
+
+When reporting an issue, include the device model, iOS version, organization, connection state, and exact steps to reproduce.

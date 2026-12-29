@@ -40,16 +40,12 @@ jobs:
             parseJavascriptKey: '${{ secrets.PARSE_JAVASCRIPT_KEY }}',
             parseServerUrl: 'https://parseapi.back4app.com/',
             taskyUrlApi: 'https://puente-tasky-dev.herokuapp.com/',
-            AWS_LAMBDA_URL: '${{ secrets.AWS_LAMBDA_URL }}',
-            cloudWatchLogging: {
-              logGroupName: 'puente-test-logs',
-              logStreamName: 'test-log-stream',
-              accessKeyId: '${{ secrets.AWS_CLOUDWATCH_ACCESSKEY_ID }}',
-              secretAccessKey: '${{ secrets.AWS_CLOUDWATCH_SECRET_ACCESS_KEY }}',
-              region: 'us-east-1'
-            }
+            AWS_LAMBDA_URL: '${{ secrets.AWS_LAMBDA_URL }}'
           };
           export default selectedEnv;" >> environment.js
+
+      - name: Check the app configuration
+        run: node scripts/check-client-config.js
 
       - name: Setup Node
         uses: actions/setup-node@v4

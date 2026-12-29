@@ -75,7 +75,7 @@ This project uses **EAS Build** for building and deploying to app stores. Native
 ### Configuration
 
 - **App Configuration**: `app.json` contains the main app configuration including bundle identifiers, permissions, and app metadata
-- **Environment Variables**: Sensitive values are stored in `environment.js` (not tracked in git)
+- **App Environments**: `environment.js` (not tracked in git) holds the client-side values for each environment. `yarn check:client-config` checks it
 - **EAS Configuration**: `eas.json` defines build profiles for development, preview, and production
 
 ### Version Management
@@ -135,7 +135,7 @@ notes directly through Apple's API without exposing those credentials in Git.
 3. Configure the project: `eas build:configure`
 4. Create required files from examples:
    - Copy `environment-example.js` to `environment.js`
-   - Fill in required API keys and secrets
+   - Fill in the client-side values for each environment
 5. Build: `eas build --platform all`
 
 ## Testing

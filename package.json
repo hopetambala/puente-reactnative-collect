@@ -1,6 +1,6 @@
 {
   "name": "puente-reactnative",
-  "version": "15.7.5",
+  "version": "15.7.6",
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
     "start": "expo start",
@@ -51,6 +51,8 @@
     "maestro": "node scripts/maestro-preflight.js && JAVA_HOME=/opt/homebrew/opt/openjdk PATH=/opt/homebrew/opt/openjdk/bin:$PATH maestro test -e PARSE_USERNAME=Test -e PARSE_PASSWORD=test",
     "lint:maestro": "node scripts/lint-maestro.js",
     "maestro:stability": "bash scripts/maestro-stability.sh",
+    "check:client-config": "node scripts/check-client-config.js",
+    "eas-build-pre-install": "node scripts/check-client-config.js",
     "lint:tokens": "node scripts/lint-tokens.js"
   },
   "jest": {

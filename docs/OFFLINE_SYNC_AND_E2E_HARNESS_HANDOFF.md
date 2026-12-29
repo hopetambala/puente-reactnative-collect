@@ -62,8 +62,8 @@ rm -f .parse.local                    # gitignored anyway
   `github.com/back4app/parse-cli/releases/download/release_3.3.1/b4a_mac_m1`.
 - **b4a needs BOTH `.parse.project` and `.parse.local`.** `b4a list` works
   without them; everything else says "Command must be run inside a Parse project."
-- App IDs are not secrets (they ship in the app binary). The master keys beside
-  them in `environment.js` are.
+- App IDs are not secrets (they ship in the app binary). `environment.js` holds
+  client-side values only.
 - **Never** `b4a deploy/rollback/develop/new/add` casually — `deploy` ships the
   working tree. Keep the pre-deploy download as your rollback reference.
 

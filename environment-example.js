@@ -1,50 +1,27 @@
 import Constants from "expo-constants";
 
+// Client-side values only; see `yarn check:client-config`.
 const ENV = {
   dev: {
     parseAppId: "exampleAppId",
     parseJavascriptKey: "exampleJavascriptKey",
     parseServerUrl: "https://parseapi.back4app.com/",
-    parseMasterKey: "exampleMasterKey",
     taskyUrlApi: "",
     AWS_LAMBDA_URL: "",
-    cloudWatchLogging: {
-      logGroupName: "puente-test-logs",
-      logStreamName: "test-log-stream",
-      accessKeyId: "",
-      secretAccessKey: "",
-      region: "us-east-1",
-    },
   },
   staging: {
     parseAppId: "exampleAppId",
     parseJavascriptKey: "exampleJavascriptKey",
     parseServerUrl: "https://parseapi.back4app.com/",
-    parseMasterKey: "exampleMasterKey",
     taskyUrlApi: "",
     AWS_LAMBDA_URL: "",
-    cloudWatchLogging: {
-      logGroupName: "puente-test-logs",
-      logStreamName: "test-log-stream",
-      accessKeyId: "",
-      secretAccessKey: "",
-      region: "us-east-1",
-    },
   },
   prod: {
     parseAppId: "exampleAppId",
     parseJavascriptKey: "exampleJavascriptKey",
     parseServerUrl: "https://parseapi.back4app.com/",
-    parseMasterKey: "exampleMasterKey",
     taskyUrlApi: "",
     AWS_LAMBDA_URL: "",
-    cloudWatchLogging: {
-      logGroupName: "puente-test-logs",
-      logStreamName: "test-log-stream",
-      accessKeyId: "",
-      secretAccessKey: "",
-      region: "us-east-1",
-    },
   },
 };
 

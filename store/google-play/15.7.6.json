@@ -1,0 +1,13 @@
+{
+  "releaseNotes": [
+    {
+      "language": "en-US",
+      "text": "The organization search on the sign-up screen now offers only real organization names. Includes maintenance and reliability improvements."
+    },
+    {
+      "language": "es-ES",
+      "text": "La búsqueda de organizaciones en la pantalla de registro ahora muestra solo nombres de organizaciones reales. Incluye mejoras de mantenimiento y fiabilidad."
+    }
+  ],
+  "contactEmail": "info@puente-dr.org"
+}
