@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-### [15.7.6](///compare/v15.7.5...v15.7.6) (2026-12-29)
+### [15.7.6](https://github.com/hopetambala/puente-reactnative-collect/compare/v15.7.5...v15.7.6) (2026-12-29)
 
 
 ### Pipeline Changes
@@ -35,7 +35,7 @@ All notable changes to this project will be documented in this file. See [standa
 * **release:** automate TestFlight notes via Apple API e2111d2
 * **release:** prevent submissions to closed iOS trains 669e1bb
 * **release:** validate and refresh Google Data Safety questionnaire 6f61fbd
-* **signup:** never offer "[object Object]" as an organization ([#656](undefined/undefined/undefined/issues/656)) aa014fa
+* **signup:** never offer "[object Object]" as an organization ([#656](https://github.com/hopetambala/puente-reactnative-collect/pull/656)) aa014fa
 
 ### [15.7.5](https://github.com/hopetambala/puente-reactnative-collect/compare/v15.7.4...v15.7.5) (2026-09-25)
 
