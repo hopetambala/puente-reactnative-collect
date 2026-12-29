@@ -67,6 +67,9 @@ jobs:
           ENVIRONMENT_JS: ${{ secrets.ENVIRONMENT_JS }}
         run: printf '%s' "$ENVIRONMENT_JS" > environment.js
 
+      - name: Check the app configuration
+        run: node scripts/check-client-config.js
+
       - name: Configure App Store Connect API key
         env:
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}

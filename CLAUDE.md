@@ -74,6 +74,9 @@ Config lives in `environment.js` (git-ignored, copy from `environment-example.js
 The example config points all three environments at `https://parseapi.back4app.com/`;
 a local dev setup may override `dev` to point at a local Parse server.
 
+`environment.js` holds client-side values only. `yarn check:client-config` enforces
+that; `metro.config.js` runs it too, so every way of bundling the app is covered.
+
 The mobile Parse SDK cannot use the Master Key — never use `masterKey` in app code.
 Use `equalTo`, `limit`, `find` on queries; never `distinct`.
 
@@ -415,8 +418,8 @@ nobody has to.
 
 ### `.easignore` is why gitignored files still reach the build
 
-`environment.js` is **deliberately** gitignored — credentials do not belong in
-git. It still reaches EAS because **`.easignore` exists, and when it does EAS
+`environment.js` is **deliberately** gitignored — it differs per developer and
+per environment. It still reaches EAS because **`.easignore` exists, and when it does EAS
 uses it INSTEAD of `.gitignore`** to decide what to upload. It does not exclude
 the file, so a local `eas build` ships it.
 
@@ -434,8 +437,8 @@ This is the single most misread thing about this repo's release setup:
 
 - **Local build** — `environment.js` is on disk, `.easignore` lets it through. Works.
 - **CI build** — the runner checks out from git, so the file is not on disk.
-  `release-ios.yml` writes it from the `ENVIRONMENT_JS` secret (PRODUCTION
-  credentials) before building. Any other workflow that builds needs the same
+  `release-ios.yml` writes it from the `ENVIRONMENT_JS` secret (the
+  production config) before building. Any other workflow that builds needs the same
   step, or it dies in the `Bundle JavaScript` phase with
   `Unable to resolve module ../../../environment`.
 
