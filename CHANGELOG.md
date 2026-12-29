@@ -2,6 +2,41 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [15.7.6](///compare/v15.7.5...v15.7.6) (2026-12-29)
+
+
+### Pipeline Changes
+
+* **release:** automate iOS delivery metadata e13df00
+* **release:** record the submitted iOS build number on master b29026c, closes #641
+* **release:** run CI on record-build PRs when RELEASE_PR_TOKEN is set 31c90d6, closes #642
+
+
+### New Features
+
+* **release:** automate exact Android promotion and store metadata 01b7558
+
+
+### Documentation Changes
+
+* **agents:** describe the CI iOS release for Claude, Codex, and Cursor e485cd7
+* **agents:** document releasing locally when Actions cannot run 853f29c
+* **release:** preserve Google reviewer access instructions 398e89d
+* **store:** record corrected health and reviewer declarations 11d64c2
+
+
+### Bug fixes
+
+* **a11y:** target the actionable shared button 7ccdaea
+* **auth:** restore offline sessions before selecting initial navigation 78ac42c
+* **auth:** restore opaque terms modal surface 96b814e
+* **qa:** assert both destinations of the shared consent gate faedda6
+* **qa:** dismiss Android search keyboard before tab navigation 283c4cb
+* **release:** automate TestFlight notes via Apple API e2111d2
+* **release:** prevent submissions to closed iOS trains 669e1bb
+* **release:** validate and refresh Google Data Safety questionnaire 6f61fbd
+* **signup:** never offer "[object Object]" as an organization ([#656](undefined/undefined/undefined/issues/656)) aa014fa
+
 ### [15.7.5](https://github.com/hopetambala/puente-reactnative-collect/compare/v15.7.4...v15.7.5) (2026-09-25)
 
 ### User-facing changes
