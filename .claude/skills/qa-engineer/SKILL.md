@@ -183,12 +183,14 @@ it with `waitForAnimationToEnd`. Safe during animation: `tapOn: point:`,
 `waitForAnimationToEnd`, `takeScreenshot`, and `extendedWaitUntil visible: id:`
 (membership, not geometry). Unsafe: `tapOn:` by id or text.
 
-**`clearState: true` empties the consent screen's accessibility tree.** It holds
-only status-bar elements while the screen is fully rendered. Reproduced in two
-flows; not timing — a 15s membership wait still times out. This is an **app
-bug** (VoiceOver cannot read the consent gate of a health app), tracked
-separately; `give-consent.yaml` copes with a documented fallback. Do not "fix"
-it by sprinkling coordinates elsewhere.
+**A full-screen dimming view must set `accessibilityViewIsModal`.** Until the
+coachmark backdrop did, `clearState: true` emptied the consent screen's
+accessibility tree while the screen was fully rendered. iOS infers that an
+untagged full-screen translucent view is modal and caches that on the native
+view; React Native recycles the view, and it hides whatever it lands beside.
+Only a fresh install shows coachmarks, so only `clearState` runs hit it. If a
+screen ever holds nothing but status-bar elements again, look for a new
+backdrop without the prop before reaching for coordinates.
 
 **Coachmarks cover the tab bar.** They render at the bottom, so a tap aimed at a
 tab hits the coachmark. `open-tab.yaml` clears them before *and* after.

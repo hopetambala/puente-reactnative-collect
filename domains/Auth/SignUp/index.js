@@ -282,6 +282,7 @@ export default function SignUp({ navigation }) {
                       its suggestion list opens exactly where the keyboard is. */}
                   <View onLayout={measureOrganizationField}>
                   <Autofill
+                    testID="signup-organization"
                     parameter="organization"
                     formikProps={formikProps}
                     formikKey="organization"

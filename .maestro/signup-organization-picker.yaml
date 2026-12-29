@@ -39,13 +39,57 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 ---
 - launchApp:
     clearState: false
-- tapOn: "Sign Up!"
-- assertVisible: "Organization"
+# READINESS GATE. A new install opens on onboarding, and a cold dev client is
+# still loading its bundle, so wait for whichever first screen turns up.
+- extendedWaitUntil:
+    visible: "Skip|Omitir|Sign Up!|¡?Regístrate!"
+    timeout: 60000
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Skip|Omitir"
+    commands:
+      - tapOn: "Skip|Omitir"
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Sign Up!|¡?Regístrate!"
+    timeout: 20000
+- tapOn: "Sign Up!|¡?Regístrate!"
+- waitForAnimationToEnd
+
+# Sign Up focuses First Name, so the software keyboard opens over Organization,
+# the last field. Maestro counts a field behind the keyboard as visible, and a
+# tap there presses a key instead. Scroll until the field is in the middle of
+# the screen, above the keyboard. `hideKeyboard` does not help: it lands on
+# Email. A simulator with a hardware keyboard connected hides all of this.
+- scrollUntilVisible:
+    element:
+      id: "signup-organization"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- waitForAnimationToEnd
 - takeScreenshot: .claude/screenshots/signup-org-01-empty
-- tapOn: "Organization"
+- tapOn:
+    id: "signup-organization"
+- waitForAnimationToEnd
 - inputText: "Pu"
-- assertVisible: "Puente"
+# The text must be in THIS field. When the tap missed, it went to First Name.
+- extendedWaitUntil:
+    visible:
+      id: "signup-organization"
+      text: "Pu"
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "^Puente$"
+    timeout: 20000
 - takeScreenshot: .claude/screenshots/signup-org-02-suggestions
 # The whole point: a suggestion that is visible must be selectable.
-- tapOn: "Puente"
+- tapOn: "^Puente$"
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible:
+      id: "signup-organization"
+      text: "Puente"
+    timeout: 10000
 - takeScreenshot: .claude/screenshots/signup-org-03-selected
