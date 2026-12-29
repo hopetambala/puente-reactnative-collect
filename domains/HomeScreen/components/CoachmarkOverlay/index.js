@@ -199,6 +199,9 @@ function CoachmarkTip({
  * - The overlay automatically handles AsyncStorage persistence and won't show twice
  * - X button in header always dismisses immediately
  * - Single-tip mode shows one "Got it" button; multi-step shows "Next" and "Got it"
+ * - The backdrop must declare `accessibilityViewIsModal`. Without it, iOS infers that a
+ *   full-screen translucent view is modal and remembers that on the native view. React Native
+ *   recycles that view, and the screen that receives it disappears from VoiceOver.
  */
 export function CoachmarkOverlay({ seenKey, icon, title, description, steps, onComplete }) {
   const [visible, setVisible] = useState(false);
@@ -254,6 +257,7 @@ export function CoachmarkOverlay({ seenKey, icon, title, description, steps, onC
         <Animated.View
           entering={FadeIn.duration(300)}
           exiting={FadeOut.duration(200)}
+          accessibilityViewIsModal
           style={styles.backdrop}
         >
           <View style={styles.tipContainer}>
@@ -274,6 +278,7 @@ export function CoachmarkOverlay({ seenKey, icon, title, description, steps, onC
         <Animated.View
           entering={FadeIn.duration(300)}
           exiting={FadeOut.duration(200)}
+          accessibilityViewIsModal
           style={styles.backdrop}
         >
           <View style={styles.tipContainer}>

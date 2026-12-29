@@ -89,6 +89,9 @@ function AutoFill(props) {
     // keyboard. The component cannot do this itself: it does not own the
     // ScrollView and does not know where on the form it sits.
     onFocus,
+    // Optional. The same handle on whichever input renders: the autocomplete,
+    // or the free-text field it falls back to.
+    testID,
   } = props;
 
   const [fields, setFields] = useState([]);
@@ -236,6 +239,7 @@ function AutoFill(props) {
       {!values && (
         <Animated.View style={focusLiftStyle}>
           <TextInput
+            testID={testID}
             label={translatedLabel.length > 40 ? "" : translatedLabel}
             onChangeText={formikProps.handleChange(formikKey)}
             onBlur={(e) => {
@@ -252,6 +256,7 @@ function AutoFill(props) {
       {values && Platform.OS === "ios" && (
         <Animated.View style={focusLiftStyle}>
           <Autocomplete
+            testID={testID}
             autoCapitalize="none"
             autoCorrect={false}
             containerStyle={styles.autocompleteContainer}
@@ -288,6 +293,7 @@ function AutoFill(props) {
       {values && Platform.OS === "android" && (
         <Animated.View style={focusLiftStyle}>
           <Autocomplete
+            testID={testID}
             autoCapitalize="none"
             autoCorrect={false}
             containerStyle={styles.autocompleteContainer}

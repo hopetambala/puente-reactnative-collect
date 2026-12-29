@@ -181,11 +181,14 @@ type conflict** (a field saved first as a Number, then sent as a String), which
 is a realistic candidate — it refuses one record while its neighbours are fine.
 **Not confirmed** as the actual field trigger.
 
-### 4. GDPR consent screen invisible to VoiceOver on `clearState` — UNFIXED
+### 4. GDPR consent screen invisible to VoiceOver on `clearState` — FIXED
 
-Pre-existing. The a11y tree holds only status-bar elements while the screen
-renders fully. `.maestro/subflows/give-consent.yaml` copes with a documented
-coordinate fallback. First suspect is the paper `Portal`/`Modal` in `TermsModal`.
+The a11y tree held only status-bar elements while the screen rendered fully.
+The cause was not `TermsModal`. iOS treated the first-run coachmark's dimming
+backdrop as modal and cached that on the native view; React Native then recycled
+the view as an empty `Portal` wrapper beside the app, which hid everything else.
+`CoachmarkOverlay` now sets `accessibilityViewIsModal` on its backdrop, so React
+Native resets the flag before the view is reused.
 
 ---
 
