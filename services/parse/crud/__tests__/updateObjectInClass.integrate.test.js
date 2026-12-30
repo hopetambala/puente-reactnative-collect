@@ -8,6 +8,7 @@
  */
 import { updateObjectInClass, uploadPhoto } from '@app/services/parse/crud';
 import hooks from '@app/test/hooks';
+import http from 'http';
 import { Parse } from 'parse/react-native';
 
 hooks();
@@ -183,10 +184,15 @@ describe('updateObjectInClass - INTEGRATION', () => {
       const resident = await new Parse.Query('SurveyData').get(testSurveyData.id, { useMasterKey: true });
       return resident.get('picture');
     };
-    const contentsOf = async (file) => {
-      const response = await fetch(file.url());
-      return Buffer.from(await response.arrayBuffer()).toString('base64');
-    };
+    // Plain HTTP: Expo's Jest setup replaces `fetch` from SDK 58 on.
+    const contentsOf = (file) =>
+      new Promise((resolve, reject) => {
+        http.get(file.url(), (response) => {
+          const chunks = [];
+          response.on('data', (chunk) => chunks.push(chunk));
+          response.on('end', () => resolve(Buffer.concat(chunks).toString('base64')));
+        }).on('error', reject);
+      });
 
     test('stores a new photo, replaces it with a later one, and keeps it through other edits', async () => {
       const photo = Buffer.from('first photo').toString('base64');

@@ -115,7 +115,8 @@ it("keeps the form open with the photo on it when the photo cannot be uploaded",
   fireEvent.changeText(screen.getByTestId("field-photoFile"), PHOTO);
   await save();
 
-  await waitFor(() => expect(alert).toHaveBeenCalledWith(I18n.t("submissionError.error")));
+  await waitFor(() => expect(alert).toHaveBeenCalled());
+  expect(alert.mock.calls[0][0]).toBe(I18n.t("submissionError.error"));
   expect(updatesSent()).toEqual([]);
   expect(goBack).not.toHaveBeenCalled();
   expect(screen.getByTestId("field-photoFile").props.value).toBe(PHOTO);
