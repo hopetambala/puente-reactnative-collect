@@ -115,6 +115,6 @@ export function ConfettiBurst() {
 
 const styles = StyleSheet.create({
   confettiContainer: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
 });

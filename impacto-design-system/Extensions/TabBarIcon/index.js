@@ -40,10 +40,10 @@ function TabBarIcon({ name, focused }) {
 
   return (
     <View style={{ width: ICON_SIZE, height: ICON_SIZE }}>
-      <Animated.View style={[StyleSheet.absoluteFillObject, inactiveIconStyle]}>
+      <Animated.View style={[StyleSheet.absoluteFill, inactiveIconStyle]}>
         <Ionicons name={name} size={ICON_SIZE} color={inactiveColor} />
       </Animated.View>
-      <Animated.View style={[StyleSheet.absoluteFillObject, activeIconStyle]}>
+      <Animated.View style={[StyleSheet.absoluteFill, activeIconStyle]}>
         <Ionicons name={activeIconName} size={ICON_SIZE} color={activeColor} />
       </Animated.View>
     </View>
