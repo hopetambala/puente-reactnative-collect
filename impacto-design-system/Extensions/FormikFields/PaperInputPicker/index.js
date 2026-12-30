@@ -610,6 +610,7 @@ function PaperInputPicker({
               <Image
                 source={{ uri: image }}
                 style={{ width: "auto", height: 400 }}
+                testID="form-photo"
               />
               <Button
                 onPress={handleTakePhoto}

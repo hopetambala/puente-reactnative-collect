@@ -638,6 +638,7 @@
     "noAccess": "No access to camera",
     "requestingPermission": "Requesting camera permission...",
     "mountError": "The camera could not start. Close other apps that use the camera, then try again.",
+    "photoError": "This photo could not be added. Try again, or choose a different photo.",
     "retake": "Retake Picture",
     "flip": "Flip",
     "takePicture": "Take Picture",
