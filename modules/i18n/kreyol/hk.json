@@ -493,6 +493,7 @@
     "doNothing": "Pa fè anyen",
     "successCreateHousehold": "Ou te kreye yon nouvo kay avèk siksè.",
     "noHousehold": "Ou chwazi pou ou pa konekte yon kay.",
+    "notChanged": "Kay li pa chanje. Chwazi l ankò lè w gen pi bon koneksyon.",
     "addCreateHousehold": "Ajoute oswa kreye yon kay"
   },
   "header": {

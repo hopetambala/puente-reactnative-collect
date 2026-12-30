@@ -156,6 +156,12 @@ const removeRecords = async (storageKey, isDone) => {
 const removeFromQueue = (storageKey, isDone) =>
   inTurn(() => removeRecords(storageKey, isDone));
 
+// The forms filled for a record. A household that points at another one is not
+// among them: it belongs to a resident of its own, who is staying.
+const FORM_QUEUES = QUEUE_KEYS.filter((key) => key !== "offlineHouseholds");
+const isFormFor = (parentId) => (record) =>
+  isLocalId(parentId) && record?.parseParentClassID === parentId;
+
 /** How many records are waiting right now, read from the phone. */
 const countQueuedForms = async () =>
   Object.values((await readAllQueues()).queues).reduce(
@@ -177,11 +183,8 @@ const describeQueuedForms = (queues = {}) =>
       formNameKey: FORM_NAME_BY_CLASS[record?.parseClass] ?? null,
       customTitle: record?.localObject?.title ?? null,
       personName: personNameOf(record?.localObject),
-      attachedForms: isLocalId(queuedIdOf(record))
-        ? Object.values(queues)
-          .flatMap((records) => records ?? [])
-          .filter((other) => other?.parseParentClassID === queuedIdOf(record)).length
-        : 0,
+      attachedForms: FORM_QUEUES.flatMap((key) => queues[key] ?? [])
+        .filter(isFormFor(queuedIdOf(record))).length,
       householdMembers:
         storageKey === "offlineHouseholds"
           ? (queues.offlineIDForms ?? []).filter(
@@ -212,13 +215,7 @@ const removeQueuedForm = async (storageKey, queuedId) => {
   await inTurn(async () => {
     const { records } = await readQueue(storageKey);
     if (!records.some((record) => queuedIdOf(record) === queuedId)) return;
-    if (isLocalId(queuedId)) {
-      await Promise.all(
-        QUEUE_KEYS.map((key) =>
-          removeRecords(key, (record) => record?.parseParentClassID === queuedId)
-        )
-      );
-    }
+    await Promise.all(FORM_QUEUES.map((key) => removeRecords(key, isFormFor(queuedId))));
     let found = false;
     await removeRecords(storageKey, (record) => {
       if (found || queuedIdOf(record) !== queuedId) return false;
