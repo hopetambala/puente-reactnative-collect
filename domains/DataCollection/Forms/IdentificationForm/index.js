@@ -1,5 +1,5 @@
 import surveyingUserFailsafe from "@app/domains/DataCollection/Forms/utils";
-import { updateObjectInClass } from "@app/services/parse/crud";
+import { updateObjectInClass, uploadPhoto } from "@app/services/parse/crud";
 import { AlertContext } from "@context/alert.context";
 import { Button as PaperButton } from "@impacto-design-system/Base";
 import {
@@ -214,6 +214,9 @@ function IdentificationFormWrapper({
         const householdIsWaiting = isLocalId(formObject.householdId);
         if (householdIsWaiting) delete formObject.householdId;
 
+        // Sent only when there is a new photo, so an edit without one leaves
+        // the resident's photo as it is.
+        if (photoFile) formObject.picture = await uploadPhoto(photoFile);
         await updateObjectInClass(
           "SurveyData",
           existingRecord.objectId,
