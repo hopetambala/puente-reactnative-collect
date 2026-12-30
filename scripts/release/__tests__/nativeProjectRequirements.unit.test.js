@@ -85,3 +85,15 @@ describe("Android compile SDK", () => {
     );
   });
 });
+
+describe("Reanimated", () => {
+  // Expo SDK 58 asks for 4.7.1. On Android that release keeps an entering view
+  // where it was before the safe area was applied, so on most first launches the
+  // welcome screen's buttons sat under the navigation bar.
+  it("is new enough to keep entering views in place, and `expo install --fix` leaves it alone", () => {
+    const { dependencies, expo } = readJson("package.json");
+
+    expect(semver.gte(dependencies["react-native-reanimated"], "4.7.2")).toBe(true);
+    expect(expo.install.exclude).toContain("react-native-reanimated");
+  });
+});
