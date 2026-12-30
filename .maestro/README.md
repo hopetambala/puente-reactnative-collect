@@ -91,6 +91,9 @@ separate so translating the app cannot break the suite.
 | `organization-scope.yaml` | Regression flow for organization alias-set scoping | Yes |
 | `find-records-history.yaml` | Resident → record history → Identification record | Yes |
 | `resident-id-form.yaml` | Formik validation errors, then a successful submit | Yes |
+| `edit-resident.yaml` | Collects a resident, adds a nickname and a gallery photo in an edit, reopens it with the new answers, saves again without losing them | Yes |
+| `vitals-blank-blood-pressure.yaml` | Saves Vitals with the blood pressure cleared (online) and never typed (offline, then synced). Read the two records back: neither may hold a reading | Yes — pass `-e RESIDENT=` with a made-up resident |
+| `camera-photo.yaml` | Takes a photo, retakes it, flips the camera and takes another. Saves nothing | Yes — needs a camera: the Android emulator has one, the iOS simulator does not |
 | `environmental-health-online.yaml` | Collects an Environmental Health form ONLINE against an existing resident, and asserts the record reached the server rather than the offline queue | Yes — needs the resident "Rararo Long" |
 
 ### Offline data collection
@@ -112,11 +115,25 @@ partner organization.
 | `offline-multiple-forms.yaml` | Two forms offline → badge accumulates → sync clears both | Yes |
 | `offline-badge-persistence.yaml` | Submit offline → force-kill → cold relaunch → badge survives | Yes |
 | `offline-linked-forms.yaml` | Linked forms queue and sync together | Yes |
+| `offline-gallery-photo.yaml` | Collects a resident with a gallery photo offline, then syncs it. Open the stored picture afterwards | Yes |
 | `offline-discard-queued-form.yaml` | Queue is listed by form name → discard asks first → cancel keeps it → confirm removes it | Yes |
 
 Each of these now ends on a positive assertion — `No forms queued. You are all
 caught up!` — rather than only `notVisible: "Retry"`, which also passes on a
 blank or crashed screen.
+
+The photo flows pick the first picture in the phone's gallery. The iOS simulator
+ships with some. An emulator needs one pushed, and nobody real in it:
+
+```bash
+adb -s <serial> push made-up.png /sdcard/Pictures/
+adb -s <serial> shell am broadcast \
+  -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
+  -d file:///sdcard/Pictures/made-up.png
+```
+
+A resident registered after sign-in is not in the phone's offline list until the
+next download, so a flow that searches for one offline has to sign in again first.
 
 The sync button carries `testID="offline-retry-button"`. Prefer it to the
 English word "Retry": the surrounding copy is translated, and the button is the
