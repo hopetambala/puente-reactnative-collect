@@ -250,6 +250,17 @@ describe('updateObjectInClass - INTEGRATION', () => {
       expect(updated.get('client').id).toBe(testResident.id);
     });
 
+    // The Vitals form sends a blank to clear a reading; leaving the field out keeps it.
+    test('should replace a stored blood pressure with a blank, and keep it when not sent', async () => {
+      await updateObjectInClass('Vitals', testVitals.id, { weight: 80 }, testUser.id);
+      const untouched = await new Parse.Query('Vitals').get(testVitals.id, { useMasterKey: true });
+      expect(untouched.get('bloodPressure')).toBe('120/80');
+
+      await updateObjectInClass('Vitals', testVitals.id, { bloodPressure: '' }, testUser.id);
+      const cleared = await new Parse.Query('Vitals').get(testVitals.id, { useMasterKey: true });
+      expect(cleared.get('bloodPressure')).toBe('');
+    });
+
     test('GREEN: should filter out Pointer fields and only update user data', async () => {
       const recordWithPointer = await new Parse.Query('Vitals').include('client').get(testVitals.id, { useMasterKey: true });
       
