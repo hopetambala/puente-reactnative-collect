@@ -297,6 +297,7 @@ function suggestDurationToken(ms) {
     1000: 'pulse',
     3000: 'toast',
     4000: 'dismiss',
+    8000: 'error',
   };
   if (map[ms]) return map[ms];
   // Nearest

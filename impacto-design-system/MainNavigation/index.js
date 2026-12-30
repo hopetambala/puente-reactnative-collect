@@ -16,8 +16,10 @@ import React, { useContext, useEffect, useState } from "react";
 import { Platform, StatusBar, StyleSheet, View } from "react-native";
 import { useTheme } from "react-native-paper";
 import Animated from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import BottomTabNavigator from "./BottomTabNavigator";
+import { getTabBarHeight } from "./BottomTabNavigator/tabBarLayout";
 import LinkingConfiguration from "./LinkingConfiguration";
 
 const Stack = createNativeStackNavigator();
@@ -36,7 +38,8 @@ function RootScreenWrapper(props) {
 
 function MainNavigation() {
   const theme = useTheme();
-  const { visible, message, dismiss } = useContext(AlertContext);
+  const insets = useSafeAreaInsets();
+  const { id, visible, message, tone, dismiss } = useContext(AlertContext);
   const { isAuthenticated, isLoading } = useContext(UserContext);
   const [isOnboardingStateLoaded, setIsOnboardingStateLoaded] = useState(false);
   const [onboardingRouteName, setOnboardingRouteName] = useState("Onboarding");
@@ -131,7 +134,10 @@ function MainNavigation() {
         )}
       </NavigationContainer>
       <Toast
+        key={id}
         text={message}
+        tone={tone}
+        bottomOffset={getTabBarHeight(insets.bottom)}
         visible={visible}
         onClick={dismiss}
         onClickLabel={I18n.t("global.ok")}
