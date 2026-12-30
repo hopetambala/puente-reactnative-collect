@@ -6,6 +6,7 @@
 import { AlertContext, AlertContextProvider } from '@app/context/alert.context';
 import IdentificationFormWrapper from '@app/domains/DataCollection/Forms/IdentificationForm/index';
 import { updateObjectInClass } from '@app/services/parse/crud';
+import { postIdentificationForm } from '@modules/cached-resources';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
@@ -56,6 +57,18 @@ jest.mock('@impacto-design-system/Extensions', () => {
     ResidentIdSearchbar: noop,
     TabBarIcon: noop,
     TermsModal: noop,
+  };
+});
+
+// Visible when it has something to say, so a second message cannot hide.
+jest.mock('@impacto-design-system/Base', () => {
+  // eslint-disable-next-line global-require
+  const { createElement: h } = require('react');
+  // eslint-disable-next-line global-require
+  const { TouchableOpacity, View } = require('react-native');
+  return {
+    Button: ({ onPress, testID }) => h(TouchableOpacity, { onPress, testID }),
+    PopupError: ({ error }) => (error ? h(View, { testID: 'popup-error' }) : null),
   };
 });
 
@@ -141,5 +154,34 @@ describe('IdentificationFormWrapper — editing a resident the server already ha
 
   it('saves a household the server has', async () => {
     expect((await editWithHousehold('h1')).sent.householdId).toBe('h1');
+  });
+});
+
+describe('IdentificationFormWrapper — a save the server refuses', () => {
+  it('says so once, as an error, and leaves the form open', async () => {
+    postIdentificationForm.mockRejectedValue(new Error('refused'));
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    const alert = jest.fn();
+    const setSelectedForm = jest.fn();
+    const screen = render(
+      <AlertContext.Provider value={{ alert }}>
+        <IdentificationFormWrapper
+          surveyingOrganization="test-org"
+          surveyingUser="Test User"
+          setSelectedForm={setSelectedForm}
+          setSurveyee={jest.fn()}
+        />
+      </AlertContext.Provider>
+    );
+    fireEvent.press(screen.getByTestId('formSubmit'));
+
+    await waitFor(() => expect(alert).toHaveBeenCalled());
+    expect(alert.mock.calls).toEqual([
+      [expect.stringMatching(/has not been submitted/i), { tone: 'error' }],
+    ]);
+    expect(screen.queryByTestId('popup-error')).toBeNull();
+    expect(setSelectedForm).not.toHaveBeenCalled();
+    // eslint-disable-next-line no-console
+    console.error.mockRestore();
   });
 });

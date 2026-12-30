@@ -1,7 +1,7 @@
 import surveyingUserFailsafe from "@app/domains/DataCollection/Forms/utils";
 import { updateObjectInClass } from "@app/services/parse/crud";
 import { AlertContext } from "@context/alert.context";
-import { Button as PaperButton, PopupError } from "@impacto-design-system/Base";
+import { Button as PaperButton } from "@impacto-design-system/Base";
 import {
   ErrorPicker,
   PaperInputPicker,
@@ -41,8 +41,6 @@ function IdentificationForm({
   setValidationSchema,
   inputs,
   submitting,
-  submissionError,
-  setSubmissionError,
   onSubmit,
   editMode,
   editFormValues,
@@ -101,11 +99,6 @@ function IdentificationForm({
                   }}
                 />
               )}
-              <PopupError
-                error={submissionError}
-                setError={setSubmissionError}
-                errorMessage="submissionError.error"
-              />
             </View>
           )}
         </Formik>
@@ -130,7 +123,6 @@ function IdentificationFormWrapper({
   const [inputs] = useState(configArray);
   const [validationSchema, setValidationSchema] = useState();
   const [submitting, setSubmitting] = useState(false);
-  const [submissionError, setSubmissionError] = useState(false);
 
   // Helper: Convert existing record back to form values for editing
   const buildEditFormValues = (record) => {
@@ -272,8 +264,7 @@ function IdentificationFormWrapper({
       console.error("IdentificationForm submit error:", e);
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       setSubmitting(false);
-      setSubmissionError(true);
-      alert(I18n.t("submissionError.error"));
+      alert(I18n.t("submissionError.error"), { tone: "error" });
     }
   };
 
@@ -286,8 +277,6 @@ function IdentificationFormWrapper({
       validationSchema={validationSchema}
       setValidationSchema={setValidationSchema}
       submitting={submitting}
-      submissionError={submissionError}
-      setSubmissionError={setSubmissionError}
       editMode={editMode}
       editFormValues={editFormValues}
       surveyingOrganization={surveyingOrganization}

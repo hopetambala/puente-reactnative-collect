@@ -1,7 +1,7 @@
 import { cleanLoopSubmissions } from "@app/domains/DataCollection/Forms/SupplementaryForm/utils";
 import surveyingUserFailsafe from "@app/domains/DataCollection/Forms/utils";
 import { AlertContext } from "@context/alert.context";
-import { Button as PaperButton, PopupError } from "@impacto-design-system/Base";
+import { Button as PaperButton } from "@impacto-design-system/Base";
 import {
   ErrorPicker,
   PaperInputPicker,
@@ -31,7 +31,6 @@ function AssetCore({
   const { alert } = useContext(AlertContext);
   const [inputs, setInputs] = useState({});
   const [submitting, setSubmitting] = useState(false);
-  const [submissionError, setSubmissionError] = useState(false);
 
   useEffect(() => {
     setInputs(configArray);
@@ -75,8 +74,7 @@ function AssetCore({
             } catch (e) {
               console.log(e); //eslint-disable-line
               setSubmitting(false);
-              setSubmissionError(true);
-              alert(I18n.t("submissionError.error"));
+              alert(I18n.t("submissionError.error"), { tone: "error" });
             }
           }}
         >
@@ -121,11 +119,6 @@ function AssetCore({
                 mode="text"
                 buttonText={I18n.t("assetCore.swipeAttachForm")}
                 onPress={() => setPage("assetSupplementary")}
-              />
-              <PopupError
-                error={submissionError}
-                setError={setSubmissionError}
-                errorMessage="submissionError.error"
               />
             </View>
           )}

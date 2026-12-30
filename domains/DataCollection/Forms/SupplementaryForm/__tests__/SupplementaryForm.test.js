@@ -4,6 +4,7 @@
  */
 
 import SupplementaryForm from '@app/domains/DataCollection/Forms/SupplementaryForm';
+import { AlertContext } from '@context/alert.context';
 import { postSupplementaryForm } from '@modules/cached-resources';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
@@ -61,7 +62,14 @@ jest.mock('@impacto-design-system/Extensions/FormikFields/PaperInputPicker', () 
 
 jest.mock('@impacto-design-system/Extensions/FormikFields/ErrorPicker', () => () => null);
 jest.mock('@impacto-design-system/Extensions/FormikFields/YupValidation', () => () => null);
-jest.mock('@impacto-design-system/Base/PopupError', () => () => null);
+// Visible when it has something to say, so a second message cannot hide.
+jest.mock('@impacto-design-system/Base/PopupError', () => ({ error }) => {
+  // eslint-disable-next-line global-require
+  const { createElement: h } = require('react');
+  // eslint-disable-next-line global-require
+  const { View } = require('react-native');
+  return error ? h(View, { testID: 'popup-error' }) : null;
+});
 
 jest.mock('@modules/theme', () => ({
   createLayoutStyles: () => ({ formContainer: {} }),
@@ -207,5 +215,23 @@ describe('SupplementaryForm - RED-GREEN TDD', () => {
         );
       });
     });
+  });
+
+  it('says a refused save was not submitted once, as an error', async () => {
+    postSupplementaryForm.mockRejectedValueOnce(new Error('refused'));
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    const alert = jest.fn();
+    render(
+      <AlertContext.Provider value={{ alert }}>
+        <SupplementaryForm {...baseProps} selectedForm="vitals" />
+      </AlertContext.Provider>
+    );
+    fireEvent.press(await screen.findByTestId('formSubmit'));
+
+    await waitFor(() => expect(alert).toHaveBeenCalled());
+    expect(alert.mock.calls).toEqual([['submissionError.error', { tone: 'error' }]]);
+    expect(screen.queryByTestId('popup-error')).toBeNull();
+    // eslint-disable-next-line no-console
+    console.error.mockRestore();
   });
 });

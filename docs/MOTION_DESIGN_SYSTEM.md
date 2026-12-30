@@ -550,7 +550,7 @@ Spring:      MOTION_TOKENS.spring.playful (bouncy, celebratory)
 
 **Hold**
 ```
-Duration:    MOTION_TOKENS.duration.toast (3000ms for info, 4000ms for success/error)
+Duration:    MOTION_TOKENS.duration.dismiss (4000ms) for success, .error (8000ms) for errors
 ```
 
 **Exit (Slide Down + Fade)**
