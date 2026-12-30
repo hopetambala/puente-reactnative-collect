@@ -10,6 +10,7 @@ import client from '@app/services/parse/client';
 import { getData } from '@modules/async-storage';
 import I18n from '@modules/i18n';
 import { createLayoutStyles } from '@modules/theme';
+import { CommonActions } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text,
@@ -94,6 +95,19 @@ function EditForm({ navigation, route }) {
     navigation.goBack();
   };
 
+  // The screens underneath hold the resident as it was before this edit. Give
+  // them the saved one: with no signal they cannot read it from the server.
+  const handleResidentSaved = (savedResident) => {
+    navigation.getState().routes
+      .filter(({ name }) => ['FindRecordsHome', 'ResidentRecordHistory'].includes(name))
+      .forEach(({ key }) => {
+        navigation.dispatch({
+          ...CommonActions.setParams({ resident: savedResident }),
+          source: key,
+        });
+      });
+  };
+
   // Map Parse class name to the short form key expected by SupplementaryForm
   const formTypeToSelectedForm = {
     Vitals: 'vitals',
@@ -134,6 +148,7 @@ function EditForm({ navigation, route }) {
               editMode={editMode}
               existingRecord={existingRecord}
               navigation={navigation}
+              onSaved={handleResidentSaved}
               surveyingOrganization={surveyingOrganization}
               surveyingUser={surveyingUser}
               setSelectedForm={() => {}}
