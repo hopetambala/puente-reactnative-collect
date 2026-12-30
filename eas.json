@@ -27,7 +27,7 @@
     },
     "production": {
       "ios": {
-        "image": "sdk-55",
+        "image": "sdk-56",
         "autoIncrement": true
       },
       "android": {

@@ -17,6 +17,8 @@ jest.mock('react-native-reanimated', () => ({
 
 // Mock PanResponder BEFORE importing the hook
 jest.mock('react-native', () => ({
+  // Expo's global fetch loads expo-modules-core, which reads Platform on import.
+  Platform: { OS: 'ios', select: (options) => options.ios ?? options.native ?? options.default },
   PanResponder: {
     create: jest.fn((handlers) => ({
       panHandlers: {
