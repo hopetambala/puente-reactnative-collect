@@ -6,7 +6,7 @@
  * Runs against real MongoDB-backed Parse Server via jest.integration.config.js
  * Use: yarn test:integration
  */
-import { updateObjectInClass } from '@app/services/parse/crud';
+import { updateObjectInClass, uploadPhoto } from '@app/services/parse/crud';
 import hooks from '@app/test/hooks';
 import { Parse } from 'parse/react-native';
 
@@ -175,6 +175,44 @@ describe('updateObjectInClass - INTEGRATION', () => {
 
       const updated = await new Parse.Query('SurveyData').get(testSurveyData.id, { useMasterKey: true });
       expect(updated.get('lname')).toBeNull();
+    });
+  });
+
+  describe('Photo on an existing resident', () => {
+    const storedPicture = async () => {
+      const resident = await new Parse.Query('SurveyData').get(testSurveyData.id, { useMasterKey: true });
+      return resident.get('picture');
+    };
+    const contentsOf = async (file) => {
+      const response = await fetch(file.url());
+      return Buffer.from(await response.arrayBuffer()).toString('base64');
+    };
+
+    test('stores a new photo, replaces it with a later one, and keeps it through other edits', async () => {
+      const photo = Buffer.from('first photo').toString('base64');
+      await updateObjectInClass(
+        'SurveyData',
+        testSurveyData.id,
+        { picture: await uploadPhoto(`data:image/jpg;base64,${photo}`) },
+        testUser.id
+      );
+      const first = await storedPicture();
+      expect(first).toBeInstanceOf(Parse.File);
+      expect(await contentsOf(first)).toBe(photo);
+
+      // About the size of a real gallery photo.
+      const larger = Buffer.alloc(1900000, 7).toString('base64');
+      await updateObjectInClass(
+        'SurveyData',
+        testSurveyData.id,
+        { picture: await uploadPhoto(`data:image/jpg;base64,${larger}`) },
+        testUser.id
+      );
+      const second = await storedPicture();
+      expect(await contentsOf(second) === larger).toBe(true);
+
+      await updateObjectInClass('SurveyData', testSurveyData.id, { fname: 'Jane' }, testUser.id);
+      expect((await storedPicture()).url()).toBe(second.url());
     });
   });
 
