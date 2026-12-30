@@ -4,6 +4,9 @@
 # the button spun forever. The button now stays off until the camera is ready,
 # so this waits for it to come on: a tap before that is ignored on purpose.
 #
+# This proves the buttons, not the picture: on an emulator Expo SDK 55 returns a
+# black stand-in with a yellow time on it. SDK 58 takes a real one.
+#
 # Needs a front and a back camera (hw.camera.front and hw.camera.back in the
 # emulator's config.ini). The iOS simulator has neither.
 appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter1270348'}"
