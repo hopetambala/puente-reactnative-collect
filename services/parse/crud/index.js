@@ -189,6 +189,21 @@ function aggregateStatsItems(params) {
 }
 
 /**
+ * Upload a photo and get back the reference a record stores it by.
+ *
+ * Creating a record sends the image itself and the server makes the file.
+ * updateObject only copies the values it is given, so for an update the file
+ * has to exist first. The name is the one the server uses.
+ * @param {string} photo - Image as a data URI
+ * @returns {Promise<object>} File reference, for updateObjectInClass
+ */
+async function uploadPhoto(photo) {
+  const { File } = getParse();
+  const file = await new File("memberProfPic.png", { base64: photo }).save();
+  return file.toJSON();
+}
+
+/**
  * Update an existing object in a Parse class via the updateObject cloud function.
  * Runs server-side with master key, bypassing client ACL restrictions.
  * Audit trail (editedBy, editedAt) is added client-side before the cloud call.
@@ -268,4 +283,5 @@ export {
   retrieveHelloFunction,
   updateObjectInClass,
   uploadOfflineForms,
+  uploadPhoto,
 };

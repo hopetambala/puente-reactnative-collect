@@ -9,6 +9,7 @@
  */
 
 import OfflineData from '@app/domains/Settings/SettingsHome/AccountSettings/OfflineData';
+import { AlertContext } from '@context/alert.context';
 import { OfflineContext } from '@context/offline.context';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
@@ -27,7 +28,8 @@ jest.mock('@impacto-design-system/Base', () => {
     // tree; TouchableOpacity drops props it does not recognise.
     Button: ({ onPress, buttonText, testID, mode }) =>
       ReactLocal.createElement(RN.Text, { onPress, testID, mode }, buttonText),
-    PopupSuccess: () => null,
+    PopupSuccess: ({ success }) =>
+      success ? ReactLocal.createElement(RN.View, { testID: 'popup-success' }) : null,
   };
 });
 
@@ -69,15 +71,20 @@ const offlineContextValue = {
   isLoading: false,
 };
 
+const showMessage = jest.fn();
+const alertContextValue = { alert: showMessage };
+
 const renderScreen = () =>
   render(
-    <OfflineContext.Provider value={offlineContextValue}>
-      <OfflineData
-        surveyingOrganization="org"
-        scrollViewScroll={false}
-        setScrollViewScroll={jest.fn()}
-      />
-    </OfflineContext.Provider>
+    <AlertContext.Provider value={alertContextValue}>
+      <OfflineContext.Provider value={offlineContextValue}>
+        <OfflineData
+          surveyingOrganization="org"
+          scrollViewScroll={false}
+          setScrollViewScroll={jest.fn()}
+        />
+      </OfflineContext.Provider>
+    </AlertContext.Provider>
   );
 
 describe('Offline Data settings', () => {
@@ -165,6 +172,34 @@ describe('Offline Data settings', () => {
 
       expect(getByTestId('offline-clear-button').props.mode).toBe('outlined');
       expect(getByTestId('offline-download-button').props.mode).toBe('contained');
+    });
+  });
+
+  describe('Download records for offline use', () => {
+    it('says a failed download did not finish once, and deletes nothing', async () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      offlineContextValue.populateResidentDataCache.mockRejectedValueOnce(new Error('service down'));
+      const { getByTestId, queryByTestId } = renderScreen();
+
+      fireEvent.press(getByTestId('offline-download-button'));
+
+      await waitFor(() => expect(showMessage).toHaveBeenCalled());
+      expect(showMessage.mock.calls).toEqual([
+        ['accountSettings.downloadFailed', { tone: 'error' }],
+      ]);
+      expect(queryByTestId('popup-success')).toBeNull();
+      expect(deleteData).not.toHaveBeenCalled();
+      // eslint-disable-next-line no-console
+      console.error.mockRestore();
+    });
+
+    it('says a finished download worked, with no error', async () => {
+      const { findByTestId, getByTestId } = renderScreen();
+
+      fireEvent.press(getByTestId('offline-download-button'));
+
+      expect(await findByTestId('popup-success')).toBeTruthy();
+      expect(showMessage).not.toHaveBeenCalled();
     });
   });
 

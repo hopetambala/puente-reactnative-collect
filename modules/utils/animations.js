@@ -38,8 +38,9 @@ export const MOTION_TOKENS = {
     substantial: 400,   // Card entrance, tab switch
     slow: 500,          // Loading complete, success celebration, modal
     xslow: 700,         // Navigation transitions, screen entrance
-    dismiss: 4000,      // Popup success/error auto-dismiss time
-    toast: 3000,        // Toast notification hold time
+    dismiss: 4000,      // Success message hold time
+    toast: 3000,        // Short notice hold time
+    error: 8000,        // Error message hold time: longer text, and it has to be acted on
     pulse: 1000,
     confetti: 1500,  // Particle travel time — celebration burst animation        // Loading spinner loop
   },

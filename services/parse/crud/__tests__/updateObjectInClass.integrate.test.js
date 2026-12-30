@@ -6,8 +6,9 @@
  * Runs against real MongoDB-backed Parse Server via jest.integration.config.js
  * Use: yarn test:integration
  */
-import { updateObjectInClass } from '@app/services/parse/crud';
+import { updateObjectInClass, uploadPhoto } from '@app/services/parse/crud';
 import hooks from '@app/test/hooks';
+import http from 'http';
 import { Parse } from 'parse/react-native';
 
 hooks();
@@ -178,6 +179,49 @@ describe('updateObjectInClass - INTEGRATION', () => {
     });
   });
 
+  describe('Photo on an existing resident', () => {
+    const storedPicture = async () => {
+      const resident = await new Parse.Query('SurveyData').get(testSurveyData.id, { useMasterKey: true });
+      return resident.get('picture');
+    };
+    // Plain HTTP: Expo's Jest setup replaces `fetch` from SDK 58 on.
+    const contentsOf = (file) =>
+      new Promise((resolve, reject) => {
+        http.get(file.url(), (response) => {
+          const chunks = [];
+          response.on('data', (chunk) => chunks.push(chunk));
+          response.on('end', () => resolve(Buffer.concat(chunks).toString('base64')));
+        }).on('error', reject);
+      });
+
+    test('stores a new photo, replaces it with a later one, and keeps it through other edits', async () => {
+      const photo = Buffer.from('first photo').toString('base64');
+      await updateObjectInClass(
+        'SurveyData',
+        testSurveyData.id,
+        { picture: await uploadPhoto(`data:image/jpg;base64,${photo}`) },
+        testUser.id
+      );
+      const first = await storedPicture();
+      expect(first).toBeInstanceOf(Parse.File);
+      expect(await contentsOf(first)).toBe(photo);
+
+      // About the size of a real gallery photo.
+      const larger = Buffer.alloc(1900000, 7).toString('base64');
+      await updateObjectInClass(
+        'SurveyData',
+        testSurveyData.id,
+        { picture: await uploadPhoto(`data:image/jpg;base64,${larger}`) },
+        testUser.id
+      );
+      const second = await storedPicture();
+      expect(await contentsOf(second) === larger).toBe(true);
+
+      await updateObjectInClass('SurveyData', testSurveyData.id, { fname: 'Jane' }, testUser.id);
+      expect((await storedPicture()).url()).toBe(second.url());
+    });
+  });
+
   describe('RED: Error handling', () => {
     test('should reject if object does not exist', async () => {
       await expect(
@@ -248,6 +292,17 @@ describe('updateObjectInClass - INTEGRATION', () => {
       expect(updated.get('bloodPressure')).toBe('120/80');
       // Pointer relationship should be unchanged
       expect(updated.get('client').id).toBe(testResident.id);
+    });
+
+    // The Vitals form sends a blank to clear a reading; leaving the field out keeps it.
+    test('should replace a stored blood pressure with a blank, and keep it when not sent', async () => {
+      await updateObjectInClass('Vitals', testVitals.id, { weight: 80 }, testUser.id);
+      const untouched = await new Parse.Query('Vitals').get(testVitals.id, { useMasterKey: true });
+      expect(untouched.get('bloodPressure')).toBe('120/80');
+
+      await updateObjectInClass('Vitals', testVitals.id, { bloodPressure: '' }, testUser.id);
+      const cleared = await new Parse.Query('Vitals').get(testVitals.id, { useMasterKey: true });
+      expect(cleared.get('bloodPressure')).toBe('');
     });
 
     test('GREEN: should filter out Pointer fields and only update user data', async () => {

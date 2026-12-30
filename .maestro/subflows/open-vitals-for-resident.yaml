@@ -1,0 +1,43 @@
+# Open a new Vitals form and attach a resident.
+#
+# Params: RESIDENT — text that finds exactly the resident wanted, first.
+appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter1270348'}"
+---
+- runFlow:
+    file: open-tab.yaml
+    env:
+      TAB_ID: "tab-data-collection"
+      EXPECT: "Puente Forms"
+# The card is at the far end of a row that scrolls sideways.
+- repeat:
+    times: 4
+    while:
+      notVisible: "Vitals"
+    commands:
+      - swipe:
+          from: "Environmental Health|Medical Evaluation"
+          direction: LEFT
+          duration: 500
+      - waitForAnimationToEnd
+- tapOn: "Vitals"
+- runFlow: give-consent.yaml
+- extendedWaitUntil:
+    visible:
+      id: "resident-searchbar-input"
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    id: "resident-searchbar-input"
+- inputText: ${RESIDENT}
+- extendedWaitUntil:
+    visible:
+      id: "resident-result-0"
+    timeout: 30000
+- waitForAnimationToEnd
+- tapOn:
+    id: "resident-result-0"
+- extendedWaitUntil:
+    visible:
+      id: "resident-card"
+    timeout: 15000
+- waitForAnimationToEnd

@@ -9,6 +9,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { BAR_HEIGHT, BAR_TOP_PADDING, getBarBottomPadding } from "./tabBarLayout";
+
 /**
  * Animated tab bar with sliding tinted pill indicator.
  * Solid elevated surface with proportional tab sizing and smooth
@@ -18,9 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
  * work automatically.
  */
 
-const BAR_HEIGHT = 56;
 const BAR_SIDE_MARGIN = 16;
-const BAR_BOTTOM_MARGIN = 10;
 const PILL_INSET = 4;
 
 const ACTIVE_WEIGHT = 1.5;
@@ -75,7 +75,7 @@ function AnimatedTabBar({ state, descriptors, navigation, onTabPress }) {
       style={[
         styles.outerContainer,
         {
-          paddingBottom: (insets.bottom || 8) + BAR_BOTTOM_MARGIN,
+          paddingBottom: getBarBottomPadding(insets.bottom),
           backgroundColor: theme.colors.background,
         },
       ]}
@@ -215,7 +215,7 @@ function triggerTabHaptic(isCenter) {
 const styles = StyleSheet.create({
   outerContainer: {
     paddingHorizontal: BAR_SIDE_MARGIN,
-    paddingTop: 8,
+    paddingTop: BAR_TOP_PADDING,
   },
   barContainer: {
     height: BAR_HEIGHT,

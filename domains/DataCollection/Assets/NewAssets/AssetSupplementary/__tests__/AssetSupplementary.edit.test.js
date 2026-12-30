@@ -2,7 +2,7 @@
  * Asset Forms Edit Mode - RED-GREEN TDD Tests
  */
 
-import { AlertContextProvider } from '@app/context/alert.context';
+import { AlertContext, AlertContextProvider } from '@app/context/alert.context';
 import AssetSupplementary from '@app/domains/DataCollection/Assets/NewAssets/AssetSupplementary/index';
 import { updateObjectInClass } from '@app/services/parse/crud';
 import { postSupplementaryAssetForm } from '@modules/cached-resources';
@@ -303,6 +303,57 @@ describe('Asset Forms Edit Mode - RED-GREEN TDD', () => {
       await waitFor(() => {
         expect(mockNavigation.goBack).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('Asset form - what the surveyor is told after an edit', () => {
+    const editAsset = () => {
+      const alert = jest.fn();
+      render(
+        <AlertContext.Provider value={{ alert }}>
+          <AssetSupplementary
+            editMode
+            existingRecord={{
+              objectId: 'result-789',
+              fields: [{ title: 'maintenanceDate', answer: '2024-03-15' }],
+            }}
+            navigation={mockNavigation}
+            selectedAsset={mockSelectedAsset}
+            setSelectedAsset={() => {}}
+            surveyingOrganization="Test Org"
+            surveyingUser="Test User"
+            setPage={() => {}}
+          />
+        </AlertContext.Provider>
+      );
+      fireEvent.press(screen.getByTestId('formSubmit'));
+      return alert;
+    };
+
+    test('says a refused save was not submitted once, and leaves the form open to retry', async () => {
+      updateObjectInClass.mockRejectedValue(new Error('refused'));
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const alert = editAsset();
+
+      await waitFor(() => expect(alert).toHaveBeenCalled());
+      expect(alert.mock.calls).toEqual([
+        [expect.stringMatching(/has not been submitted/i), { tone: 'error' }],
+      ]);
+      expect(await screen.findByTestId('formSubmit')).toBeTruthy();
+      expect(screen.getByDisplayValue('2024-03-15')).toBeTruthy();
+      expect(mockNavigation.goBack).not.toHaveBeenCalled();
+      // eslint-disable-next-line no-console
+      console.error.mockRestore();
+    });
+
+    test('says a save worked once', async () => {
+      updateObjectInClass.mockResolvedValue({});
+
+      const alert = editAsset();
+
+      await waitFor(() => expect(mockNavigation.goBack).toHaveBeenCalled());
+      expect(alert.mock.calls).toEqual([[expect.stringMatching(/successfully submitted/i)]]);
     });
   });
 

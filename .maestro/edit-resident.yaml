@@ -1,0 +1,117 @@
+# Edit a resident twice, adding a photo, and see every saved answer again.
+#
+# Covers three bugs that only show when the edit screens are used together:
+#   - the message after a save was invisible on iOS
+#   - a photo added during an edit was dropped
+#   - Record History reopened the form with the old answers, so a second save
+#     wrote them back over the first
+#
+# It collects its own made-up resident, so nothing real is changed. The photo
+# comes from the phone's gallery: the simulator ships with some, an emulator
+# needs one pushed first. Allow photo access before running, on iOS with
+#   xcrun simctl privacy <udid> grant photos io.ionic.starter1270348
+appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter1270348'}"
+---
+- launchApp
+- evalScript: ${output.resident = 'EditQA' + Date.now()}
+- evalScript: ${output.nickname = 'Nick' + Date.now()}
+
+- runFlow: subflows/login.yaml
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB_ID: "tab-data-collection"
+      EXPECT: "Puente Forms"
+
+# A resident of our own, saved online.
+- runFlow:
+    file: subflows/collect-resident.yaml
+    env:
+      RESIDENT: ${output.resident}
+      PHOTO: "false"
+      EXPECT: ".*successfully submitted.*"
+- takeScreenshot: .claude/screenshots/edit-resident-01-created
+
+# Find them and open the Identification record.
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB_ID: "tab-find-records"
+      EXPECT: "Search Individual"
+- tapOn: "Search by name or ID"
+- inputText: ${output.resident}
+- extendedWaitUntil:
+    visible: "${output.resident} MadeUp"
+    timeout: 30000
+# With the keyboard up, the first tap on a card only closes it.
+- hideKeyboard
+- waitForAnimationToEnd
+- tapOn:
+    id: "resident-card"
+    index: 0
+- extendedWaitUntil:
+    visible: ".*View Record History"
+    timeout: 15000
+- tapOn: ".*View Record History"
+- extendedWaitUntil:
+    visible: "Identification - .*"
+    timeout: 30000
+- waitForAnimationToEnd
+- tapOn: "Identification - .*"
+
+# First edit: a nickname and a gallery photo.
+- extendedWaitUntil:
+    visible: "Nickname"
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn: "Nickname"
+- inputText: ${output.nickname}
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Use image from camera roll"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn: "Use image from camera roll"
+- runFlow: subflows/pick-gallery-photo.yaml
+- takeScreenshot: .claude/screenshots/edit-resident-02-photo-chosen
+- scrollUntilVisible:
+    element:
+      id: "formSubmit"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: "formSubmit"
+- extendedWaitUntil:
+    visible: "${output.resident} MadeUp .*successfully submitted.*"
+    timeout: 60000
+- takeScreenshot: .claude/screenshots/edit-resident-03-saved-message
+
+# Reopen: the form must hold what was just saved.
+- extendedWaitUntil:
+    visible: "Identification - .*"
+    timeout: 30000
+- waitForAnimationToEnd
+- tapOn: "Identification - .*"
+- extendedWaitUntil:
+    visible: ".*${output.nickname}.*"
+    timeout: 20000
+- takeScreenshot: .claude/screenshots/edit-resident-04-reopened
+
+# Save again without changing anything: the first edit survives.
+- scrollUntilVisible:
+    element:
+      id: "formSubmit"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: "formSubmit"
+- extendedWaitUntil:
+    visible: "Identification - .*"
+    timeout: 60000
+- waitForAnimationToEnd
+- tapOn: ".*Back"
+- extendedWaitUntil:
+    visible: ".*${output.nickname}.*"
+    timeout: 30000
+- takeScreenshot: .claude/screenshots/edit-resident-05-still-there

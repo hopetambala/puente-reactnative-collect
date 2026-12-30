@@ -1,3 +1,4 @@
+import { AlertContext } from "@context/alert.context";
 import { OfflineContext } from "@context/offline.context";
 import {
   Button as PaperButton,
@@ -48,13 +49,19 @@ function OfflineData() {
   const settingsStyles = useMemo(() => createSettingsStyles(theme), [theme]);
   const [cacheSuccess, setCacheSuccess] = useState(false);
   const [submittedForms, setSubmittedForms] = useState(0);
+  const { alert } = useContext(AlertContext);
   const { populateResidentDataCache, isLoading } = useContext(OfflineContext);
 
-  const repopulateAllData = async () =>
-    populateResidentDataCache().then((records) => {
+  const repopulateAllData = async () => {
+    try {
+      const records = await populateResidentDataCache();
       setSubmittedForms(records.length);
       setCacheSuccess(true);
-    });
+    } catch (e) {
+      console.error("Offline download error:", e); // eslint-disable-line no-console
+      alert(I18n.t("accountSettings.downloadFailed"), { tone: "error" });
+    }
+  };
 
   // Clearing the cache is destructive and only recoverable with a connection --
   // rebuilding runs populateResidentDataCache(). Name the cost before doing it.

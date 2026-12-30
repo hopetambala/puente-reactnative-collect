@@ -1,0 +1,113 @@
+# Save Vitals without a blood pressure: typed then cleared, and never touched.
+#
+# A blank reading used to be stored as "00/00", which reads as a measurement.
+# The screen cannot show what was stored, so check the two records afterwards:
+# neither may have a bloodPressure of "00/00" or "/".
+#
+#   yarn maestro -e RESIDENT=<a made-up resident> .maestro/vitals-blank-blood-pressure.yaml
+appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter1270348'}"
+---
+- launchApp
+- runFlow: subflows/login.yaml
+- runFlow:
+    file: subflows/set-offline-mode.yaml
+    env:
+      STATE: "OFF"
+
+# Opening Find Records keeps the residents on the phone. Without it, the offline
+# half cannot find this one.
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB_ID: "tab-find-records"
+      EXPECT: "Search Individual"
+- extendedWaitUntil:
+    visible:
+      id: "resident-card"
+    timeout: 30000
+- waitForAnimationToEnd
+
+# Online: 120/80 typed, then cleared.
+- runFlow: subflows/open-vitals-for-resident.yaml
+- scrollUntilVisible:
+    element: "Weight"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Weight"
+- inputText: "101"
+- tapOn: "Body Mass Index"
+- scrollUntilVisible:
+    element: "Systolic"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+# Clear each box straight after typing, while the cursor is still at its end.
+- tapOn: "Systolic"
+- inputText: "120"
+- eraseText: 5
+- tapOn: "Diastolic"
+- inputText: "80"
+- takeScreenshot: .claude/screenshots/vitals-bp-01-typed
+- eraseText: 5
+- assertNotVisible: "120|80"
+- takeScreenshot: .claude/screenshots/vitals-bp-02-cleared
+- tapOn: "Blood Pressure"
+- scrollUntilVisible:
+    element:
+      id: "formSubmit"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: "formSubmit"
+- extendedWaitUntil:
+    visible: ".*successfully submitted.*"
+    timeout: 30000
+- takeScreenshot: .claude/screenshots/vitals-bp-03-saved-online
+- tapOn: "View Forms Gallery"
+- extendedWaitUntil:
+    visible: "Puente Forms"
+    timeout: 15000
+
+# Offline: only the weight, then sync.
+- runFlow:
+    file: subflows/set-offline-mode.yaml
+    env:
+      STATE: "ON"
+- runFlow: subflows/open-vitals-for-resident.yaml
+- scrollUntilVisible:
+    element: "Weight"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Weight"
+- inputText: "102"
+- tapOn: "Body Mass Index"
+- scrollUntilVisible:
+    element:
+      id: "formSubmit"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: "formSubmit"
+- extendedWaitUntil:
+    visible: "Saved on this phone.*"
+    timeout: 20000
+- takeScreenshot: .claude/screenshots/vitals-bp-04-saved-offline
+- runFlow:
+    file: subflows/set-offline-mode.yaml
+    env:
+      STATE: "OFF"
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB_ID: "tab-offline"
+      EXPECT: "Offline Sync"
+- extendedWaitUntil:
+    visible:
+      id: "offline-retry-button"
+    timeout: 20000
+- tapOn:
+    id: "offline-retry-button"
+- extendedWaitUntil:
+    visible: "No forms queued. You are all caught up!"
+    timeout: 60000
+- takeScreenshot: .claude/screenshots/vitals-bp-05-synced

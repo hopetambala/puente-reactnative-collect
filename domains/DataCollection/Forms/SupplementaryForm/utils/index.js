@@ -24,11 +24,16 @@ function addSelectTextInputs(values, formObject) {
   return formObject;
 }
 
+// A side left blank stays blank ("120/"), so nothing is stored that was not measured.
 function vitalsBloodPressue(values, formObject) {
   const newFormObject = formObject;
-  newFormObject.bloodPressure = `${values.Systolic || "00"}/${
-    values.Diastolic || "00"
-  }`;
+  if (values.Systolic || values.Diastolic) {
+    newFormObject.bloodPressure = `${values.Systolic || ""}/${values.Diastolic || ""}`;
+  } else if (values.bloodPressure) {
+    // Both boxes were cleared on a record that has a reading. The server only
+    // changes fields it is sent, so leaving this out would keep the old reading.
+    newFormObject.bloodPressure = "";
+  }
 
   const valuesToPrune = ["Systolic", "Diastolic"];
   valuesToPrune.forEach((value) => {
@@ -72,10 +77,13 @@ function cleanLoopSubmissions(values, formObject) {
  */
 
 // Reverse blood pressure: "120/80" → { Systolic: "120", Diastolic: "80" }
+// Up to 15.7.6 a side left blank was stored as "00", so "00" opens as blank.
 function reverseVitalsBloodPressure(storedData) {
   const editFormValues = {};
   if (storedData.bloodPressure && typeof storedData.bloodPressure === "string") {
-    const parts = storedData.bloodPressure.split("/");
+    const parts = storedData.bloodPressure
+      .split("/")
+      .map((part) => (part === "00" ? "" : part));
     editFormValues.Systolic = parts[0] || "";
     editFormValues.Diastolic = parts[1] || "";
   }

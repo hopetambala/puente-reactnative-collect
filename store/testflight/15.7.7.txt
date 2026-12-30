@@ -1,0 +1,11 @@
+Please focus on these changes:
+
+• With no connection, collect a resident with a photo chosen from the gallery and one form about that resident. Reconnect and sync. Confirm both arrive once, the form is linked to the resident, and the photo is there.
+• Edit a resident, add a photo and save. Open the same record again and confirm it shows what you just saved. Save it once more and confirm nothing went back to the old answers.
+• Save a form, then try to save or download something with a very weak connection. Confirm a message appears each time and says whether it worked.
+• Record Vitals without a blood pressure. Confirm the blood pressure is still blank when you open the record again.
+• Take a photo as soon as the camera opens, then take another after flipping the camera. Confirm both pictures appear.
+• With the device language set to Spanish or Haitian Creole, read the new messages. Tell us if any wording sounds wrong.
+• Run a general smoke test: sign in, create a resident, complete a form, attach a photo or location when appropriate, and sync.
+
+When reporting an issue, include the device model, iOS version, organization, connection state, and exact steps to reproduce.

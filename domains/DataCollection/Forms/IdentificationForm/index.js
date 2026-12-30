@@ -1,7 +1,7 @@
 import surveyingUserFailsafe from "@app/domains/DataCollection/Forms/utils";
-import { updateObjectInClass } from "@app/services/parse/crud";
+import { updateObjectInClass, uploadPhoto } from "@app/services/parse/crud";
 import { AlertContext } from "@context/alert.context";
-import { Button as PaperButton, PopupError } from "@impacto-design-system/Base";
+import { Button as PaperButton } from "@impacto-design-system/Base";
 import {
   ErrorPicker,
   PaperInputPicker,
@@ -41,8 +41,6 @@ function IdentificationForm({
   setValidationSchema,
   inputs,
   submitting,
-  submissionError,
-  setSubmissionError,
   onSubmit,
   editMode,
   editFormValues,
@@ -101,11 +99,6 @@ function IdentificationForm({
                   }}
                 />
               )}
-              <PopupError
-                error={submissionError}
-                setError={setSubmissionError}
-                errorMessage="submissionError.error"
-              />
             </View>
           )}
         </Formik>
@@ -130,7 +123,6 @@ function IdentificationFormWrapper({
   const [inputs] = useState(configArray);
   const [validationSchema, setValidationSchema] = useState();
   const [submitting, setSubmitting] = useState(false);
-  const [submissionError, setSubmissionError] = useState(false);
 
   // Helper: Convert existing record back to form values for editing
   const buildEditFormValues = (record) => {
@@ -150,7 +142,7 @@ function IdentificationFormWrapper({
       Month: month,
       Day: day,
       Year: year,
-      telephoneNumber: record.phone || record.telephoneNumber || "",
+      telephoneNumber: record.telephoneNumber || record.phone || "",
       marriageStatus: record.marriageStatus || "",
       educationLevel: record.educationLevel || "",
       communityname: record.communityname || "",
@@ -222,6 +214,9 @@ function IdentificationFormWrapper({
         const householdIsWaiting = isLocalId(formObject.householdId);
         if (householdIsWaiting) delete formObject.householdId;
 
+        // Sent only when there is a new photo, so an edit without one leaves
+        // the resident's photo as it is.
+        if (photoFile) formObject.picture = await uploadPhoto(photoFile);
         await updateObjectInClass(
           "SurveyData",
           existingRecord.objectId,
@@ -230,6 +225,7 @@ function IdentificationFormWrapper({
         );
         // Invalidate cache after successful form update
         await invalidateResidentCache(existingRecord.objectId);
+        onSaved?.({ ...existingRecord, ...formObject });
         const fname = formObject.fname || "";
         const lname = formObject.lname || "";
         await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -272,8 +268,7 @@ function IdentificationFormWrapper({
       console.error("IdentificationForm submit error:", e);
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       setSubmitting(false);
-      setSubmissionError(true);
-      alert(I18n.t("submissionError.error"));
+      alert(I18n.t("submissionError.error"), { tone: "error" });
     }
   };
 
@@ -286,8 +281,6 @@ function IdentificationFormWrapper({
       validationSchema={validationSchema}
       setValidationSchema={setValidationSchema}
       submitting={submitting}
-      submissionError={submissionError}
-      setSubmissionError={setSubmissionError}
       editMode={editMode}
       editFormValues={editFormValues}
       surveyingOrganization={surveyingOrganization}

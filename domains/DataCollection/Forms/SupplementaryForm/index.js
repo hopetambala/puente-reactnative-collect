@@ -1,7 +1,6 @@
 import surveyingUserFailsafe from "@app/domains/DataCollection/Forms/utils";
 import { updateObjectInClass } from "@app/services/parse/crud";
 import { AlertContext } from "@context/alert.context";
-import PopupError from "@impacto-design-system/Base/PopupError";
 import ErrorPicker from "@impacto-design-system/Extensions/FormikFields/ErrorPicker";
 import PaperInputPicker from "@impacto-design-system/Extensions/FormikFields/PaperInputPicker";
 import yupValidationPicker from "@impacto-design-system/Extensions/FormikFields/YupValidation";
@@ -64,7 +63,6 @@ function SupplementaryForm({
   const [validationSchema, setValidationSchema] = useState();
   const [submitting, setSubmitting] = useState(false);
   const [loopsAdded, setLoopsAdded] = useState(0);
-  const [submissionError, setSubmissionError] = useState(false);
 
   const toRoot = () => {
     navigation.navigate("Root");
@@ -249,8 +247,7 @@ function SupplementaryForm({
           console.error("SupplementaryForm submit error:", e);
           await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
           setSubmitting(false);
-          setSubmissionError(true);
-          alert(I18n.t("submissionError.error"));
+          alert(I18n.t("submissionError.error"), { tone: "error" });
         }
       }}
       validationSchema={validationSchema}
@@ -292,11 +289,6 @@ function SupplementaryForm({
               )}
             </Button>
           )}
-          <PopupError
-            error={submissionError}
-            setError={setSubmissionError}
-            errorMessage="submissionError.error"
-          />
         </SafeAreaView>
       )}
     </Formik>

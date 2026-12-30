@@ -203,11 +203,31 @@ describe("OfflineContext — populateResidentDataCache", () => {
       capturedCtx = ctx;
     });
 
-    await expect(
-      act(async () => {
-        await capturedCtx.populateResidentDataCache();
-      })
-    ).rejects.toThrow("cache failure");
+    // Caught inside act: expect(act(...)).rejects does not wait for act.
+    let error;
+    await act(async () => {
+      error = await capturedCtx.populateResidentDataCache().catch((e) => e);
+    });
+    expect(error).toEqual(new Error("cache failure"));
+    // The residents came down before the step that failed, so they stay usable.
+    expect(storeData.mock.calls).toEqual([[records, "residentData"]]);
+    expect(capturedCtx.residents).toEqual(records);
+  });
+
+  it("leaves the residents already saved alone when the download fails", async () => {
+    residentQuery.mockRejectedValue(new Error("no connection"));
+
+    let capturedCtx;
+    renderWithContext((ctx) => {
+      capturedCtx = ctx;
+    });
+
+    let error;
+    await act(async () => {
+      error = await capturedCtx.populateResidentDataCache().catch((e) => e);
+    });
+    expect(error).toEqual(new Error("no connection"));
+    expect(storeData).not.toHaveBeenCalled();
   });
 });
 

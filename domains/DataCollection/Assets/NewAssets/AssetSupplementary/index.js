@@ -6,6 +6,7 @@ import {
 } from "@app/domains/DataCollection/Forms/SupplementaryForm/utils";
 import surveyingUserFailsafe from "@app/domains/DataCollection/Forms/utils";
 import { updateObjectInClass } from "@app/services/parse/crud";
+import { AlertContext } from "@context/alert.context";
 import { Button as PaperButton, PopupError } from "@impacto-design-system/Base";
 import {
   AssetSearchbar,
@@ -17,7 +18,7 @@ import { storeAppVersion } from "@modules/cached-resources/populate-cache";
 import I18n from "@modules/i18n";
 import { isEmpty } from "@modules/utils";
 import { Formik } from "formik";
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -42,6 +43,7 @@ function AssetSupplementary({
   setPage,
 }) {
   const theme = useTheme();
+  const { alert } = useContext(AlertContext);
   const [selectedForm, setSelectedForm] = useState();
   const [submitting, setSubmitting] = useState(false);
   const [photoFile, setPhotoFile] = useState("State Photo String");
@@ -98,12 +100,19 @@ function AssetSupplementary({
 
           // EDIT MODE: Update existing asset form
           if (editMode && existingRecord && existingRecord.objectId) {
-            await updateObjectInClass(
-              "FormAssetResults",
-              existingRecord.objectId,
-              formObjectUpdated,
-              user.id || user.objectId
-            );
+            try {
+              await updateObjectInClass(
+                "FormAssetResults",
+                existingRecord.objectId,
+                formObjectUpdated,
+                user.id || user.objectId
+              );
+            } catch (e) {
+              console.error("AssetSupplementary edit error:", e); // eslint-disable-line no-console
+              setSubmitting(false);
+              alert(I18n.t("submissionError.error"), { tone: "error" });
+              return;
+            }
             alert(I18n.t("forms.successfullySubmitted"));
             setSubmitting(false);
             if (navigation) {

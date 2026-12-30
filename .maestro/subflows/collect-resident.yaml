@@ -1,0 +1,69 @@
+# Fill in and submit the Resident ID form for a made-up resident.
+#
+# Starts on the forms gallery, online or offline.
+# Params:
+#   RESIDENT — first name to give them; the last name is always "MadeUp".
+#   PHOTO    — "true" to add the first photo in the phone's gallery.
+#   EXPECT   — the message that must follow, which differs online and offline.
+appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter1270348'}"
+---
+- tapOn: "Resident ID"
+- runFlow: give-consent.yaml
+- tapOn: "First Name"
+- inputText: ${RESIDENT}
+- tapOn: "Last Name"
+- inputText: "MadeUp"
+# On iOS hideKeyboard swipes across the keys, which can type a letter or open the
+# keyboard's own introduction. Tapping the heading closes it.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Demographics"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "select-option-sex-female"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "select-option-sex-female"
+- scrollUntilVisible:
+    element:
+      id: "select-option-marriageStatus-single"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "select-option-marriageStatus-single"
+- scrollUntilVisible:
+    element:
+      id: "select-option-educationLevel-highschool"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "select-option-educationLevel-highschool"
+- runFlow:
+    when:
+      true: ${PHOTO == 'true'}
+    commands:
+      - scrollUntilVisible:
+          element: "Use image from camera roll"
+          direction: DOWN
+          timeout: 60000
+          centerElement: true
+      - tapOn: "Use image from camera roll"
+      - runFlow: pick-gallery-photo.yaml
+- scrollUntilVisible:
+    element:
+      id: "formSubmit"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: "formSubmit"
+- extendedWaitUntil:
+    visible: ${EXPECT}
+    timeout: 30000

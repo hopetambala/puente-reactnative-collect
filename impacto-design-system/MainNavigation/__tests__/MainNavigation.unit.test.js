@@ -1,5 +1,6 @@
 import { AlertContext } from "@context/alert.context";
 import { UserContext } from "@context/auth.context";
+import { getTabBarHeight } from "@impacto-design-system/MainNavigation/BottomTabNavigator/tabBarLayout";
 import MainNavigation from "@impacto-design-system/MainNavigation/index";
 import { getHasSeenOnboarding } from "@modules/settings";
 import { act, render, screen, waitFor } from "@testing-library/react-native";
@@ -64,7 +65,8 @@ jest.mock("@react-navigation/native-stack", () => {
   };
 });
 
-jest.mock("@impacto-design-system/Base/Toast", () => () => null);
+const mockToast = jest.fn(() => null);
+jest.mock("@impacto-design-system/Base/Toast", () => (props) => mockToast(props));
 jest.mock("@app/domains/Auth/PinCode/GetPinCode", () => () => null);
 jest.mock("@app/domains/Auth/PinCode/StorePinCode", () => () => null);
 jest.mock("@app/domains/Auth/SignIn", () => () => null);
@@ -175,5 +177,13 @@ describe("MainNavigation", () => {
     rerender(navigationWithAuth({ isLoading: false, isAuthenticated: true, user: { id: "signed-in-user" } }));
     expect(screen.getByTestId("stack-navigator")).toBeDefined();
     expect(screen.getByText("initial-route:Sign In")).toBeDefined();
+  });
+
+  test("shows messages above the tab bar", () => {
+    getHasSeenOnboarding.mockResolvedValue(true);
+    render(navigationWithAuth({ isLoading: true, isAuthenticated: false, user: null }));
+
+    expect(getTabBarHeight(0)).toBeGreaterThan(56);
+    expect(mockToast.mock.calls[0][0].bottomOffset).toBe(getTabBarHeight(0));
   });
 });

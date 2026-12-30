@@ -170,8 +170,6 @@ export const ORGANIZATION_NAMES_CACHE_KEY = "organization_names";
  * `_User.organization` free-text strings — the junk this class exists to
  * replace — and it is populated only after login, so a fresh install has
  * nothing on the signup screen, which is the exact moment the list is for.
- * (It has also been broken since January 2022: the function returns itself
- * instead of the array.)
  *
  * `Organization` carries public read, so this works before anyone signs in.
  *
