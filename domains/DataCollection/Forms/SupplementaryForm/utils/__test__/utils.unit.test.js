@@ -1,6 +1,7 @@
 import {
   addSelectTextInputs,
   cleanLoopSubmissions,
+  reverseVitalsBloodPressure,
   vitalsBloodPressue,
 } from "@app/domains/DataCollection/Forms/SupplementaryForm/utils/index";
 
@@ -62,25 +63,35 @@ describe("vitalsBloodPressue", () => {
     expect(result.Diastolic).toBeUndefined();
   });
 
-  test("defaults to 00 when Systolic is missing", () => {
+  test("leaves the systolic side empty when only diastolic was entered", () => {
     const values = { Diastolic: "80" };
-    const formObject = { Diastolic: "80" };
-    const result = vitalsBloodPressue(values, formObject);
-    expect(result.bloodPressure).toBe("00/80");
+    const result = vitalsBloodPressue(values, { ...values });
+    expect(result.bloodPressure).toBe("/80");
   });
 
-  test("defaults to 00 when Diastolic is missing", () => {
+  test("leaves the diastolic side empty when only systolic was entered", () => {
     const values = { Systolic: "120" };
-    const formObject = { Systolic: "120" };
-    const result = vitalsBloodPressue(values, formObject);
-    expect(result.bloodPressure).toBe("120/00");
+    const result = vitalsBloodPressue(values, { ...values });
+    expect(result.bloodPressure).toBe("120/");
   });
 
-  test("defaults to 00/00 when both values are missing", () => {
-    const values = {};
-    const formObject = {};
-    const result = vitalsBloodPressue(values, formObject);
-    expect(result.bloodPressure).toBe("00/00");
+  test("stores no blood pressure when neither side was entered", () => {
+    const values = { weight: "150" };
+    const result = vitalsBloodPressue(values, { ...values });
+    expect(result).toEqual({ weight: "150" });
+  });
+
+  test("stores no blood pressure when both sides were typed and then erased", () => {
+    const values = { Systolic: "", Diastolic: "" };
+    const result = vitalsBloodPressue(values, { ...values });
+    expect(result).toEqual({});
+  });
+
+  // Leaving the field out would keep the old reading on the server.
+  test("blanks a stored reading when both sides are cleared", () => {
+    const values = { bloodPressure: "120/80", Systolic: "", Diastolic: "" };
+    const result = vitalsBloodPressue(values, { ...values });
+    expect(result).toEqual({ bloodPressure: "" });
   });
 
   test("preserves other form fields", () => {
@@ -88,6 +99,24 @@ describe("vitalsBloodPressue", () => {
     const formObject = { Systolic: "110", Diastolic: "70", weight: "70kg" };
     const result = vitalsBloodPressue(values, formObject);
     expect(result.weight).toBe("70kg");
+  });
+});
+
+describe("reverseVitalsBloodPressure", () => {
+  // Earlier versions stored "00" for a side that was left blank.
+  test.each([
+    ["00/00", "", ""],
+    ["120/00", "120", ""],
+    ["00/80", "", "80"],
+    ["120/", "120", ""],
+    ["/80", "", "80"],
+    ["120/0", "120", "0"],
+    ["100/80", "100", "80"],
+  ])("opens %s as systolic '%s' and diastolic '%s'", (stored, Systolic, Diastolic) => {
+    expect(reverseVitalsBloodPressure({ bloodPressure: stored })).toEqual({
+      Systolic,
+      Diastolic,
+    });
   });
 });
 
