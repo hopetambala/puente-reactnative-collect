@@ -2,22 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-### [15.7.7](///compare/v15.7.6...v15.7.7) (2026-12-30)
+### [15.7.7](https://github.com/hopetambala/puente-reactnative-collect/compare/v15.7.6...v15.7.7) (2026-12-30)
 
 
 ### Bug fixes
 
-* **a11y:** keep the consent screen readable after a fresh install ([#660](undefined/undefined/undefined/issues/660)) 4bc0d8c
-* **camera:** hold the shutter until the camera is ready ([#671](undefined/undefined/undefined/issues/671)) 90897be
-* **messages:** say when an offline download or asset edit fails ([#670](undefined/undefined/undefined/issues/670)) e5ed5b6
-* **messages:** show save and error messages on iOS ([#667](undefined/undefined/undefined/issues/667)) 7fb3d2d
-* **offline:** keep slow uploads going and households with the right person ([#664](undefined/undefined/undefined/issues/664)) 054fbf2
-* **offline:** never lose, detach or duplicate a queued record ([#662](undefined/undefined/undefined/issues/662)) eaeac28
-* **photos:** keep the photo a surveyor takes or chooses ([#663](undefined/undefined/undefined/issues/663)) 6348aff
-* **photos:** save a photo added while editing a resident ([#668](undefined/undefined/undefined/issues/668)) fe3f566
-* **records:** reopen a resident with the answers just saved ([#666](undefined/undefined/undefined/issues/666)) 0d3bc5f
-* **release:** build iOS on the image for our Expo SDK ([#659](undefined/undefined/undefined/issues/659)) d29094c
-* **vitals:** store no blood pressure when none was measured ([#669](undefined/undefined/undefined/issues/669)) e359395
+* **a11y:** keep the consent screen readable after a fresh install ([#660](https://github.com/hopetambala/puente-reactnative-collect/pull/660)) 4bc0d8c
+* **camera:** hold the shutter until the camera is ready ([#671](https://github.com/hopetambala/puente-reactnative-collect/pull/671)) 90897be
+* **messages:** say when an offline download or asset edit fails ([#670](https://github.com/hopetambala/puente-reactnative-collect/pull/670)) e5ed5b6
+* **messages:** show save and error messages on iOS ([#667](https://github.com/hopetambala/puente-reactnative-collect/pull/667)) 7fb3d2d
+* **offline:** keep slow uploads going and households with the right person ([#664](https://github.com/hopetambala/puente-reactnative-collect/pull/664)) 054fbf2
+* **offline:** never lose, detach or duplicate a queued record ([#662](https://github.com/hopetambala/puente-reactnative-collect/pull/662)) eaeac28
+* **photos:** keep the photo a surveyor takes or chooses ([#663](https://github.com/hopetambala/puente-reactnative-collect/pull/663)) 6348aff
+* **photos:** save a photo added while editing a resident ([#668](https://github.com/hopetambala/puente-reactnative-collect/pull/668)) fe3f566
+* **records:** reopen a resident with the answers just saved ([#666](https://github.com/hopetambala/puente-reactnative-collect/pull/666)) 0d3bc5f
+* **release:** build iOS on the image for our Expo SDK ([#659](https://github.com/hopetambala/puente-reactnative-collect/pull/659)) d29094c
+* **vitals:** store no blood pressure when none was measured ([#669](https://github.com/hopetambala/puente-reactnative-collect/pull/669)) e359395
 
 
 ### Documentation Changes
@@ -72,7 +72,7 @@ All notable changes to this project will be documented in this file. See [standa
 * Aligned privacy and support information across Puente Collect, the App Store, the website, and the launch guides.
 * Additional reliability improvements and bug fixes.
 
-### [15.7.4](///compare/v15.7.3...v15.7.4) (2026-09-24)
+### [15.7.4](https://github.com/hopetambala/puente-reactnative-collect/compare/v15.7.3...v15.7.4) (2026-09-24)
 
 
 ### Bug fixes
