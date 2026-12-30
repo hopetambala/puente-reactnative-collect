@@ -68,8 +68,8 @@ export const RESIDENT_QUERY_FIELDS = Object.freeze([
   "province",
   // seeds the edit form; omitting any of these saves empty over real data
   "marriageStatus",
-  // BOTH phone fields. buildEditFormValues reads `record.phone ||
-  // record.telephoneNumber`, so omitting `phone` blanks the number of every
+  // BOTH phone fields. buildEditFormValues reads `record.telephoneNumber ||
+  // record.phone`, so omitting `phone` blanks the number of every
   // resident whose is stored there -- on save, silently. `phone` was missing
   // from the first version of this list; editFormSeedFields.unit.test.js now
   // derives the required set from the editor's own source so it cannot happen

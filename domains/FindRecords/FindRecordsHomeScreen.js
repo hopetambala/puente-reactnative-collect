@@ -8,12 +8,12 @@ import I18n from "@modules/i18n";
 import checkOnlineStatus from "@modules/offline";
 import { createLayoutStyles } from "@modules/theme";
 import { useFocusEffect } from "@react-navigation/native";
-import React, { useCallback, useContext, useState } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform } from "react-native";
 import { useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-function FindRecordsHomeScreen({ navigation }) {
+function FindRecordsHomeScreen({ navigation, route }) {
   const theme = useTheme();
   const layout = createLayoutStyles(theme);
   const [selectPerson, setSelectPerson] = useState();
@@ -46,6 +46,16 @@ function FindRecordsHomeScreen({ navigation }) {
       }
     }, [user, selectPerson?.objectId])
   );
+
+  // EditForm sets this param when it saves, so the open resident and the list
+  // have the new answers even when the refresh above cannot reach the server.
+  const savedResident = route?.params?.resident;
+  useEffect(() => {
+    if (!savedResident) return;
+    setSelectPerson((current) =>
+      current?.objectId === savedResident.objectId ? savedResident : current
+    );
+  }, [savedResident]);
 
   const navigateToNewRecord = (formTag, surveyeePerson) => {
     navigation.navigate("FindRecordsForms", {

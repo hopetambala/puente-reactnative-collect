@@ -12,7 +12,7 @@ import { spacing, typography } from '@modules/theme';
 import { getStaggerDelay } from '@modules/utils/animationRules';
 import { MOTION_TOKENS } from '@modules/utils/animations';
 import { CommonActions, useFocusEffect } from '@react-navigation/native';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View,
 } from 'react-native';
@@ -83,33 +83,53 @@ const ResidentRecordHistoryScreen = ({ navigation, route }) => {
   const [offline, setOffline] = useState(false);
 
   const residentId = resident.objectId;
-  // residentName is kept in state so it updates if the user edits the SurveyData record
-  // and returns to this screen (navigation params are a stale snapshot).
-  const [residentName, setResidentName] = useState(
-    `${resident.fname || ''} ${resident.lname || ''}`.trim() || I18n.t('residentHistory.resident')
-  );
+  // The newest copy of the resident this screen has seen. The edit form opens
+  // with it and saves every answer it opened with, so an old copy would undo
+  // the last save. EditForm replaces the `resident` param when it saves.
+  const latestResident = useRef(resident);
+  useEffect(() => {
+    latestResident.current = resident;
+  }, [resident]);
+  const [shownResident, setShownResident] = useState(resident);
+  const residentName = `${shownResident.fname || ''} ${shownResident.lname || ''}`.trim()
+    || I18n.t('residentHistory.resident');
+
+  // A slower, older fetch must not put old answers back on the screen.
+  const fetchSeq = useRef(0);
 
   const fetchRecords = useCallback(async () => {
+    fetchSeq.current += 1;
+    const fetchId = fetchSeq.current;
+    const isCurrent = () => fetchId === fetchSeq.current;
+
+    const show = (results) => {
+      if (!isCurrent()) return;
+      setShownResident(latestResident.current);
+      setRecordsByType({
+        // The resident object itself is the identification (SurveyData) record
+        SurveyData: {
+          label: 'residentHistory.identification',
+          records: [latestResident.current],
+        },
+        ...results,
+      });
+    };
+
     try {
       setLoading(true);
       setError(null);
 
       // Offline, every per-type query below would just burn its own network
       // timeout before failing — skip them and show the offline notice with
-      // the identification record we already have from route params.
+      // the identification record we already have.
       const connected = await checkOnlineStatus();
+      if (!isCurrent()) return;
       setOffline(!connected);
 
-      const results = {
-        // The resident object itself is the identification (SurveyData) record
-        SurveyData: {
-          label: 'residentHistory.identification',
-          records: [resident],
-        },
-      };
+      const results = {};
 
       if (!connected) {
-        setRecordsByType(results);
+        show(results);
         return;
       }
 
@@ -117,9 +137,10 @@ const ResidentRecordHistoryScreen = ({ navigation, route }) => {
       const residentPointer = new Parse.Object('SurveyData');
       residentPointer.id = residentId;
 
-      // Query each record type in parallel
-      await Promise.all(
-        RECORD_TYPES.map(async (type) => {
+      // Query the resident and each record type in parallel
+      const [freshResident] = await Promise.all([
+        fetchResidentById(residentId),
+        ...RECORD_TYPES.map(async (type) => {
           try {
             const Model = Parse.Object.extend(type.parseClass);
             const query = new Parse.Query(Model);
@@ -150,17 +171,20 @@ const ResidentRecordHistoryScreen = ({ navigation, route }) => {
             console.error(`Error fetching ${type.parseClass}:`, err); // eslint-disable-line
             // Continue querying other types even if one fails
           }
-        })
-      );
+        }),
+      ]);
 
-      setRecordsByType(results);
+      if (!isCurrent()) return;
+      // Null when it could not be read; the copy we have is then the newest.
+      if (freshResident) latestResident.current = freshResident;
+      show(results);
     } catch (err) {
       console.error('Error fetching records:', err); // eslint-disable-line
       // Boolean on purpose: raw error text is never shown to field workers —
       // the error view renders the translated residentHistory.errorBody copy.
-      setError(true);
+      if (isCurrent()) setError(true);
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   }, [residentId]);
 
@@ -169,16 +193,11 @@ const ResidentRecordHistoryScreen = ({ navigation, route }) => {
     fetchRecords();
   }, [fetchRecords]);
 
-  // Re-fetch records and resident name when screen is focused (after returning from edit form)
+  // Re-fetch when screen is focused (after returning from edit form)
   useFocusEffect(
     useCallback(() => {
       fetchRecords();
-      fetchResidentById(residentId).then((fresh) => {
-        if (!fresh) return;
-        const name = `${fresh.fname || ''} ${fresh.lname || ''}`.trim();
-        if (name) setResidentName(name);
-      });
-    }, [fetchRecords, residentId])
+    }, [fetchRecords])
   );
 
   const handleRecordPress = (formType, record) => {
@@ -186,7 +205,7 @@ const ResidentRecordHistoryScreen = ({ navigation, route }) => {
       editMode: true,
       existingRecord: record,
       formType,
-      resident,
+      resident: shownResident,
     });
   };
 
