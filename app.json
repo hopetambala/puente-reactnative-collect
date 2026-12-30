@@ -65,7 +65,7 @@
           "android": {
             "targetSdkVersion": 36,
             "compileSdkVersion": 37,
-            "enableProguardInReleaseBuilds": true,
+            "enableMinifyInReleaseBuilds": true,
             "extraProguardRules": "-keep class puente.collect.** { *; }",
             "useLegacyPackaging": false
           }
@@ -75,7 +75,8 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash.png",
-          "backgroundColor": "#3d80fc"
+          "backgroundColor": "#3d80fc",
+          "imageWidth": 200
         }
       ]
     ]
