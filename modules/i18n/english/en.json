@@ -547,6 +547,7 @@
     "logout": "Log out",
     "deleteUser": "Delete user?",
     "populateIdForms": "Download records for offline use",
+    "downloadFailed": "The download didn't finish. Records already on this phone are still here. Check your internet connection and try again.",
     "clearCachedIdForms": "Clear downloaded records",
     "resetOnboarding": "Reset Onboarding",
     "clearCacheTitle": "Clear cached records?",

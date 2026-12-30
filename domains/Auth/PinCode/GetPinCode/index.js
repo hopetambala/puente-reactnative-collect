@@ -28,7 +28,10 @@ function GetPinCode({ navigation }) {
                         asyncUser.username,
                         asyncUser.credentials.password
                       ).then((signedInUser) => {
-                        populateCache(signedInUser);
+                        // Sign-in does not wait for this or depend on it.
+                        populateCache(signedInUser).catch((e) =>
+                          console.error("Lists download error:", e) // eslint-disable-line no-console
+                        );
                       });
                       navigation.navigate("Root");
                     },

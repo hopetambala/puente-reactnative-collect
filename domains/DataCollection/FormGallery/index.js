@@ -1,3 +1,4 @@
+import { AlertContext } from "@context/alert.context";
 import ModernCard from "@impacto-design-system/Cards/ModernCard";
 import SmallCardsCarousel from "@impacto-design-system/Cards/SmallCardsCarousel";
 import { getData, storeData } from "@modules/async-storage";
@@ -6,7 +7,7 @@ import I18n from "@modules/i18n";
 import { createLayoutStyles } from "@modules/theme";
 import { getTokens } from "@modules/theme/tokens";
 import { MOTION_TOKENS } from "@modules/utils/animations";
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { IconButton,
   Text,
@@ -51,6 +52,7 @@ function FormGallery({
   const theme = useTheme();
   const layout = createLayoutStyles(theme);
   const styles = createStyles(theme);
+  const { alert } = useContext(AlertContext);
   const [customForms, setCustomForms] = useState([]);
   const [workflowData, setWorkflowData] = useState({});
   const [noWorkflowData, setNoWorkflowData] = useState([]);
@@ -91,12 +93,16 @@ function FormGallery({
     setWorkflowData(tableDataByCategory);
   };
 
-  const refreshCustomForms = () => {
+  const refreshCustomForms = async () => {
     setLoading(true);
-    customFormsQuery(surveyingOrganization).then((forms) => {
-      setCustomForms(forms);
+    try {
+      setCustomForms(await customFormsQuery(surveyingOrganization));
+    } catch (e) {
+      console.error("Custom forms refresh error:", e); // eslint-disable-line no-console
+      alert(I18n.t("formCounts.error"), { tone: "error" });
+    } finally {
       setLoading(false);
-    });
+    }
   };
 
   const pinForm = async (form) => {

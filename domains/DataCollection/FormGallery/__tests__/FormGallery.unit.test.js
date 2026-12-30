@@ -8,7 +8,10 @@
  */
 
 import FormGallery from '@app/domains/DataCollection/FormGallery';
-import { render } from '@testing-library/react-native';
+import { AlertContext } from '@context/alert.context';
+import { getData } from '@modules/async-storage';
+import { customFormsQuery } from '@modules/cached-resources';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 import { ScrollView } from 'react-native';
 
@@ -38,7 +41,14 @@ jest.mock('@app/domains/DataCollection/FormGallery/index.styles', () => () => ({
   text: {},
 }));
 
-jest.mock('@app/domains/DataCollection/FormGallery/FormsHorizontalView', () => () => null);
+jest.mock('@app/domains/DataCollection/FormGallery/FormsHorizontalView', () => ({ forms, header }) => {
+  // eslint-disable-next-line global-require
+  const { createElement: h } = require('react');
+  // eslint-disable-next-line global-require
+  const { Text } = require('react-native');
+  // Only the "Custom Forms" row has no header.
+  return header ? null : forms.map(({ name }) => h(Text, { key: name }, name));
+});
 
 jest.mock('@impacto-design-system/Cards/SmallCardsCarousel', () => () => null);
 
@@ -58,23 +68,68 @@ const baseProps = {
   surveyingOrganization: 'org',
 };
 
+const showMessage = jest.fn();
+const alertContextValue = { alert: showMessage };
+
+const renderGallery = (props) =>
+  render(
+    <AlertContext.Provider value={alertContextValue}>
+      <FormGallery {...baseProps} {...props} />
+    </AlertContext.Provider>
+  );
+
 const horizontalScrollViews = (renderResult) =>
   renderResult.UNSAFE_queryAllByType(ScrollView).filter((sv) => sv.props.horizontal === true);
 
 describe('FormGallery', () => {
   describe('pinned-forms empty state', () => {
     it('renders no horizontal ScrollView when there are no pinned forms, so the message can wrap', () => {
-      const renderResult = render(<FormGallery {...baseProps} pinnedForms={[]} />);
+      const renderResult = renderGallery({ pinnedForms: [] });
 
       expect(horizontalScrollViews(renderResult)).toHaveLength(0);
     });
 
     it('still renders the horizontal ScrollView when pinned forms exist', () => {
-      const renderResult = render(
-        <FormGallery {...baseProps} pinnedForms={[{ tag: 'id', name: 'Resident ID' }]} />
-      );
+      const renderResult = renderGallery({ pinnedForms: [{ tag: 'id', name: 'Resident ID' }] });
 
       expect(horizontalScrollViews(renderResult)).toHaveLength(1);
+    });
+  });
+
+  describe('refreshing the custom forms', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+      getData.mockResolvedValue([{ objectId: 'form-1', name: 'Saved form' }]);
+    });
+
+    const refresh = async () => {
+      const gallery = renderGallery();
+      await gallery.findByText('Saved form');
+      fireEvent.press(gallery.getAllByLabelText('global.refresh')[0]);
+      return gallery;
+    };
+
+    it('says a failed refresh failed once, stops the spinner and keeps the forms', async () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      customFormsQuery.mockRejectedValueOnce(new Error('refused'));
+
+      const { getByText } = await refresh();
+
+      await waitFor(() => expect(baseProps.setLoading.mock.calls).toEqual([[true], [false]]));
+      expect(showMessage.mock.calls).toEqual([['formCounts.error', { tone: 'error' }]]);
+      expect(getByText('Saved form')).toBeTruthy();
+      // eslint-disable-next-line no-console
+      console.error.mockRestore();
+    });
+
+    it('shows the new forms and no error when it works', async () => {
+      customFormsQuery.mockResolvedValueOnce([{ objectId: 'form-2', name: 'New form' }]);
+
+      const { findByText } = await refresh();
+
+      expect(await findByText('New form')).toBeTruthy();
+      expect(baseProps.setLoading.mock.calls).toEqual([[true], [false]]);
+      expect(showMessage).not.toHaveBeenCalled();
     });
   });
 });

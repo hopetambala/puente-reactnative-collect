@@ -100,7 +100,9 @@ module.exports = {
     }, children),
   Text: ({ children }) => React.createElement('text', null, children),
   Title: ({ children }) => React.createElement('text', null, children),
-  IconButton: ({ onPress, testID }) => React.createElement('button', { onPress, testID, type: 'button' }),
+  IconButton: ({ onPress, testID, accessibilityLabel }) => React.createElement('button', {
+    onPress, testID, accessibilityLabel, type: 'button',
+  }),
   useTheme: () => ({
     dark: false,
     colors: {

@@ -547,6 +547,7 @@
     "logout": "Dekonekte",
     "deleteUser": "Efase itilizatè?",
     "populateIdForms": "Telechaje dosye pou itilize san entènèt",
+    "downloadFailed": "Telechajman an pa fini. Dosye ki deja sou telefòn sa a toujou la. Tcheke koneksyon entènèt ou epi eseye ankò.",
     "clearCachedIdForms": "Efase dosye ki telechaje yo",
     "resetOnboarding": "Reinisyalize Onboarding",
     "clearCacheTitle": "Efase dosye ki nan kache yo?",

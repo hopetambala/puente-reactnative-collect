@@ -15,89 +15,56 @@ async function residentQuery(queryParams) {
   return records;
 }
 
-async function cacheAutofillData(surveyingOrganization) {
-  return new Promise((resolve, reject) => {
-    checkOnlineStatus().then(
-      (connected) => {
-        if (connected) {
-          retrievePuenteAutofillData("all").then(
-            async (result) => {
-              // cache organizations tied to all users
-              customQueryService(0, 500, "User", "adminVerified", true).then(
-                async (users) => {
-                  const orgs = () => {
-                    const orgsCapitalized = [];
-                    const orgResults = [];
-                    users.forEach((user) => {
-                      const org = user.get("organization");
-                      if (org !== null && org !== undefined && org !== "") {
-                        const orgCapitalized = org.toUpperCase().trim() || "";
-                        if (
-                          !orgsCapitalized.includes(orgCapitalized) &&
-                          org !== ""
-                        ) {
-                          orgsCapitalized.push(orgCapitalized);
-                          orgResults.push(org);
-                        }
-                      }
-                    });
-
-                    return orgs;
-                  };
-                  /**
-                   * @returns Unique list of communities entered by the users organization
-                   */
-                  const comms = async () => {
-                    const records = await customQueryService(
-                      0,
-                      10000,
-                      "SurveyData",
-                      "surveyingOrganization",
-                      surveyingOrganization
-                    );
-                    const uniqueCommunities = _.uniq(
-                      _.map(
-                        JSON.parse(JSON.stringify(records)),
-                        "communityname"
-                      )
-                    )
-                      .sort()
-                      .filter(Boolean);
-                    return uniqueCommunities;
-                  };
-
-                  const autofillData = result; // This result already has City, Communities stored
-
-                  if (surveyingOrganization)
-                    autofillData.CommunitiesUserEntered = await comms();
-
-                  autofillData.organization = orgs();
-
-                  storeData(autofillData, "autofill_information");
-
-                  resolve(autofillData);
-                },
-                () => {
-                  storeData(result, "autofill_information");
-                  resolve(result);
-                }
-              );
-            },
-            (error) => {
-              reject(error);
-            }
-          );
-        } else {
-          resolve(getData("autofill_information"));
-        }
-      },
-      (error) => {
-        reject(error);
-      }
-    );
-  });
+/** Each organization on a user's account once, ignoring case and outer spaces. */
+function uniqueOrganizations(users) {
+  return _.uniqBy(
+    users.map((user) => user.get("organization")).filter(Boolean),
+    (organization) => organization.toUpperCase().trim()
+  );
 }
 
+/** Each community the organization has entered on a resident record. */
+async function enteredCommunities(surveyingOrganization) {
+  const records = await customQueryService(
+    0,
+    10000,
+    "SurveyData",
+    "surveyingOrganization",
+    surveyingOrganization
+  );
+  return _.uniq(_.map(JSON.parse(JSON.stringify(records)), "communityname"))
+    .sort()
+    .filter(Boolean);
+}
+
+/**
+ * Save the lists the autofill fields offer. Rejects when they cannot be
+ * downloaded, leaving the ones saved before as they were.
+ */
+async function cacheAutofillData(surveyingOrganization) {
+  if (!(await checkOnlineStatus())) return getData("autofill_information");
+
+  const autofillData = await retrievePuenteAutofillData("all"); // City, Communities, ...
+
+  let users;
+  try {
+    users = await customQueryService(0, 500, "User", "adminVerified", true);
+  } catch (error) {
+    // The lists from the service are still worth having without the users.
+    return storeData(autofillData, "autofill_information");
+  }
+
+  if (surveyingOrganization)
+    autofillData.CommunitiesUserEntered = await enteredCommunities(surveyingOrganization);
+  autofillData.organization = uniqueOrganizations(users);
+
+  return storeData(autofillData, "autofill_information");
+}
+
+/**
+ * The organization's custom forms. Rejects when they cannot be read, leaving the
+ * ones saved before as they were.
+ */
 function customFormsQuery(surveyingOrganization) {
   return checkOnlineStatus().then(async (online) => {
     if (online) {
@@ -129,9 +96,6 @@ function customFormsQuery(surveyingOrganization) {
             return activeForms;
           }
           return getData("customForms").then((customForms) => customForms);
-        },
-        (error) => {
-          console.log(error); //eslint-disable-line
         }
       );
     }
