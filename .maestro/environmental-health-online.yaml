@@ -38,6 +38,14 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 
 - runFlow: subflows/login.yaml
 
+# Previous offline flows leave DEV_FORCE_OFFLINE set. Without this the form
+# would queue and the flow would fail at the end for an unrelated reason. It
+# comes before the drain, because Retry sends nothing while it is set.
+- runFlow:
+    file: subflows/set-offline-mode.yaml
+    env:
+      STATE: "OFF"
+
 # ─── PRECONDITION: an empty queue, and a real connection ───────────────────
 # The closing assertion is "nothing was queued". That only means anything if
 # the queue started empty, so drain whatever a previous flow left behind.
@@ -74,13 +82,6 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
             id: "offline-retry-button"
           timeout: 60000
 - assertVisible: "No forms queued. You are all caught up!"
-
-# Previous offline flows leave DEV_FORCE_OFFLINE set. Without this the form
-# would queue and the flow would fail at the end for an unrelated reason.
-- runFlow:
-    file: subflows/set-offline-mode.yaml
-    env:
-      STATE: "OFF"
 
 # The status chip is the app's own view of connectivity — assert it agrees
 # before trusting anything this flow concludes about online submission.
@@ -231,7 +232,10 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
     when:
       visible: "OK"
     commands:
-      - tapOn: "OK"
+      # The message also closes by itself, sometimes between the check and the tap.
+      - tapOn:
+          text: "OK"
+          optional: true
       - waitForAnimationToEnd
 
 # ─── AND NOTHING WAS QUEUED ────────────────────────────────────────────────
