@@ -47,9 +47,6 @@ function retrievePuenteAutofillData(parameter) {
         allData[key] = results;
       });
       return allData;
-    })
-    .catch((error) => {
-      console.log("autofill error", error); // eslint-disable-line
     });
 }
 

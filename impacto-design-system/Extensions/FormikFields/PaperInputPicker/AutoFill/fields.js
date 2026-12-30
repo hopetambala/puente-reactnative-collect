@@ -1,12 +1,12 @@
 /**
  * Decides which list an autofill field should offer, and never throws.
  *
- * Extracted as a pure function because this is where the field has been broken
- * since January 2022. `cacheAutofillData` returns the enclosing function
- * instead of the array it built; `JSON.stringify` then drops the
- * function-valued property, so `organization` never reaches storage at all. The
- * component called `data[parameter].sort()` on `undefined`, threw, and the
- * throw was swallowed by a catch — leaving a silent free-text box with one
+ * Extracted as a pure function because this is where the field was broken from
+ * January 2022. `cacheAutofillData` returned the enclosing function instead of
+ * the array it built; `JSON.stringify` then dropped the function-valued
+ * property, so `organization` never reached storage at all. The component
+ * called `data[parameter].sort()` on `undefined`, threw, and the throw was
+ * swallowed by a catch — leaving a silent free-text box with one
  * `console.error` as the only trace.
  *
  * `options` wins when supplied: the signup screen reads the `Organization`

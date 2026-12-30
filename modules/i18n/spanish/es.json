@@ -547,6 +547,7 @@
     "logout": "Cerrar sesión",
     "deleteUser": "¿Eliminar usuario?",
     "populateIdForms": "Descargar registros para usar sin conexión",
+    "downloadFailed": "La descarga no se completó. Los registros que ya están en este teléfono se conservan. Revise su conexión a Internet e inténtelo de nuevo.",
     "clearCachedIdForms": "Borrar registros descargados",
     "resetOnboarding": "Reiniciar incorporación",
     "clearCacheTitle": "¿Borrar los registros en caché?",
