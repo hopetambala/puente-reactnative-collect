@@ -138,6 +138,24 @@ describe('UseCamera Components - TDD Suite', () => {
       expect(screen.queryByTestId('take-picture-button')).toBeTruthy();
     });
 
+    // Runs against the expo-camera mock in jest.setup.js, which has to report
+    // readiness through the prop the real CameraView has.
+    it('should enable the shutter once the camera is ready', async () => {
+      render(
+        <CameraActiveUI
+          cameraRef={{ current: null }}
+          cameraType="back"
+          takePicture={jest.fn()}
+          toggleCameraType={jest.fn()}
+          isLoading={false}
+        />
+      );
+
+      await waitFor(() => {
+        expect(screen.getByTestId('take-picture-button').props.disabled).toBe(false);
+      });
+    });
+
     it('should render PhotoPreviewUI with retake and done buttons', () => {
       const onRetakeMock = jest.fn();
       const onDoneMock = jest.fn();
