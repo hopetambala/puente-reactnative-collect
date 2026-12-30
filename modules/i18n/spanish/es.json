@@ -493,6 +493,7 @@
     "doNothing": "Solo crear ID",
     "successCreateHousehold": "Ha creado correctamente un nuevo hogar.",
     "noHousehold": "Ha elegido no vincular un hogar.",
+    "notChanged": "No se cambió su hogar. Vuelva a elegirlo cuando tenga mejor conexión.",
     "addCreateHousehold": "Agrega o crea un hogar"
   },
   "header": {

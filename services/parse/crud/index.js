@@ -36,11 +36,11 @@ function getParse() {
  *
  * The SDK has one attempt limit for everything and reads it when a request
  * fails, so it stays lowered until the last of these requests has settled.
- * Aborting `signal` cuts the request off.
+ * Aborting `signal` cuts the request off; `onProgress` is called as data moves.
  */
 let sending = 0;
 let usualAttemptLimit;
-async function sendOnce(name, params, { signal } = {}) {
+async function sendOnce(name, params, { signal, onProgress } = {}) {
   const { CoreManager } = getParse();
   if (sending === 0) {
     usualAttemptLimit = CoreManager.get("REQUEST_ATTEMPT_LIMIT");
@@ -49,6 +49,7 @@ async function sendOnce(name, params, { signal } = {}) {
   sending += 1;
   try {
     return await CoreManager.getCloudController().run(name, params, {
+      progress: onProgress,
       requestTask: (request) => {
         if (signal?.aborted) request.abort();
         else signal?.addEventListener("abort", () => request.abort());
