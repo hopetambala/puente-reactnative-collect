@@ -6,9 +6,9 @@
  * `RESIDENT_QUERY_FIELDS` narrowed resident queries from a denylist to an
  * allowlist (892 -> 452 bytes/row). The dangerous consequence is not a blank
  * screen — it is a SILENT WRITE-BACK. ResidentRecordHistoryScreen seeds the
- * identification editor with the resident object it already has, which is a
- * SEARCH RESULT, and `fetchResidentById` (which does fetch every field) is only
- * used to refresh the displayed name. So a field the query omits arrives
+ * identification editor with the resident object it already has, a SEARCH
+ * RESULT, whenever `fetchResidentById` (which does fetch every field) cannot
+ * reach the server. So a field the query omits arrives
  * `undefined`, `buildEditFormValues` turns it into "", and saving writes that
  * empty string over real data. Nothing errors. Nothing looks wrong.
  *
@@ -17,8 +17,8 @@
  *   - the component's own tests pass a complete fixture, so they cannot notice
  *     a field the QUERY failed to fetch
  *   - and the first version of the allowlist, written from a careful grep,
- *     really did omit `phone` — which `buildEditFormValues` prefers over
- *     `telephoneNumber`. Every resident whose number is stored in `phone`
+ *     really did omit `phone` — which `buildEditFormValues` falls back to
+ *     without a `telephoneNumber`. Every resident whose number is stored in `phone`
  *     would have had it blanked by one edit-and-save.
  *
  * So the required set is derived from the form's own source rather than

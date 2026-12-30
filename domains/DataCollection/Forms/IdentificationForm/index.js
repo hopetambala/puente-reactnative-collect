@@ -150,7 +150,7 @@ function IdentificationFormWrapper({
       Month: month,
       Day: day,
       Year: year,
-      telephoneNumber: record.phone || record.telephoneNumber || "",
+      telephoneNumber: record.telephoneNumber || record.phone || "",
       marriageStatus: record.marriageStatus || "",
       educationLevel: record.educationLevel || "",
       communityname: record.communityname || "",
@@ -230,6 +230,7 @@ function IdentificationFormWrapper({
         );
         // Invalidate cache after successful form update
         await invalidateResidentCache(existingRecord.objectId);
+        onSaved?.({ ...existingRecord, ...formObject });
         const fname = formObject.fname || "";
         const lname = formObject.lname || "";
         await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
