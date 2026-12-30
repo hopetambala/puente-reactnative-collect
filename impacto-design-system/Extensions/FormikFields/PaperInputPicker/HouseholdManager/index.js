@@ -140,6 +140,8 @@ function HouseholdManager(props) {
       {modalView !== "second" && modalView !== "third" && (
         <View>
           {!householdSet && modalView !== "zero" && (
+            // Not while a household is on its way: it would arrive after they had
+            // chosen something else, and be saved over that choice.
             <RadioButton.Group
               onValueChange={(value) => {
                 setModalView(value);
@@ -149,10 +151,12 @@ function HouseholdManager(props) {
               <RadioButton.Item
                 label={I18n.t("householdManager.doNothing")}
                 value="zero"
+                disabled={isCreating}
               />
               <RadioButton.Item
                 label={I18n.t("householdManager.createHousehold")}
                 value="first"
+                disabled={isCreating}
               />
               {modalView === "first" && (
                 <Button
@@ -169,6 +173,7 @@ function HouseholdManager(props) {
               <RadioButton.Item
                 label={I18n.t("householdManager.linkIndividual")}
                 value="second"
+                disabled={isCreating}
               />
             </RadioButton.Group>
           )}

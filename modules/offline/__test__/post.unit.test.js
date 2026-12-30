@@ -305,6 +305,25 @@ describe("syncing around trouble", () => {
     expect(uploadOfflineForms.mock.calls[0][1].signal.aborted).toBe(true);
   });
 
+  // Cut off at a fixed time, a big batch on a weak link would start over on every Retry.
+  it("lets a slow upload finish for as long as it keeps moving", async () => {
+    mockAsyncStorageStore.offlineIDForms = [{ localObject: { objectId: "PatientID-1" } }];
+    jest.useFakeTimers();
+    uploadOfflineForms.mockImplementation(async (forms, { onProgress }) => {
+      for (let minute = 0; minute < 20; minute += 1) {
+        await new Promise((resolve) => { setTimeout(resolve, 60 * 1000); }); // eslint-disable-line no-await-in-loop
+        onProgress();
+      }
+      return saveAll(forms);
+    });
+
+    const sync = postOfflineForms();
+    await jest.advanceTimersByTimeAsync(21 * 60 * 1000);
+
+    expect((await sync).status).not.toBe("Error");
+    expect(uploadOfflineForms.mock.calls[0][1].signal.aborted).toBe(false);
+  });
+
   it("removes a form queued before local ids existed, though its photo moved meanwhile", async () => {
     mockAsyncStorageStore.offlineSupForms = [{ photoFile: "p".repeat(30000), localObject: { note: "old" } }];
     uploadOfflineForms.mockImplementation(async (forms) => {

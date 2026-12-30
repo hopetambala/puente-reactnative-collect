@@ -9,7 +9,7 @@ import {
   removeFromQueue,
 } from "@modules/offline/queue";
 import { loadAttachments, uploadSizeOf } from "@modules/offline/queue/attachments";
-import { fulfillWithTimeLimit, isEmpty } from "@modules/utils";
+import { fulfillUnlessIdle, isEmpty } from "@modules/utils";
 import { Platform } from "react-native";
 
 import checkOnlineStatus from "..";
@@ -41,8 +41,8 @@ const MAX_UPLOAD_CHARS = 8000000;
 
 // Android puts no limit of its own on a request, so one on a dead connection
 // would keep the sync "running", and Retry disabled, until the app is closed.
-// Long enough for a full-size upload on a slow connection.
-const UPLOAD_TIMEOUT_MS = 5 * 60 * 1000;
+// Counted from the last sign of movement: a big upload on a slow link takes long.
+const UPLOAD_IDLE_LIMIT_MS = 5 * 60 * 1000;
 
 // Cloud Code's success payload always carries all five categories as arrays.
 // Its Offline.upload catches save failures and RETURNS the error (a serialized
@@ -192,9 +192,10 @@ const sendUpload = async (upload, metadata) => {
   );
 
   const controller = new AbortController();
-  const { timedOut, error, value: result } = await fulfillWithTimeLimit(
-    UPLOAD_TIMEOUT_MS,
-    uploadOfflineForms({ ...ready, metadata }, { signal: controller.signal })
+  const { timedOut, error, value: result } = await fulfillUnlessIdle(
+    UPLOAD_IDLE_LIMIT_MS,
+    (onProgress) =>
+      uploadOfflineForms({ ...ready, metadata }, { signal: controller.signal, onProgress })
   );
   // Left running, it could still land beside the copy the next Retry sends.
   if (timedOut) {

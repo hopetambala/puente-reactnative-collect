@@ -28,6 +28,31 @@ const fulfillWithTimeLimit = async (timeLimit, task, failureValue) => {
   return response;
 };
 
+/**
+ * Like fulfillWithTimeLimit, but gives up only after `idleLimit` without any
+ * sign of life: `start` receives a function to call whenever there is one.
+ */
+const fulfillUnlessIdle = async (idleLimit, start) => {
+  let timeout;
+  let giveUp;
+  const idle = new Promise((resolve) => {
+    giveUp = () => resolve({ timedOut: true });
+  });
+  const stillAlive = () => {
+    clearTimeout(timeout);
+    timeout = setTimeout(giveUp, idleLimit);
+  };
+  stillAlive();
+
+  const task = Promise.resolve(start(stillAlive))
+    .then((value) => ({ timedOut: false, value }))
+    .catch((error) => ({ timedOut: false, error }));
+
+  const response = await Promise.race([task, idle]);
+  clearTimeout(timeout);
+  return response;
+};
+
 async function withTimeoutAbort(asyncFn, timeoutMs, fallbackValue) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
@@ -46,4 +71,10 @@ async function withTimeoutAbort(asyncFn, timeoutMs, fallbackValue) {
   }
 }
 
-export { fulfillWithTimeLimit, generateRandomID, isEmpty, withTimeoutAbort };
+export {
+  fulfillUnlessIdle,
+  fulfillWithTimeLimit,
+  generateRandomID,
+  isEmpty,
+  withTimeoutAbort,
+};

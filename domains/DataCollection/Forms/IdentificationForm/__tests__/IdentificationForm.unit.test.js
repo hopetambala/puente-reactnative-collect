@@ -3,9 +3,10 @@
  * Proves that surveyingOrganization prop is forwarded to PaperInputPicker
  */
 
-import { AlertContextProvider } from '@app/context/alert.context';
+import { AlertContext, AlertContextProvider } from '@app/context/alert.context';
 import IdentificationFormWrapper from '@app/domains/DataCollection/Forms/IdentificationForm/index';
-import { act, render } from '@testing-library/react-native';
+import { updateObjectInClass } from '@app/services/parse/crud';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 jest.mock('@modules/cached-resources', () => ({
@@ -104,5 +105,41 @@ describe('IdentificationFormWrapper — while a household is being created', () 
     expect(queryByTestId('formSubmit')).toBeNull();
     setCreating(false);
     expect(queryByTestId('formSubmit')).not.toBeNull();
+  });
+});
+
+describe('IdentificationFormWrapper — editing a resident the server already has', () => {
+  const editWithHousehold = async (householdId) => {
+    mockCapturedProps.length = 0;
+    updateObjectInClass.mockClear().mockResolvedValue({});
+    const alert = jest.fn();
+    const screen = render(
+      <AlertContext.Provider value={{ alert }}>
+        <IdentificationFormWrapper
+          surveyingOrganization="test-org"
+          surveyingUser="Test User"
+          editMode
+          existingRecord={{ objectId: 'id-1', fname: 'Ana' }}
+        />
+      </AlertContext.Provider>
+    );
+    await act(() => mockCapturedProps[0].formikProps.setFieldValue('householdId', householdId));
+    fireEvent.press(screen.getByTestId('formSubmit'));
+    await waitFor(() => expect(updateObjectInClass).toHaveBeenCalled());
+    return { alert, sent: updateObjectInClass.mock.calls[0][2] };
+  };
+
+  // Nothing would ever turn that id into the household's real one.
+  it('keeps their household, and says so, when the new one is still on the phone', async () => {
+    const { alert, sent } = await editWithHousehold('Household-abc');
+
+    expect(sent).toMatchObject({ fname: 'Ana' });
+    expect(sent).not.toHaveProperty('householdId');
+    await waitFor(() =>
+      expect(alert).toHaveBeenCalledWith(expect.stringMatching(/household was not changed/i)));
+  });
+
+  it('saves a household the server has', async () => {
+    expect((await editWithHousehold('h1')).sent.householdId).toBe('h1');
   });
 });
