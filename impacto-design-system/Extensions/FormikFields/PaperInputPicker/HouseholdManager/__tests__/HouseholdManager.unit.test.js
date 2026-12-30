@@ -22,8 +22,8 @@ jest.mock("react-native-paper", () => {
         choose = onValueChange;
         return children;
       },
-      Item: ({ label, value }) =>
-        createElement(Text, { onPress: () => choose(value) }, label),
+      Item: ({ label, value, disabled }) =>
+        createElement(Text, { onPress: disabled ? undefined : () => choose(value) }, label),
     },
   };
 });
@@ -73,6 +73,22 @@ describe("creating a household", () => {
 
       finish(answer());
       await waitFor(() => expect(setStatus).toHaveBeenLastCalledWith({ creatingHousehold: false }));
+    }
+  );
+
+  // Otherwise the household still arrives, after they have chosen something else.
+  it.each(["householdManager.doNothing", "householdManager.linkIndividual"])(
+    "cannot be swapped for %s until it is finished",
+    async (other) => {
+      let finish;
+      postHousehold.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+
+      const { getByText, findByText } = await pressCreate();
+      fireEvent.press(getByText(other));
+
+      getByText(other);
+      finish("h1");
+      await findByText(success);
     }
   );
 

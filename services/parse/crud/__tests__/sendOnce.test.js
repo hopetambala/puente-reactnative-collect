@@ -28,6 +28,8 @@ class FakeXHR {
 
   send() { respond(this); }
 
+  upload = {};
+
   abort() { this.aborted = true; this.onabort(); }
 }
 const loseConnection = (xhr) =>
@@ -72,6 +74,17 @@ describe.each([
 
     expect(await result).toBe("stopped");
     expect(requests[0].aborted).toBe(true);
+  });
+
+  it("reports that it is still moving, so a slow upload is not taken for a dead one", async () => {
+    const onProgress = jest.fn();
+    respond = (xhr) => {
+      xhr.upload.onprogress({ lengthComputable: true, loaded: 1, total: 2 });
+      loseConnection(xhr);
+    };
+
+    await expect(send({}, { onProgress })).rejects.toBeDefined();
+    expect(onProgress).toHaveBeenCalled();
   });
 });
 

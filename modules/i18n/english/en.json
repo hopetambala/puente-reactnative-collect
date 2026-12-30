@@ -493,6 +493,7 @@
     "doNothing": "Do Nothing",
     "successCreateHousehold": "You have successfully created a new household.",
     "noHousehold": "You have chosen not to link a household.",
+    "notChanged": "Their household was not changed. Choose it again when you have a better connection.",
     "addCreateHousehold": "Add or Create a Household"
   },
   "header": {

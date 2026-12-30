@@ -14,6 +14,7 @@ import {
 } from "@modules/cached-resources";
 import { storeAppVersion } from "@modules/cached-resources/populate-cache";
 import I18n from "@modules/i18n";
+import { isLocalId } from "@modules/offline/queue";
 import savedOfflineMessage from "@modules/offline/savedOfflineMessage";
 import { createLayoutStyles } from "@modules/theme";
 import { isEmpty, withTimeoutAbort } from "@modules/utils";
@@ -216,6 +217,11 @@ function IdentificationFormWrapper({
 
       // EDIT MODE: Use updateObjectInClass
       if (editMode && existingRecord && existingRecord.objectId) {
+        // Only a resident who is uploaded gets a waiting household's real id.
+        // This one is already on the server, and would keep the phone's for good.
+        const householdIsWaiting = isLocalId(formObject.householdId);
+        if (householdIsWaiting) delete formObject.householdId;
+
         await updateObjectInClass(
           "SurveyData",
           existingRecord.objectId,
@@ -227,7 +233,12 @@ function IdentificationFormWrapper({
         const fname = formObject.fname || "";
         const lname = formObject.lname || "";
         await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        alert(`${fname} ${lname} ${I18n.t("forms.successfullySubmitted")}`.trim());
+        alert(
+          [
+            `${fname} ${lname} ${I18n.t("forms.successfullySubmitted")}`.trim(),
+            householdIsWaiting && I18n.t("householdManager.notChanged"),
+          ].filter(Boolean).join(" ")
+        );
         setSubmitting(false);
         if (navigation) {
           navigation.goBack();

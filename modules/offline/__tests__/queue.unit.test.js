@@ -232,6 +232,22 @@ describe("a household waiting to sync", () => {
     await removeQueuedForm(household.storageKey, household.queuedId);
     expect(store.offlineIDForms).toHaveLength(2);
   });
+
+  // Someone linked to a resident of this household has a household record of
+  // their own that points at it. Removed too, they would lose their household.
+  it("leaves alone the household record of somebody linked to it", async () => {
+    const household = (objectId, parent) => ({
+      parseClass: "Household", parseParentClassID: parent, localObject: { objectId },
+    });
+    const store = useStore({
+      offlineHouseholds: [household("Household-1"), household("Household-2", "Household-1")],
+    });
+    const [first] = describeQueuedForms(store);
+    expect(first.attachedForms).toBe(0);
+
+    await removeQueuedForm(first.storageKey, first.queuedId);
+    expect(store.offlineHouseholds.map((r) => r.localObject.objectId)).toEqual(["Household-2"]);
+  });
 });
 
 // Android can refuse to read a queue that an earlier build let grow too large.
