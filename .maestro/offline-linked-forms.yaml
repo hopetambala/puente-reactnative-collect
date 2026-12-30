@@ -163,13 +163,13 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 # ─── FILL REQUIRED FIELD AND SUBMIT ENV HEALTH FORM ────────────────────────
 # All select fields are optional (validation: false). Only
 # "Number of Individuals Living in the House" (numberInput) has validation: true.
-# Scroll to that field, enter a value, then submit.
-- scroll
-- scroll
-- scroll
-- scroll
-- scroll
-
+# Scroll until it shows instead of counting scrolls: screens differ in height.
+- scrollUntilVisible:
+    element:
+      id: "numberInput-numberofIndividualsLivingintheHouse"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
 - tapOn:
     id: "numberInput-numberofIndividualsLivingintheHouse"
 - inputText: "4"

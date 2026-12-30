@@ -93,7 +93,7 @@ separate so translating the app cannot break the suite.
 | `resident-id-form.yaml` | Formik validation errors, then a successful submit | Yes |
 | `edit-resident.yaml` | Collects a resident, adds a nickname and a gallery photo in an edit, reopens it with the new answers, saves again without losing them | Yes |
 | `vitals-blank-blood-pressure.yaml` | Saves Vitals with the blood pressure cleared (online) and never typed (offline, then synced). Read the two records back: neither may hold a reading | Yes — pass `-e RESIDENT=` with a made-up resident |
-| `camera-photo.yaml` | Takes a photo, retakes it, flips the camera and takes another. Saves nothing | Yes — needs a camera: the Android emulator has one, the iOS simulator does not |
+| `camera-photo.yaml` | Takes a photo, retakes it, flips the camera and takes another. Saves nothing | Yes — needs a front and a back camera, set in the emulator's `config.ini`; the iOS simulator has none |
 | `environmental-health-online.yaml` | Collects an Environmental Health form ONLINE against an existing resident, and asserts the record reached the server rather than the offline queue | Yes — needs the resident "Rararo Long" |
 
 ### Offline data collection
@@ -132,8 +132,9 @@ adb -s <serial> shell am broadcast \
   -d file:///sdcard/Pictures/made-up.png
 ```
 
-A resident registered after sign-in is not in the phone's offline list until the
-next download, so a flow that searches for one offline has to sign in again first.
+Opening Find Records online is what puts residents in the phone's offline list
+(so does the offline download). A flow that searches for one offline has to open
+that tab first.
 
 The sync button carries `testID="offline-retry-button"`. Prefer it to the
 English word "Retry": the surrounding copy is translated, and the button is the

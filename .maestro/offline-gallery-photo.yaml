@@ -1,0 +1,46 @@
+# Collect a resident with a gallery photo while offline, then sync it.
+#
+# Gallery photos were once queued as "undefined" and lost. The screen cannot
+# show that the photo arrived, so open the resident's picture afterwards.
+#
+# An emulator needs a photo pushed to it first; allow photo access on iOS.
+appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter1270348'}"
+---
+- launchApp
+- evalScript: ${output.resident = 'PhotoQA' + Date.now()}
+- runFlow: subflows/login.yaml
+- runFlow:
+    file: subflows/set-offline-mode.yaml
+    env:
+      STATE: "ON"
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB_ID: "tab-data-collection"
+      EXPECT: "Puente Forms"
+- runFlow:
+    file: subflows/collect-resident.yaml
+    env:
+      RESIDENT: ${output.resident}
+      PHOTO: "true"
+      EXPECT: "Saved on this phone.*"
+- takeScreenshot: .claude/screenshots/offline-photo-01-queued
+- runFlow:
+    file: subflows/set-offline-mode.yaml
+    env:
+      STATE: "OFF"
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB_ID: "tab-offline"
+      EXPECT: "Offline Sync"
+- extendedWaitUntil:
+    visible:
+      id: "offline-retry-button"
+    timeout: 20000
+- tapOn:
+    id: "offline-retry-button"
+- extendedWaitUntil:
+    visible: "No forms queued. You are all caught up!"
+    timeout: 90000
+- takeScreenshot: .claude/screenshots/offline-photo-02-synced

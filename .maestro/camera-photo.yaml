@@ -1,0 +1,85 @@
+# Take a photo, retake it, flip the camera, and take another. Nothing is saved.
+#
+# On Android, a photo asked for before the camera had started never arrived and
+# the button spun forever. The button now stays off until the camera is ready,
+# so this waits for it to come on: a tap before that is ignored on purpose.
+#
+# Needs a front and a back camera (hw.camera.front and hw.camera.back in the
+# emulator's config.ini). The iOS simulator has neither.
+appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter1270348'}"
+---
+- launchApp
+- runFlow: subflows/login.yaml
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB_ID: "tab-data-collection"
+      EXPECT: "Puente Forms"
+- tapOn: "Resident ID"
+- runFlow: subflows/give-consent.yaml
+- scrollUntilVisible:
+    element: "Take Photo"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn: "Take Photo"
+# The camera opens inside the form, with its buttons below the picture.
+- scrollUntilVisible:
+    element:
+      id: "take-picture-button"
+    direction: DOWN
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "take-picture-button"
+      enabled: true
+    timeout: 30000
+- tapOn:
+    id: "take-picture-button"
+- extendedWaitUntil:
+    visible:
+      id: "captured-photo-preview"
+    timeout: 20000
+- takeScreenshot: .claude/screenshots/camera-01-first-photo
+- scrollUntilVisible:
+    element:
+      id: "retake-button"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "retake-button"
+- scrollUntilVisible:
+    element:
+      id: "flip-camera-button"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "flip-camera-button"
+- scrollUntilVisible:
+    element:
+      id: "take-picture-button"
+    direction: DOWN
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "take-picture-button"
+      enabled: true
+    timeout: 30000
+- tapOn:
+    id: "take-picture-button"
+- extendedWaitUntil:
+    visible:
+      id: "captured-photo-preview"
+    timeout: 20000
+- takeScreenshot: .claude/screenshots/camera-02-after-flip
+- scrollUntilVisible:
+    element:
+      id: "done-button"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "done-button"
+- extendedWaitUntil:
+    visible: "Photo Assessment|Take Photo"
+    timeout: 15000
+- takeScreenshot: .claude/screenshots/camera-03-on-the-form
