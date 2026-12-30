@@ -26,20 +26,21 @@ export default function UseCameraRoll({ formikProps, formikKey, setImage }) {
 
   const pickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [4, 3],
       quality: 1,
       base64: true,
     });
 
-    if (!result.cancelled) {
-      setImage(result.uri);
-      formikProps.setFieldValue(
-        formikKey,
-        `data:image/jpg;base64,${result.base64}`
-      );
-    }
+    if (result.canceled) return;
+
+    const [photo] = result.assets;
+    setImage(photo.uri);
+    formikProps.setFieldValue(
+      formikKey,
+      `data:image/jpg;base64,${photo.base64}`
+    );
   };
 
   return (

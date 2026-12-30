@@ -65,10 +65,11 @@ export default function UseCamera({
     cameraRef,
   } = useCameraControls(formikProps, formikKey, setImage);
 
+  // Closing never touches the photo: takePicture has already put it on the
+  // form, and resetPicture (Retake) is the only thing that takes it off again.
   const closeCameraModal = useCallback(() => {
     setCameraVisible(false);
-    resetPicture();
-  }, [setCameraVisible, resetPicture]);
+  }, [setCameraVisible]);
 
   // REQUESTING PERMISSION STATE
   if (isRequesting) {
