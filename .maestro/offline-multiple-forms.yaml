@@ -94,7 +94,7 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
       - waitForAnimationToEnd
 
 - extendedWaitUntil:
-    visible: "Form successfully submitted"
+    visible: "Saved on this phone.*"
     timeout: 10000
 - takeScreenshot: .claude/screenshots/offline-multi-04-form1-success
 
@@ -150,7 +150,7 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
       - waitForAnimationToEnd
 
 - extendedWaitUntil:
-    visible: "Form successfully submitted"
+    visible: "Saved on this phone.*"
     timeout: 10000
 - takeScreenshot: .claude/screenshots/offline-multi-07-form2-success
 

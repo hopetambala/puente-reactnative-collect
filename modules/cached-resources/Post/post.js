@@ -2,35 +2,93 @@ import {
   postObjectsToClass,
   postObjectsToClassWithRelation,
 } from "@app/services/parse/crud";
-import { getData, storeData } from "@modules/async-storage";
 import checkOnlineStatus from "@modules/offline";
+import { addToQueue, isLocalId } from "@modules/offline/queue";
 import { fulfillWithTimeLimit, generateRandomID } from "@modules/utils";
 
 const POST_TIMEOUT_MS = 15000;
 
+// Parse error codes that mean no usable answer came back, as opposed to the
+// server answering "no": internal error, connection failed, unreadable reply,
+// timeout, too many requests.
+const NO_ANSWER_CODES = [1, 100, 107, 124, 155];
+
+const gotNoAnswer = ({ timedOut, error }) => {
+  if (timedOut) return true;
+  if (!error) return false;
+  const message = String(error.message ?? error);
+  // Waiting cannot make a refused size acceptable.
+  if (/\b413\b|too large/i.test(message)) return false;
+  if (typeof error.code === "number") return NO_ANSWER_CODES.includes(error.code);
+  return /network|connect|timed? ?out/i.test(message);
+};
+
+const SESSION_EXPIRED = 209;
+
+/**
+ * Posts a record online under the local id the phone gave it.
+ *
+ * Resolves to { saved }, or to { sessionExpired } when the record has to wait
+ * on this phone: no answer came back, or the surveyor must sign in again, which
+ * closes the form they are on. The caller queues those.
+ *
+ * Throws when the server refused the record. That must not be queued: the
+ * surveyor would read "saved offline" about a record that can never sync,
+ * instead of seeing the error with the form still open.
+ *
+ * The local id travels as `objectIdOffline`, the key the sync de-duplicates on.
+ * If a post that got no answer did land, the sync finds that record and returns
+ * it. It cannot help if the post lands after the sync has looked: the online
+ * endpoints do not check the key themselves.
+ */
+const postOnline = async (post, postParams, localId) => {
+  const controller = new AbortController();
+  const result = await fulfillWithTimeLimit(
+    POST_TIMEOUT_MS,
+    post(
+      {
+        ...postParams,
+        localObject: { ...postParams.localObject, objectIdOffline: localId },
+      },
+      { signal: controller.signal }
+    ),
+    null
+  );
+  // The record is about to be queued. Cut off, this copy is less likely to land
+  // after the sync has looked for it.
+  if (result.timedOut) controller.abort();
+  if (result.error?.code === SESSION_EXPIRED) return { sessionExpired: true };
+  if (gotNoAnswer(result)) return { sessionExpired: false };
+  if (result.error) throw result.error;
+  if (!result.value) throw new Error(`${postParams.parseClass} was not saved by the server`);
+  return { saved: result.value };
+};
+
+// What a caller gets back for a queued record: enough to attach forms to it,
+// and why it is waiting if the surveyor can do something about it.
+const queuedResult = (record, { sessionExpired } = {}) => ({
+  ...record,
+  isOfflineLocal: true,
+  ...(sessionExpired && { sessionExpired }),
+});
+
+// A record that belongs to one still on this phone waits for it (isLocalId).
+// Posted online it would point at an id the server has never heard of, and
+// nothing would ever connect the two; the sync does.
 const postIdentificationForm = async (postParams) => {
+  const localId = `PatientID-${generateRandomID()}`;
   const isConnected = await checkOnlineStatus();
-  if (isConnected) {
-    const result = await fulfillWithTimeLimit(
-      POST_TIMEOUT_MS,
-      postObjectsToClass(postParams),
-      null
-    );
-    if (result.timedOut) throw new Error("postIdentificationForm timed out");
-    if (result.error) throw result.error;
-    if (!result.value) throw new Error("postIdentificationForm returned null");
-    return JSON.parse(JSON.stringify(result.value));
+  let online;
+  if (isConnected && !isLocalId(postParams.localObject?.householdId)) {
+    online = await postOnline(postObjectsToClass, postParams, localId);
+    if (online.saved) return JSON.parse(JSON.stringify(online.saved));
   }
 
-  const offlineResidentIdForms = await getData("offlineIDForms");
-  const localObject = { ...postParams.localObject, objectId: `PatientID-${generateRandomID()}` };
-  // isOfflineLocal is on idParams (queue routing), NOT inside localObject —
+  const localObject = { ...postParams.localObject, objectId: localId };
+  // isOfflineLocal is on the queued record (queue routing), NOT inside localObject —
   // Cloud Code reads only form.localObject so this never reaches Parse on sync.
-  const idParams = { ...postParams, localObject, isOfflineLocal: true };
-
-  const existing = offlineResidentIdForms ?? [];
-  await storeData([...existing, idParams], "offlineIDForms");
-  return { ...localObject, isOfflineLocal: true };
+  await addToQueue("offlineIDForms", { ...postParams, localObject, isOfflineLocal: true });
+  return queuedResult(localObject, online);
 };
 
 /** ***********************************************
@@ -44,39 +102,35 @@ const postIdentificationForm = async (postParams) => {
  *********************************************** */
 
 const postAssetForm = async (postParams) => {
+  const localId = `AssetID-${generateRandomID()}`;
   const isConnected = await checkOnlineStatus();
+  let online;
   if (isConnected) {
-    const result = await fulfillWithTimeLimit(
-      POST_TIMEOUT_MS,
-      postObjectsToClass(postParams),
-      null
-    );
-    if (result.timedOut) throw new Error("postAssetForm timed out");
-    if (result.error) throw result.error;
-    if (!result.value) throw new Error("postAssetForm returned null");
-    return JSON.parse(JSON.stringify(result.value));
+    online = await postOnline(postObjectsToClass, postParams, localId);
+    if (online.saved) return JSON.parse(JSON.stringify(online.saved));
   }
-  const offlineData = await getData("offlineAssetIDForms");
-  const localObject = { ...postParams.localObject, objectId: `AssetID-${generateRandomID()}` };
-  const assetIdParams = { ...postParams, localObject, isOfflineLocal: true };
-
-  const existing = offlineData ?? [];
-  await storeData([...existing, assetIdParams], "offlineAssetIDForms");
-  return { ...localObject, isOfflineLocal: true };
+  const localObject = { ...postParams.localObject, objectId: localId };
+  await addToQueue("offlineAssetIDForms", { ...postParams, localObject, isOfflineLocal: true });
+  return queuedResult(localObject, online);
 };
 
-const postSupplementaryFormBase = async (postParams, { offlineKey, fnName }) => {
+const postSupplementaryFormBase = async (postParams, { offlineKey }) => {
+  // Never re-key a record that already carries one, or a re-queue would
+  // defeat the dedupe it exists for.
+  const localId = postParams?.localObject?.objectId ?? `SupID-${generateRandomID()}`;
   const isConnected = await checkOnlineStatus();
-  if (isConnected && postParams?.parseParentClassID && !postParams?.isOfflineLocal) {
-    const result = await fulfillWithTimeLimit(
-      POST_TIMEOUT_MS,
-      postObjectsToClassWithRelation(postParams),
-      null
+  let online;
+  const parentId = postParams?.parseParentClassID;
+  if (isConnected && parentId && !postParams.isOfflineLocal && !isLocalId(parentId)) {
+    // Online, the id goes as objectIdOffline: Parse rejects an objectId it
+    // does not know.
+    const { objectId, ...onlineObject } = postParams.localObject ?? {}; // eslint-disable-line no-unused-vars
+    online = await postOnline(
+      postObjectsToClassWithRelation,
+      { ...postParams, localObject: onlineObject },
+      localId
     );
-    if (result.timedOut) throw new Error(`${fnName} timed out`);
-    if (result.error) throw result.error;
-    if (!result.value) throw new Error(`${fnName} returned null`);
-    return result.value;
+    if (online.saved) return online.saved;
   }
 
   // Stamp a local id before queueing. A partially-failed sync leaves the WHOLE
@@ -85,22 +139,12 @@ const postSupplementaryFormBase = async (postParams, { offlineKey, fnName }) => 
   // and it has had a `SupID-` branch for exactly this since cf16c0f
   // (2026-07-16). Without a stamp there is no idempotency key, and a retry
   // creates a DUPLICATE health record — one more on every further retry.
-  //
-  // Offline branch only: posting online sends localObject straight to Parse,
-  // which rejects an objectId it does not know.
-  const supForms = await getData(offlineKey);
-  const existing = supForms ?? [];
   const queued = {
     ...postParams,
-    localObject: {
-      ...postParams.localObject,
-      // Never re-key a record that already carries one, or a re-queue would
-      // defeat the dedupe it exists for.
-      objectId: postParams?.localObject?.objectId ?? `SupID-${generateRandomID()}`,
-    },
+    localObject: { ...postParams.localObject, objectId: localId },
   };
-  await storeData([...existing, queued], offlineKey);
-  return queued;
+  await addToQueue(offlineKey, queued);
+  return queuedResult(queued, online);
 };
 
 /** ***********************************************
@@ -115,7 +159,6 @@ const postSupplementaryFormBase = async (postParams, { offlineKey, fnName }) => 
 const postSupplementaryForm = (postParams) =>
   postSupplementaryFormBase(postParams, {
     offlineKey: "offlineSupForms",
-    fnName: "postSupplementaryForm",
   });
 
 /** ***********************************************
@@ -130,37 +173,23 @@ const postSupplementaryForm = (postParams) =>
 const postSupplementaryAssetForm = (postParams) =>
   postSupplementaryFormBase(postParams, {
     offlineKey: "offlineAssetSupForms",
-    fnName: "postSupplementaryAssetForm",
   });
 
 /**
  * Function to post household form. Used for creating a new household
  * @param {*} postParams
- * @returns Househould object
+ * @returns the saved household's id, or, if it had to be queued, the queued
+ * households with the new one last
  */
 const postHousehold = async (postParams) => {
-  const isConnected = await checkOnlineStatus();
-
-  if (isConnected) {
-    const result = await fulfillWithTimeLimit(
-      POST_TIMEOUT_MS,
-      postObjectsToClass(postParams),
-      null
-    );
-    if (result.timedOut) throw new Error("postHousehold timed out");
-    if (result.error) throw result.error;
-    if (!result.value) throw new Error("postHousehold returned null");
-    return result.value.id;
+  const localId = `Household-${generateRandomID()}`;
+  if (await checkOnlineStatus()) {
+    const { saved } = await postOnline(postObjectsToClass, postParams, localId);
+    if (saved) return saved.id;
   }
 
-  const households = await getData("offlineHouseholds");
-  const localObject = { ...postParams.localObject, objectId: `Household-${generateRandomID()}` };
-  const householdParams = { ...postParams, localObject };
-
-  const existing = households ?? [];
-  const forms = [...existing, householdParams];
-  await storeData(forms, "offlineHouseholds");
-  return forms;
+  const localObject = { ...postParams.localObject, objectId: localId };
+  return addToQueue("offlineHouseholds", { ...postParams, localObject });
 };
 
 export {

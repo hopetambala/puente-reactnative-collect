@@ -2,6 +2,7 @@ import selectedENV from "@app/environment";
 import client from "@app/services/parse/client";
 import { getData, storeData } from "@modules/async-storage";
 import { populateCache, residentQuery } from "@modules/cached-resources";
+import { readQueue } from "@modules/offline/queue";
 import { loadOrganizationScope } from "@modules/organization";
 import { getFindRecordsLimit } from "@modules/settings";
 import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
@@ -64,7 +65,7 @@ export function OfflineContextProvider({ children }) {
     const data = await getData("residentData");
     const residentData = data || [];
     let offlineData = [];
-    const offlineResidentData = await getData("offlineIDForms");
+    const { records: offlineResidentData } = await readQueue("offlineIDForms");
     if (offlineResidentData !== null) {
       Object.entries(offlineResidentData).forEach(([, valueOne]) => {
         offlineData = offlineData.concat(valueOne.localObject);

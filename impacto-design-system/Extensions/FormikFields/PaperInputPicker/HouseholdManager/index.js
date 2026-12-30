@@ -24,7 +24,7 @@ function HouseholdManager(props) {
   const theme = useTheme();
   const layout = createLayoutStyles(theme);
   const { formikProps, formikKey, surveyingOrganization, values } = props;
-  const { setFieldValue, handleBlur, handleChange, errors } = formikProps;
+  const { setFieldValue, setStatus, handleBlur, handleChange, errors } = formikProps;
   const [relationships] = useState([
     "Parent",
     "Sibling",
@@ -36,6 +36,18 @@ function HouseholdManager(props) {
   const [selectPerson, setSelectPerson] = useState();
   const [modalView, setModalView] = useState("unset");
   const [householdSet, setHouseholdSet] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+
+  // The form reads this to hold back Save: until the household has an id, the
+  // resident would be saved without one.
+  const holdSaveWhile = (creating) => {
+    setIsCreating(true);
+    setStatus({ creatingHousehold: true });
+    return creating.finally(() => {
+      setIsCreating(false);
+      setStatus({ creatingHousehold: false });
+    });
+  };
 
   // Focus lift animation for TextInput
   const focusScale = useSharedValue(1);
@@ -87,7 +99,7 @@ function HouseholdManager(props) {
       },
     };
 
-    postHousehold(postParams).then((result) => {
+    holdSaveWhile(postHousehold(postParams)).then((result) => {
       // Online: result is a string id; Offline: result is an array of household objects
       const objectId = typeof result === "string"
         ? result
@@ -108,17 +120,19 @@ function HouseholdManager(props) {
         longitude: 0,
       },
     };
-    postHousehold(postParams).then((result) => {
+    holdSaveWhile(postHousehold(postParams)).then((result) => {
       // Online: result is a string id; Offline: result is an array of household objects
       const objectId = typeof result === "string"
         ? result
         : result[result.length - 1]?.localObject?.objectId;
       setFieldValue(formikKey, objectId);
+      // Only now: said any earlier, a failed attempt still reads as created,
+      // and the resident is saved without a household.
+      setHouseholdSet(true);
     }).catch((e) => {
       console.log(e); //eslint-disable-line
       alert(I18n.t("submissionError.error")); //eslint-disable-line
     });
-    setHouseholdSet(true);
   };
 
   return (
@@ -146,6 +160,8 @@ function HouseholdManager(props) {
                   icon="plus"
                   mode="contained"
                   onPress={createNewHousehold}
+                  loading={isCreating}
+                  disabled={isCreating}
                 >
                   {I18n.t("householdManager.household")}
                 </Button>

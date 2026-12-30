@@ -5,7 +5,12 @@ import {
   cleanupPostedOfflineForms,
   postOfflineForms,
 } from "@modules/offline/post";
-import { describeQueuedForms, removeQueuedForm } from "@modules/offline/queue";
+import {
+  countQueuedForms,
+  describeQueuedForms,
+  readAllQueues,
+  removeQueuedForm,
+} from "@modules/offline/queue";
 import { getTokens } from "@modules/theme/tokens";
 import NetInfo from "@react-native-community/netinfo";
 import { useFocusEffect } from "@react-navigation/native";
@@ -19,27 +24,19 @@ function OfflineSyncScreen() {
   const t = getTokens(dark ? "dark" : "light");
   const [offlineFormCount, setOfflineFormCount] = useState(0);
   const [queuedForms, setQueuedForms] = useState([]);
+  const [hasUnreadableForms, setHasUnreadableForms] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submission, setSubmission] = useState(null);
   const [lastSyncTimestamp, setLastSyncTimestamp] = useState(null);
   const [isOnline, setIsOnline] = useState(null);
 
   const loadStatusBar = useCallback(async () => {
-    const [ts, idForms, supForms, assetIdForms, assetSupForms] =
-      await Promise.all([
-        getData("lastSyncTimestamp"),
-        getData("offlineIDForms"),
-        getData("offlineSupForms"),
-        getData("offlineAssetIDForms"),
-        getData("offlineAssetSupForms"),
-      ]);
+    const [ts, { queues, unreadable }] = await Promise.all([
+      getData("lastSyncTimestamp"),
+      readAllQueues(),
+    ]);
     setLastSyncTimestamp(ts);
-    const queues = {
-      offlineIDForms: idForms,
-      offlineSupForms: supForms,
-      offlineAssetIDForms: assetIdForms,
-      offlineAssetSupForms: assetSupForms,
-    };
+    setHasUnreadableForms(unreadable);
     const entries = describeQueuedForms(queues);
     setQueuedForms(entries);
     setOfflineFormCount(entries.length);
@@ -76,18 +73,21 @@ function OfflineSyncScreen() {
       cleanupPostedOfflineForms,
       setIsSubmitting,
       setSubmission,
-      getQueuedFormCount: async () => offlineFormCount,
+      getQueuedFormCount: countQueuedForms,
       resetFormCount: setOfflineFormCount,
       storeLastSyncTimestamp: async () => {
         const ts = Date.now();
         await storeData(ts, "lastSyncTimestamp");
         setLastSyncTimestamp(ts);
       },
-    }).catch((error) => {
-      console.error(error);
-      setIsSubmitting(false);
-      setSubmission(false);
-    });
+    })
+      .catch((error) => {
+        console.error(error);
+        setIsSubmitting(false);
+        setSubmission(false);
+      })
+      // The list must match what is left, or Discard offers forms already sent.
+      .then(loadStatusBar);
 
   const styles = StyleSheet.create({
     container: {
@@ -179,15 +179,22 @@ function OfflineSyncScreen() {
     return entry.personName ? `${formName} — ${entry.personName}` : formName;
   };
 
-  // The upload is all-or-nothing, so one record the server keeps refusing stops
-  // every other queued form from syncing — and nothing in the app could clear
-  // it (offline-clear-button empties the resident CACHE, not this queue). This
-  // is the escape hatch. It destroys a record that exists nowhere else, so it
-  // names the form and the permanence and takes a second, deliberate press.
+  // The way out for a record the server keeps refusing (offline-clear-button
+  // empties the resident CACHE, not this queue). It destroys a record that
+  // exists nowhere else, along with any forms filled for it, so it names both
+  // and the permanence, and takes a second, deliberate press.
   const confirmDiscard = (entry) => {
     Alert.alert(
       I18n.t("offlineSync.discardTitle"),
-      I18n.t("offlineSync.discardWarning", { form: labelFor(entry) }),
+      [
+        I18n.t("offlineSync.discardWarning", { form: labelFor(entry) }),
+        entry.attachedForms > 0 &&
+          I18n.t("offlineSync.discardAttached", { count: entry.attachedForms }),
+        entry.householdMembers > 0 &&
+          I18n.t("offlineSync.discardHousehold", { count: entry.householdMembers }),
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
       [
         { text: I18n.t("global.cancel"), style: "cancel" },
         {
@@ -197,7 +204,7 @@ function OfflineSyncScreen() {
           text: I18n.t("offlineSync.discardConfirm"),
           style: "destructive",
           onPress: async () => {
-            await removeQueuedForm(entry.storageKey, entry.index);
+            await removeQueuedForm(entry.storageKey, entry.queuedId);
             await loadStatusBar();
           },
         },
@@ -269,6 +276,7 @@ function OfflineSyncScreen() {
                     mode="text"
                     textColor={t.tkDliteSemanticColorError}
                     onPress={() => confirmDiscard(entry)}
+                    disabled={isSubmitting}
                     accessibilityLabel={`${I18n.t(
                       "offlineSync.discard"
                     )} ${labelFor(entry)}`}
@@ -288,7 +296,14 @@ function OfflineSyncScreen() {
               </Button>
             </>
           ) : (
-            <Text style={styles.emptyText}>{I18n.t("offlineSync.noForms")}</Text>
+            !hasUnreadableForms && (
+              <Text style={styles.emptyText}>{I18n.t("offlineSync.noForms")}</Text>
+            )
+          )}
+
+          {/* Never "all caught up" here: reinstalling would destroy them. */}
+          {hasUnreadableForms && (
+            <Text style={styles.errorText}>{I18n.t("offlineSync.unreadable")}</Text>
           )}
 
           {lastSyncTimestamp != null && (

@@ -83,7 +83,9 @@ module.exports = async function globalSetup() {
     appId: APP_ID,
     masterKey: MASTER_KEY,
     serverURL: SERVER_URL,
-    cloud: path.resolve(__dirname, './cloudCode.js'),
+    // PUENTE_CLOUD_CODE=<cloudcode checkout>/cloud/main.js runs the suite
+    // against real Cloud Code instead of the mock.
+    cloud: process.env.PUENTE_CLOUD_CODE || path.resolve(__dirname, './cloudCode.js'),
     silent: true,
     logLevel: 'error',
   });

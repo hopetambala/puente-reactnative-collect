@@ -3,6 +3,7 @@ import GdprCompliance from "@app/domains/DataCollection/GdprCompliance";
 import ModernCard from "@impacto-design-system/Cards/ModernCard";
 import ResidentIdSearchbar from "@impacto-design-system/Extensions/ResidentIdSearchbar";
 import I18n from "@modules/i18n";
+import savedOfflineMessage from "@modules/offline/savedOfflineMessage";
 import { createLayoutStyles, typography } from "@modules/theme";
 import { getTokens } from "@modules/theme/tokens";
 import { MOTION_TOKENS } from "@modules/utils/animations";
@@ -25,6 +26,8 @@ const t = getTokens("light");
 const inlineStyles = StyleSheet.create({
   successTitle: {
     fontWeight: "bold",
+    textAlign: "center",
+    paddingHorizontal: t.tkDliteSemanticSpacing400,
     fontSize: typography.heading3.fontSize, // typography.size.xl ~25px, using heading3=24px (closest token)
     // TODO(dlite): typography.size.xl (25px) has no exact token match, using heading3.fontSize=24px
   },
@@ -78,6 +81,10 @@ function Forms(props) {
   } = props;
 
   const [consent, setConsent] = useState(false);
+  // Set when the last record saved is waiting on this phone, not submitted.
+  const [waitingMessage, setWaitingMessage] = useState(null);
+  const onSaved = (record) =>
+    setWaitingMessage(record?.isOfflineLocal ? savedOfflineMessage(record) : null);
 
   return (
     <View style={layout.screenContainer}>
@@ -89,6 +96,7 @@ function Forms(props) {
             setScrollViewScroll={setScrollViewScroll}
             setSelectedForm={setSelectedForm}
             setSurveyee={setSurveyee}
+            onSaved={onSaved}
             surveyingOrganization={surveyingOrganization}
             surveyingUser={surveyingUser}
           />
@@ -113,6 +121,7 @@ function Forms(props) {
                 selectedForm={selectedForm}
                 setSelectedForm={setSelectedForm}
                 surveyee={surveyee}
+                onSaved={onSaved}
                 surveyingUser={surveyingUser}
                 surveyingOrganization={surveyingOrganization}
                 customForm={customForm}
@@ -134,11 +143,13 @@ function Forms(props) {
             <Text
               style={[inlineStyles.successTitle, { color: theme.colors.primary }]}
             >
-              {I18n.t("forms.successfullySubmitted")}
+              {waitingMessage ?? I18n.t("forms.successfullySubmitted")}
             </Text>
-            <Text style={inlineStyles.grabCoffeeText}>
-              {I18n.t("forms.grabCoffee")}
-            </Text>
+            {!waitingMessage && (
+              <Text style={inlineStyles.grabCoffeeText}>
+                {I18n.t("forms.grabCoffee")}
+              </Text>
+            )}
           </Animated.View>
           <View style={layout.container}>
             <Text style={inlineStyles.suggestedFormsText}>

@@ -5,7 +5,7 @@
 
 import { AlertContextProvider } from '@app/context/alert.context';
 import IdentificationFormWrapper from '@app/domains/DataCollection/Forms/IdentificationForm/index';
-import { render } from '@testing-library/react-native';
+import { act, render } from '@testing-library/react-native';
 import React from 'react';
 
 jest.mock('@modules/cached-resources', () => ({
@@ -86,5 +86,23 @@ describe('IdentificationFormWrapper — surveyingOrganization prop forwarding', 
     );
 
     expect(allReceiveOrg).toBe(true);
+  });
+});
+
+describe('IdentificationFormWrapper — while a household is being created', () => {
+  it('does not let the resident be saved without it', () => {
+    mockCapturedProps.length = 0;
+    const { queryByTestId } = render(
+      <AlertContextProvider>
+        <IdentificationFormWrapper setSelectedForm={jest.fn()} setSurveyee={jest.fn()} />
+      </AlertContextProvider>
+    );
+    const setCreating = (creatingHousehold) =>
+      act(() => mockCapturedProps[0].formikProps.setStatus({ creatingHousehold }));
+
+    setCreating(true);
+    expect(queryByTestId('formSubmit')).toBeNull();
+    setCreating(false);
+    expect(queryByTestId('formSubmit')).not.toBeNull();
   });
 });

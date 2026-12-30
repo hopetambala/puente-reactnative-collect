@@ -1,38 +1,57 @@
 import surveyingUserFailsafe from "@app/domains/DataCollection/Forms/utils";
 import { uploadOfflineForms } from "@app/services/parse/crud";
-import { deleteData, getData, storeData } from "@modules/async-storage";
-import { isEmpty } from "@modules/utils";
+import { getData } from "@modules/async-storage";
+import {
+  giveOldRecordsAnId,
+  isLocalId,
+  queuedIdOf,
+  readQueue,
+  removeFromQueue,
+} from "@modules/offline/queue";
+import { loadAttachments, uploadSizeOf } from "@modules/offline/queue/attachments";
+import { fulfillWithTimeLimit, isEmpty } from "@modules/utils";
 import { Platform } from "react-native";
 
 import checkOnlineStatus from "..";
+
+// Which queue each upload category is drained from, in the order the server
+// saves them: whatever a record belongs to goes up before the record itself.
+const CATEGORY_QUEUE_KEYS = {
+  households: "offlineHouseholds",
+  residentForms: "offlineIDForms",
+  assetForms: "offlineAssetIDForms",
+  residentSupplementaryForms: "offlineSupForms",
+  assetSupplementaryForms: "offlineAssetSupForms",
+};
+const CATEGORIES = Object.keys(CATEGORY_QUEUE_KEYS);
+
+// What a record belongs to, and the category that waits in.
+const PARENT_CATEGORY = {
+  residentForms: "households",
+  residentSupplementaryForms: "residentForms",
+  assetSupplementaryForms: "assetForms",
+};
+const parentIdOf = (category, record) =>
+  category === "residentForms" ? record?.localObject?.householdId : record?.parseParentClassID;
+
+// The server refuses a request over 20 MB, and photos count towards it. Past
+// this size the queue goes up in several requests, so it can never grow into
+// one that is always refused.
+const MAX_UPLOAD_CHARS = 8000000;
+
+// Android puts no limit of its own on a request, so one on a dead connection
+// would keep the sync "running", and Retry disabled, until the app is closed.
+// Long enough for a full-size upload on a slow connection.
+const UPLOAD_TIMEOUT_MS = 5 * 60 * 1000;
 
 // Cloud Code's success payload always carries all five categories as arrays.
 // Its Offline.upload catches save failures and RETURNS the error (a serialized
 // Error crosses Parse as {}), so anything missing a category means records
 // were not saved — the local queue must survive for retry.
-const UPLOAD_CATEGORIES = [
-  "residentForms",
-  "residentSupplementaryForms",
-  "households",
-  "assetForms",
-  "assetSupplementaryForms",
-];
-
 const isCompleteUploadResult = (result) =>
   !!result &&
   typeof result === "object" &&
-  UPLOAD_CATEGORIES.every((key) => Array.isArray(result[key]));
-
-// Which queue each upload category is drained from.
-const CATEGORY_QUEUE_KEYS = {
-  residentForms: "offlineIDForms",
-  residentSupplementaryForms: "offlineSupForms",
-  assetForms: "offlineAssetIDForms",
-  assetSupplementaryForms: "offlineAssetSupForms",
-  households: "offlineHouseholds",
-};
-
-const QUEUE_KEYS = Object.values(CATEGORY_QUEUE_KEYS);
+  CATEGORIES.every((key) => Array.isArray(result[key]));
 
 // The phone-side id the server echoes back on a record it actually saved.
 // Crossing Parse.Cloud.run serialises a Parse.Object to plain JSON, so read the
@@ -44,64 +63,153 @@ const offlineIdOf = (row) => {
   return null;
 };
 
-// Drop only the queue entries the server confirmed. Anything it did not
-// confirm stays put: deleting it loses field data that exists nowhere else,
-// and re-sending it whole is what creates duplicate health records.
-// An entry is removed ONLY when we can positively confirm it saved — either by
-// matching the offline id the server echoed back, or because its whole category
-// is accounted for. Anything unconfirmed stays queued.
-//
-// That asymmetry is deliberate. A duplicate health record is recoverable; a
-// queue entry deleted while it exists nowhere else is not. So every ambiguous
-// case errs toward keeping the record.
-//
-// The category check exists because entries queued by a build that predates the
-// local-id stamp carry no id to match on. They would survive an id-only prune
-// forever and be re-sent on every sync.
-const pruneSavedFromQueues = async (saved, failures = []) => {
-  const failedCategories = new Set(
-    (failures || []).map((failure) => failure?.category).filter(Boolean)
+/**
+ * Remove from the phone what a sync saved, and nothing else.
+ *
+ * @param saved - the server's saved rows, by category
+ * @param failures - what the server refused
+ * @param uploaded - the queues as they were when the upload was built
+ * @returns how many records left the phone
+ *
+ * An entry goes ONLY when we can positively confirm it saved: the server echoed
+ * its local id back, or its whole category is accounted for. The second check
+ * exists because entries queued by a build that predates local ids carry
+ * nothing to match on, and would otherwise be re-sent on every sync.
+ *
+ * Every ambiguous case keeps the record. A duplicate health record is
+ * recoverable; an entry deleted while it exists nowhere else is not. A record
+ * queued while the upload was running is not in `uploaded`, so it stays too.
+ */
+const cleanupPostedOfflineForms = async (saved, failures = [], uploaded = {}) => {
+  const failedCategories = new Set((failures || []).map((failure) => failure?.category));
+
+  const drain = async (category) => {
+    const savedRows = saved?.[category] || [];
+    const sent = uploaded?.[category] || [];
+    const done = new Set(savedRows.map(offlineIdOf).filter(Boolean));
+    if (!failedCategories.has(category) && savedRows.length >= sent.length) {
+      sent.forEach((record) => done.add(queuedIdOf(record)));
+    }
+
+    // A form whose resident is still waiting (or a resident whose household is)
+    // has saved without a link to them. Sent again after they save, the server
+    // recognises it and makes the link; removed now, it would never be linked.
+    // An entry without a local id cannot be recognised, so it is not re-sent.
+    const parentCategory = PARENT_CATEGORY[category];
+    const parents = parentCategory
+      ? await readQueue(CATEGORY_QUEUE_KEYS[parentCategory])
+      : { records: [] };
+    const waiting = new Set(parents.records.map(queuedIdOf));
+    const parentsSaved = new Set((saved?.[parentCategory] || []).map(offlineIdOf));
+    const isHeld = (record) => {
+      const parentId = parentIdOf(category, record);
+      if (!record?.localObject?.objectId || !isLocalId(parentId)) return false;
+      return waiting.has(parentId) || (parents.unreadable && !parentsSaved.has(parentId));
+    };
+
+    return removeFromQueue(
+      CATEGORY_QUEUE_KEYS[category],
+      (record) => done.has(queuedIdOf(record)) && !isHeld(record)
+    );
+  };
+
+  // One at a time and in order, so parents are gone before their forms are
+  // checked. One queue failing to clear must not stop the others.
+  let removed = 0;
+  await CATEGORIES.reduce(
+    (previous, category) =>
+      previous
+        .then(() => drain(category))
+        .then((count) => {
+          removed += count;
+        })
+        .catch((error) => {
+          console.error("cleanupPostedOfflineForms: could not clear", category, error);
+        }),
+    Promise.resolve()
   );
-
-  await Promise.all(
-    Object.entries(CATEGORY_QUEUE_KEYS).map(async ([category, key]) => {
-      const savedRows = saved?.[category] || [];
-      const queued = await getData(key);
-      if (!Array.isArray(queued) || queued.length === 0) return;
-
-      // Category fully accounted for: nothing in it failed and the server
-      // confirmed as many records as the device had queued.
-      if (!failedCategories.has(category) && savedRows.length >= queued.length) {
-        await deleteData(key);
-        return;
-      }
-
-      const savedIds = new Set(savedRows.map(offlineIdOf).filter(Boolean));
-      if (savedIds.size === 0) return;
-
-      const remaining = queued.filter(
-        (entry) => !savedIds.has(entry?.localObject?.objectId)
-      );
-      if (remaining.length === queued.length) return;
-      if (remaining.length === 0) await deleteData(key);
-      else await storeData(remaining, key);
-    })
-  );
+  return removed;
 };
 
-// With no argument every queue is emptied — the full-success path. Given the
-// server's `saved` map, only confirmed records are removed.
-const cleanupPostedOfflineForms = async (saved, failures) => {
-  if (saved) {
-    await pruneSavedFromQueues(saved, failures);
-    return;
+/** Split the queues into requests the server will accept, keeping their order. */
+const splitIntoUploads = (queues) => {
+  const empty = () =>
+    Object.fromEntries(CATEGORIES.map((key) => [key, queues[key] ? [] : queues[key]]));
+  const uploads = [empty()];
+  let size = 0;
+  CATEGORIES.forEach((category) =>
+    (queues[category] || []).forEach((record) => {
+      const recordSize = uploadSizeOf(record);
+      if (size > 0 && size + recordSize > MAX_UPLOAD_CHARS) {
+        uploads.push(empty());
+        size = 0;
+      }
+      uploads[uploads.length - 1][category].push(record);
+      size += recordSize;
+    })
+  );
+  return uploads;
+};
+
+const CONNECTION_FAILED = 100;
+const SESSION_EXPIRED = 209;
+// Later requests in the same sync would only fail too.
+const STOP_CODES = [CONNECTION_FAILED, SESSION_EXPIRED];
+
+const failAll = (upload, message = "not uploaded") =>
+  CATEGORIES.flatMap((category) =>
+    (upload[category] || []).map((record) => ({
+      category,
+      offlineId: queuedIdOf(record),
+      message,
+    }))
+  );
+
+/** Send one request. Resolves to { saved, failures }, or { error } if it failed whole. */
+const sendUpload = async (upload, metadata) => {
+  const failures = [];
+  const ready = {};
+  await Promise.all(
+    CATEGORIES.map(async (category) => {
+      if (!upload[category]) {
+        ready[category] = upload[category];
+        return;
+      }
+      const records = await Promise.all(
+        upload[category].map((record) =>
+          loadAttachments(record).catch((error) => {
+            failures.push({
+              category,
+              offlineId: queuedIdOf(record),
+              message: `photo could not be read: ${error?.message ?? error}`,
+            });
+            return null;
+          })
+        )
+      );
+      ready[category] = records.filter(Boolean);
+    })
+  );
+
+  const controller = new AbortController();
+  const { timedOut, error, value: result } = await fulfillWithTimeLimit(
+    UPLOAD_TIMEOUT_MS,
+    uploadOfflineForms({ ...ready, metadata }, { signal: controller.signal })
+  );
+  // Left running, it could still land beside the copy the next Retry sends.
+  if (timedOut) {
+    controller.abort();
+    return { error: { code: CONNECTION_FAILED, message: "upload timed out" } };
   }
-  const results = await Promise.allSettled(QUEUE_KEYS.map((key) => deleteData(key)));
-  results.forEach((result, i) => {
-    if (result.status === "rejected") {
-      console.error("cleanupPostedOfflineForms: delete failed for key", QUEUE_KEYS[i]);
-    }
-  });
+  if (error) return { error };
+  if (isCompleteUploadResult(result)) return { saved: result, failures };
+  // Some records saved and some did not. Cloud Code nests the arrays under
+  // `saved` precisely so a build that predates this branch sees an incomplete
+  // result and safely keeps its whole queue.
+  if (result?.status === "PartialFailure" && result.saved) {
+    return { saved: result.saved, failures: [...failures, ...(result.failures || [])] };
+  }
+  return { error: result };
 };
 
 const postOfflineForms = async () => {
@@ -115,73 +223,63 @@ const postOfflineForms = async () => {
   const { organization } = user;
   const phoneOS = Platform.OS || "";
 
-  const [
-    idFormsAsync,
-    supplementaryFormsAsync,
-    assetIdFormsAsync,
-    assetSupFormsAsync,
-    householdsAsync,
-    appVersionRaw,
-  ] = await Promise.all([
-    getData("offlineIDForms"),
-    getData("offlineSupForms"),
-    getData("offlineAssetIDForms"),
-    getData("offlineAssetSupForms"),
-    getData("offlineHouseholds"),
+  await giveOldRecordsAnId();
+  const [queues, appVersionRaw] = await Promise.all([
+    Promise.all(CATEGORIES.map((key) => readQueue(CATEGORY_QUEUE_KEYS[key]))),
     getData("appVersion"),
   ]);
-  const appVersion = appVersionRaw || "";
 
+  const metadata = {
+    surveyingUser: surveyUser,
+    surveyingOrganization: organization,
+    parseUser: user.objectId,
+    appVersion: appVersionRaw || "",
+    phoneOS,
+  };
   const offlineForms = {
-    residentForms: idFormsAsync,
-    residentSupplementaryForms: supplementaryFormsAsync,
-    households: householdsAsync,
-    assetForms: assetIdFormsAsync,
-    assetSupplementaryForms: assetSupFormsAsync,
-    metadata: {
-      surveyingUser: surveyUser,
-      surveyingOrganization: organization,
-      parseUser: user.objectId,
-      appVersion,
-      phoneOS,
-    },
+    ...Object.fromEntries(
+      CATEGORIES.map((key, i) => [key, queues[i].records.length > 0 ? queues[i].records : null])
+    ),
+    metadata,
   };
 
   const isConnected = await checkOnlineStatus();
+  if (!isConnected) return { status: "Offline" };
 
-  if (isConnected) {
-    const uploadResult = await uploadOfflineForms(offlineForms).catch(() => ({
-      status: "Error",
-    }));
-    // Some records saved and some did not. Reported distinctly from "Error",
-    // which implies nothing saved and invites a full re-send — the thing that
-    // creates duplicates. Cloud Code nests the arrays under `saved` precisely
-    // so a build that predates this branch falls into the Error case below and
-    // safely keeps its whole queue.
-    if (uploadResult.status === "PartialFailure") {
-      return {
-        offlineForms,
-        uploadedForms: uploadResult,
-        status: "PartialFailure",
-        failures: uploadResult.failures || [],
-      };
+  const saved = Object.fromEntries(CATEGORIES.map((key) => [key, []]));
+  const failures = [];
+  const errors = [];
+  const uploads = splitIntoUploads(offlineForms);
+  for (let i = 0; i < uploads.length; i += 1) {
+    const cannotContinue = errors.some((error) => STOP_CODES.includes(error?.code));
+    const result = cannotContinue
+      ? { error: { message: "not uploaded" } }
+      : await sendUpload(uploads[i], metadata); // eslint-disable-line no-await-in-loop
+    if (result.saved) {
+      CATEGORIES.forEach((key) => saved[key].push(...(result.saved[key] || [])));
+      failures.push(...result.failures);
+    } else {
+      errors.push(result.error);
+      failures.push(...failAll(uploads[i], result.error?.message));
     }
-
-    if (uploadResult.status === "Error" || !isCompleteUploadResult(uploadResult)) {
-      return {
-        offlineForms,
-        uploadedForms: uploadResult,
-        status: "Error",
-      };
-    }
-    return {
-      offlineForms,
-      uploadedForms: uploadResult,
-      status: "Success",
-    };
   }
 
-  return { status: "Offline" };
+  // Not one request went through. An expired session is thrown so the screen
+  // can say so: retrying will not help until the surveyor signs in again.
+  if (errors.length === uploads.length) {
+    if (errors[0]?.code === SESSION_EXPIRED) throw errors[0];
+    return { offlineForms, uploadedForms: errors[0], status: "Error" };
+  }
+
+  if (failures.length > 0) {
+    return {
+      offlineForms,
+      uploadedForms: { status: "PartialFailure", saved, failures },
+      status: "PartialFailure",
+      failures,
+    };
+  }
+  return { offlineForms, uploadedForms: saved, status: "Success" };
 };
 
 export { cleanupPostedOfflineForms, postOfflineForms };

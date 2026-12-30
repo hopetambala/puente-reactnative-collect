@@ -4,6 +4,7 @@ import React from "react";
 import { Alert } from "react-native";
 
 jest.mock("@modules/async-storage", () => ({
+  deleteData: jest.fn().mockResolvedValue(undefined),
   getData: jest.fn(),
   storeData: jest.fn().mockResolvedValue(undefined),
 }));
@@ -30,7 +31,7 @@ jest.mock("@react-navigation/native", () => ({
   },
 }));
 
-const { getData, storeData } = require("@modules/async-storage");
+const { deleteData, getData, storeData } = require("@modules/async-storage");
 const { handleUpload } = require("@impacto-design-system/Extensions/Header/upload");
 
 // Flatten the tree into the string a surveyor actually reads. Asserting on
@@ -259,9 +260,53 @@ describe("OfflineSyncScreen — the queue can be inspected and unblocked", () =>
     fireEvent.press(tree.getByTestId("queued-discard-0"));
 
     await waitFor(() =>
-      expect(storeData).toHaveBeenCalledWith([], "offlineSupForms")
+      expect(deleteData).toHaveBeenCalledWith("offlineSupForms")
     );
     alert.mockRestore();
+  });
+
+  it("warns that the forms filled for a resident go with them", async () => {
+    getData.mockImplementation(async (key) => {
+      if (key === "offlineIDForms") return [{ localObject: { objectId: "PatientID-1", fname: "Ana" } }];
+      if (key === "offlineSupForms") return [{ ...envRecord, parseParentClassID: "PatientID-1" }];
+      return null;
+    });
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+
+    const tree = render(<OfflineSyncScreen />);
+    await waitFor(() => expect(tree.getByTestId("queued-discard-0")).toBeTruthy());
+    fireEvent.press(tree.getByTestId("queued-discard-0"));
+
+    expect(alert.mock.calls[0][1]).toContain("will be deleted with it: 1");
+    alert.mockRestore();
+  });
+
+  it("warns that a household's residents would be sent without it", async () => {
+    getData.mockImplementation(async (key) => {
+      if (key === "offlineIDForms") return [{ localObject: { objectId: "PatientID-1", householdId: "Household-1" } }];
+      if (key === "offlineHouseholds") return [{ parseClass: "Household", localObject: { objectId: "Household-1" } }];
+      return null;
+    });
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+
+    const tree = render(<OfflineSyncScreen />);
+    await waitFor(() => expect(tree.getByTestId("queued-discard-1")).toBeTruthy());
+    fireEvent.press(tree.getByTestId("queued-discard-1"));
+
+    expect(alert.mock.calls[0][1]).toContain("sent without a household: 1");
+    alert.mockRestore();
+  });
+
+  it("never says all caught up when some forms could not be read", async () => {
+    getData.mockImplementation(async (key) => {
+      if (key === "offlineIDForms") throw new Error("Row too big to fit into CursorWindow");
+      return null;
+    });
+
+    const tree = render(<OfflineSyncScreen />);
+
+    await waitFor(() => expect(screenText(tree)).toContain("Do not delete the app"));
+    expect(screenText(tree)).not.toContain("all caught up");
   });
 
   // The row control and the confirmation button must not read the same, or the

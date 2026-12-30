@@ -3,6 +3,7 @@ import ResidentCard from "@impacto-design-system/Extensions/FindResidents/Reside
 import { getData } from "@modules/async-storage";
 import I18n from "@modules/i18n";
 import checkOnlineStatus from "@modules/offline";
+import { readQueue } from "@modules/offline/queue";
 import { MOTION_TOKENS } from "@modules/utils/animations";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, View } from "react-native";
@@ -76,7 +77,7 @@ function ResidentIdSearchbar({
 
     let offlineData = [];
 
-    await getData("offlineIDForms").then((offlineResidentData) => {
+    await readQueue("offlineIDForms").then(({ records: offlineResidentData }) => {
       if (offlineResidentData !== null) {
         Object.entries(offlineResidentData).forEach(([, value]) => {
           //eslint-disable-line

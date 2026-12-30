@@ -132,7 +132,7 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 # not abort the run.
 - runFlow:
     when:
-      visible: "Saved offline.*|Guardado sin conexión.*"
+      visible: "Saved on this phone.*|Guardado en este teléfono.*"
     commands:
       - takeScreenshot: ${output.dir}/collect-02-saved-offline
 - runFlow:

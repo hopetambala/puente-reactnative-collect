@@ -445,4 +445,31 @@ describe("Header component", () => {
       { timeout: 1000 }
     );
   });
+
+  // The drawer that held these never opens, so a failed Retry changed nothing
+  // on screen, and a surveyor who saw nothing happen tapped again.
+  it("shows that a sync is running, and then that it failed", async () => {
+    const { handleUpload } = require("@impacto-design-system/Extensions/Header/upload");
+    setupGetDataWithUser({ offlineIDForms: [{}] });
+    handleUpload.mockImplementationOnce(async ({ setIsSubmitting }) => setIsSubmitting(true));
+
+    const { findByText, getByText, root } = render(<Header />);
+    const { Button } = require("react-native-paper");
+    const retry = () =>
+      root.findAll(({ type, props }) => type === Button && props.children === "header.retry")[0];
+    await waitFor(() => expect(getByText("header.retry")).toBeTruthy());
+    fireEvent.press(getByText("header.retry"));
+
+    await waitFor(() =>
+      expect(retry().props).toMatchObject({ disabled: true, loading: true })
+    );
+    await act(async () => {
+      const { setIsSubmitting, setSubmission } = handleUpload.mock.calls.at(-1)[0];
+      setIsSubmitting(false);
+      setSubmission(false);
+    });
+
+    expect(await findByText("header.failedAttempt")).toBeTruthy();
+    expect(await findByText("offlineSync.stillOnDevice")).toBeTruthy();
+  });
 });

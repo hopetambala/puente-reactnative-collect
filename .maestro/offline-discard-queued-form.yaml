@@ -127,7 +127,7 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
       - tapOn: "<"
       - waitForAnimationToEnd
 - extendedWaitUntil:
-    visible: "Form successfully submitted"
+    visible: "Saved on this phone.*"
     timeout: 20000
 
 # ─── 1. THE QUEUE IS INSPECTABLE ───────────────────────────────────────────

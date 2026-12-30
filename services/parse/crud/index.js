@@ -26,6 +26,40 @@ function getParse() {
   return parseInstance;
 }
 
+/**
+ * Run a Cloud function that saves records, sending it exactly once.
+ *
+ * With no reply, the SDK sends a request again, up to five times. The server
+ * recognises a repeated record only once the first copy has finished saving, so
+ * a copy sent in the meantime is stored as a second record. Callers keep the
+ * record on the phone instead, and it goes up again later under the same id.
+ *
+ * The SDK has one attempt limit for everything and reads it when a request
+ * fails, so it stays lowered until the last of these requests has settled.
+ * Aborting `signal` cuts the request off.
+ */
+let sending = 0;
+let usualAttemptLimit;
+async function sendOnce(name, params, { signal } = {}) {
+  const { CoreManager } = getParse();
+  if (sending === 0) {
+    usualAttemptLimit = CoreManager.get("REQUEST_ATTEMPT_LIMIT");
+    CoreManager.set("REQUEST_ATTEMPT_LIMIT", 1);
+  }
+  sending += 1;
+  try {
+    return await CoreManager.getCloudController().run(name, params, {
+      requestTask: (request) => {
+        if (signal?.aborted) request.abort();
+        else signal?.addEventListener("abort", () => request.abort());
+      },
+    });
+  } finally {
+    sending -= 1;
+    if (sending === 0) CoreManager.set("REQUEST_ATTEMPT_LIMIT", usualAttemptLimit);
+  }
+}
+
 function retrieveHelloFunction() {
   return getParse().Cloud.run("hello").then((result) => result);
 }
@@ -80,30 +114,12 @@ function countService(params) {
   });
 }
 
-function postObjectsToClass(params) {
-  return new Promise((resolve, reject) => {
-    getParse().Cloud.run("postObjectsToClass", params).then(
-      (result) => {
-        resolve(result);
-      },
-      (error) => {
-        reject(error);
-      }
-    );
-  });
+function postObjectsToClass(params, options) {
+  return sendOnce("postObjectsToClass", params, options);
 }
 
-function postObjectsToClassWithRelation(params) {
-  return new Promise((resolve, reject) => {
-    getParse().Cloud.run("postObjectsToClassWithRelation", params).then(
-      (result) => {
-        resolve(result);
-      },
-      (error) => {
-        reject(error);
-      }
-    );
-  });
+function postObjectsToClassWithRelation(params, options) {
+  return sendOnce("postObjectsToClassWithRelation", params, options);
 }
 
 function getObjectsByGeolocation(params) {
@@ -132,17 +148,8 @@ function postOfflineForms(params) {
   });
 }
 
-function uploadOfflineForms(params) {
-  return new Promise((resolve, reject) => {
-    getParse().Cloud.run("uploadOfflineForms", params).then(
-      (result) => {
-        resolve(result);
-      },
-      (error) => {
-        reject(error);
-      }
-    );
-  });
+function uploadOfflineForms(params, options) {
+  return sendOnce("uploadOfflineForms", params, options);
 }
 
 function aggregateStats(params) {
