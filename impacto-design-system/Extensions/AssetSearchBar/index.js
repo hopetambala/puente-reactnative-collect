@@ -2,6 +2,7 @@ import { getData } from "@modules/async-storage";
 import { assetDataQuery } from "@modules/cached-resources/index";
 import I18n from "@modules/i18n";
 import checkOnlineStatus from "@modules/offline";
+import { readQueue } from "@modules/offline/queue";
 import { MOTION_TOKENS } from "@modules/utils/animations";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, View } from "react-native";
@@ -38,7 +39,7 @@ function AssetSearchbar({ setSelectedAsset, surveyingOrganization }) {
     await getData("assetData").then(() => {
       if (assetData) {
         let offlineData = [];
-        getData("offlineAssetIDForms").then((offlineAssetData) => {
+        readQueue("offlineAssetIDForms").then(({ records: offlineAssetData }) => {
           if (offlineAssetData !== null) {
             Object.entries(offlineAssetData).forEach(([, value]) => {
               //eslint-disable-line
@@ -59,7 +60,7 @@ function AssetSearchbar({ setSelectedAsset, surveyingOrganization }) {
     assetDataQuery(surveyingOrganization).then((records) => {
       let offlineData = [];
 
-      getData("offlineAssetIDForms").then((offlineAssetData) => {
+      readQueue("offlineAssetIDForms").then(({ records: offlineAssetData }) => {
         if (offlineAssetData !== null) {
           Object.entries(offlineAssetData).forEach(([, value]) => {
             //eslint-disable-line

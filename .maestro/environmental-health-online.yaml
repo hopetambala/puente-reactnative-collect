@@ -11,7 +11,7 @@
 # SupplementaryForm picks its success message from where the record went:
 #
 #   if (result?.isOfflineLocal || surveyee?.isOfflineLocal)
-#     alert("Saved offline — will sync when you reconnect")
+#     alert("Saved on this phone. To send it, open the Offline tab and tap Retry.")
 #   else
 #     alert("Form successfully submitted")
 #
@@ -224,7 +224,7 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 # ...and must NOT have quietly fallen back to the offline queue. This is the
 # pair that makes the flow able to fail: the offline path also ends in an alert
 # and a navigate, so the positive assertion alone would pass on it.
-- assertNotVisible: "Saved offline — will sync when you reconnect"
+- assertNotVisible: "Saved on this phone.*"
 - takeScreenshot: .claude/screenshots/env-health-07-submitted-online
 
 - runFlow:

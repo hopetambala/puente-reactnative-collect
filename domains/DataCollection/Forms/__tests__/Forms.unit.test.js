@@ -8,7 +8,7 @@
  */
 
 import Forms from '@app/domains/DataCollection/Forms';
-import { render } from '@testing-library/react-native';
+import { act, render } from '@testing-library/react-native';
 import React from 'react';
 import { ScrollView } from 'react-native';
 
@@ -38,8 +38,16 @@ jest.mock('@app/domains/DataCollection/Forms/index.styles', () => () => ({
 }));
 
 jest.mock('@app/assets/graphics/static/Submission-Page-Icon.svg', () => () => null);
-jest.mock('@app/domains/DataCollection/GdprCompliance', () => () => null);
-jest.mock('@app/domains/DataCollection/Forms/IdentificationForm', () => () => null);
+jest.mock('@app/domains/DataCollection/GdprCompliance', () => ({ setConsent }) => {
+  // eslint-disable-next-line global-require
+  require('react').useEffect(() => setConsent(true), [setConsent]);
+  return null;
+});
+const mockSaved = jest.fn();
+jest.mock('@app/domains/DataCollection/Forms/IdentificationForm', () => ({ onSaved }) => {
+  mockSaved.mockImplementation(onSaved);
+  return null;
+});
 jest.mock('@app/domains/DataCollection/Forms/SupplementaryForm', () => () => null);
 jest.mock('@impacto-design-system/Extensions/ResidentIdSearchbar', () => () => null);
 
@@ -71,6 +79,29 @@ const horizontalScrollViews = (renderResult) =>
   renderResult.UNSAFE_queryAllByType(ScrollView).filter((sv) => sv.props.horizontal === true);
 
 describe('Forms', () => {
+  // The headline stays on screen long after the notice has gone. "Submitted",
+  // about a record that is only on this phone, invites closing the app on it.
+  describe('after saving', () => {
+    const headlineAfterSaving = (result) => {
+      const { rerender, toJSON } = render(<Forms {...baseProps} selectedForm="id" />);
+      act(() => mockSaved(result));
+      rerender(<Forms {...baseProps} selectedForm="" />);
+      return JSON.stringify(toJSON());
+    };
+
+    it('does not say submitted about a record that is still on the phone', () => {
+      const screen = headlineAfterSaving({ isOfflineLocal: true });
+      expect(screen).toContain('forms.savedOffline');
+      expect(screen).not.toContain('forms.successfullySubmitted');
+    });
+
+    it('says submitted about a record the server has', () => {
+      const screen = headlineAfterSaving({ objectId: 'abc' });
+      expect(screen).toContain('forms.successfullySubmitted');
+      expect(screen).not.toContain('forms.savedOffline');
+    });
+  });
+
   describe('suggested-forms empty state', () => {
     it('renders no horizontal ScrollView when there are no pinned forms, so the message can wrap', () => {
       const renderResult = render(<Forms {...baseProps} pinnedForms={[]} />);

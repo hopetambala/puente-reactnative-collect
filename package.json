@@ -109,6 +109,7 @@
     "expo-build-properties": "~55.0.10",
     "expo-camera": "~55.0.10",
     "expo-constants": "~55.0.9",
+    "expo-file-system": "~55.0.16",
     "expo-font": "~55.0.4",
     "expo-glass-effect": "~55.0.8",
     "expo-haptics": "^55.0.14",

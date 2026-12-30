@@ -120,9 +120,11 @@ module.exports = function mockCloudCode(Parse) {
         obj.set(parseParentClass, parent);
       }
 
-      // Set user if provided
+      // A pointer, as the real postObjectsToClassWithRelation stores it.
       if (parseUser) {
-        obj.set('parseUser', parseUser);
+        const userObject = new Parse.Object('_User');
+        userObject.id = String(parseUser);
+        obj.set('parseUser', userObject);
       }
 
       // Set ACL

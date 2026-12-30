@@ -380,7 +380,7 @@
   },
   "forms": {
     "successfullySubmitted": "Form successfully submitted",
-    "savedOffline": "Saved offline — will sync when you reconnect",
+    "savedOffline": "Saved on this phone. To send it, open the Offline tab and tap Retry.",
     "offlineBanner": "You're offline. Records will save and sync automatically.",
     "grabCoffee": "Great job, grab yourself a coffee",
     "suggestedForms": "Suggested next forms",
@@ -791,6 +791,9 @@
     "discard": "Discard",
     "discardTitle": "Discard this form?",
     "discardWarning": "%{form} has not reached the server. Discarding deletes it from this device permanently and it cannot be recovered.",
+    "discardAttached": "Forms filled for this record that will be deleted with it: %{count}.",
+    "discardHousehold": "Residents added to this household who will be sent without a household: %{count}.",
+    "unreadable": "Some forms on this phone could not be read, so they have not been sent. Do not delete the app or clear its data. Contact support.",
     "unknownForm": "Saved form",
     "discardConfirm": "Discard permanently"
   }

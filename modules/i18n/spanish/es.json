@@ -380,7 +380,7 @@
   },
   "forms": {
     "successfullySubmitted": "Formulario entregado satisfactoriamente",
-    "savedOffline": "Guardado sin conexión — se sincronizará cuando te reconectes",
+    "savedOffline": "Guardado en este teléfono. Para enviarlo, abre la pestaña Sin conexión y toca Reintentar.",
     "offlineBanner": "Estás sin conexión. Los registros se guardarán y sincronizarán automáticamente.",
     "grabCoffee": "Buen trabajo, tómate un café",
     "suggestedForms": "Formularios siguientes sugeridos",
@@ -791,6 +791,9 @@
     "discard": "Descartar",
     "discardTitle": "¿Descartar este formulario?",
     "discardWarning": "%{form} no ha llegado al servidor. Descartarlo lo elimina de este dispositivo de forma permanente y no se puede recuperar.",
+    "discardAttached": "Formularios de este registro que se eliminarán con él: %{count}.",
+    "discardHousehold": "Residentes agregados a este hogar que se enviarán sin hogar: %{count}.",
+    "unreadable": "Algunos formularios de este teléfono no se pudieron leer y no se han enviado. No elimines la aplicación ni borres sus datos. Contacta a soporte.",
     "unknownForm": "Formulario guardado",
     "discardConfirm": "Descartar permanentemente"
   }

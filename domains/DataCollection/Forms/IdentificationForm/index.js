@@ -14,6 +14,7 @@ import {
 } from "@modules/cached-resources";
 import { storeAppVersion } from "@modules/cached-resources/populate-cache";
 import I18n from "@modules/i18n";
+import savedOfflineMessage from "@modules/offline/savedOfflineMessage";
 import { createLayoutStyles } from "@modules/theme";
 import { isEmpty, withTimeoutAbort } from "@modules/utils";
 import * as Haptics from "expo-haptics";
@@ -78,7 +79,7 @@ function IdentificationForm({
                   </View>
                 ))}
               <ErrorPicker formikProps={formikProps} inputs={inputs} />
-              {submitting ? (
+              {submitting || formikProps.status?.creatingHousehold ? (
                 <ActivityIndicator size="large" color={theme.colors.primary} />
               ) : (
                 <PaperButton
@@ -117,6 +118,7 @@ function IdentificationFormWrapper({
   setScrollViewScroll,
   setSelectedForm,
   setSurveyee,
+  onSaved,
   surveyingUser,
   surveyingOrganization,
   editMode,
@@ -243,11 +245,12 @@ function IdentificationFormWrapper({
 
       const surveyee = await postIdentificationForm(postParams);
       setSurveyee(surveyee);
+      onSaved?.(surveyee);
       const fname = surveyee?.fname || "";
       const lname = surveyee?.lname || "";
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       if (surveyee?.isOfflineLocal === true) {
-        alert(I18n.t("forms.savedOffline"));
+        alert(savedOfflineMessage(surveyee));
       } else {
         alert(`${fname} ${lname} ${I18n.t("forms.successfullySubmitted")}`.trim());
       }
