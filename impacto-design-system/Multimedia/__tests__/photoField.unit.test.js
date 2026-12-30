@@ -13,6 +13,8 @@ import React from "react";
 import { Image } from "react-native";
 
 const mockTakePictureAsync = jest.fn();
+// What the app passed to the camera on screen, or null when none is mounted.
+let mockCameraProps = null;
 
 // The global setup swaps this component for a plain text input.
 jest.unmock("@impacto-design-system/Extensions/FormikFields/PaperInputPicker");
@@ -25,6 +27,12 @@ jest.mock("expo-camera", () => {
       mockReact.useImperativeHandle(ref, () => ({
         takePictureAsync: mockTakePictureAsync,
       }));
+      mockReact.useEffect(() => {
+        mockCameraProps = props;
+        return () => {
+          mockCameraProps = null;
+        };
+      });
       return null;
     }),
     useCameraPermissions: jest.fn(),
@@ -82,13 +90,28 @@ const press = async (element) => {
 const button = (label) =>
   screen.UNSAFE_getByProps({ type: "button", children: I18n.t(label) });
 
+// expo-camera reports these from native code, some time after it mounts.
+const cameraStarts = () =>
+  act(async () => {
+    mockCameraProps.onCameraReady();
+  });
+const cameraFailsToStart = () =>
+  act(async () => {
+    mockCameraProps.onMountError({ message: "Camera could not be started" });
+  });
+
 const openCamera = () => press(button("paperButton.takePhoto"));
+
+const shutterDisabled = () =>
+  screen.getByTestId("take-picture-button").props.disabled;
 
 const takePhoto = async (name) => {
   mockTakePictureAsync.mockResolvedValueOnce({
     uri: `file:///${name}.jpg`,
     base64: name,
   });
+  // A native button ignores presses while disabled; fireEvent does not.
+  expect(shutterDisabled()).toBe(false);
   await press(screen.getByTestId("take-picture-button"));
 };
 
@@ -110,6 +133,7 @@ beforeEach(async () => {
 describe("taking a photo", () => {
   it("keeps the photo on the form after Done", async () => {
     await openCamera();
+    await cameraStarts();
     await takePhoto("camera");
     await press(screen.getByTestId("done-button"));
 
@@ -119,12 +143,14 @@ describe("taking a photo", () => {
 
   it("Retake clears the photo and goes back to the camera", async () => {
     await openCamera();
+    await cameraStarts();
     await takePhoto("blurry");
     await press(screen.getByTestId("retake-button"));
 
     expect(submitted.photoFile).toBeNull();
     expect(screen.getByTestId("take-picture-button")).toBeTruthy();
 
+    await cameraStarts();
     await takePhoto("sharp");
     await press(screen.getByTestId("done-button"));
 
@@ -137,6 +163,79 @@ describe("taking a photo", () => {
     useCameraPermissions.mockReturnValue([DENIED, jest.fn()]);
     await openCamera();
     await press(screen.getByTestId("permission-denied-close-button"));
+
+    expect(submitted.photoFile).toBe("data:image/jpg;base64,gallery");
+    expect(shownPhotos()).toEqual(["file:///gallery.jpg"]);
+  });
+});
+
+// A capture requested before the camera is bound never settles on Android, so
+// the shutter must not be pressable until the camera says it is ready.
+describe("before the camera is ready", () => {
+  it("holds the shutter until the camera starts", async () => {
+    await openCamera();
+    expect(shutterDisabled()).toBe(true);
+
+    await cameraStarts();
+    expect(shutterDisabled()).toBe(false);
+  });
+
+  it("holds it again after Retake, which starts a new camera", async () => {
+    await openCamera();
+    await cameraStarts();
+    await takePhoto("blurry");
+    await press(screen.getByTestId("retake-button"));
+    expect(shutterDisabled()).toBe(true);
+
+    await cameraStarts();
+    expect(shutterDisabled()).toBe(false);
+  });
+
+  it("stays usable after a flip, which iOS never reports as ready", async () => {
+    await openCamera();
+    await cameraStarts();
+    await press(screen.getByTestId("flip-camera-button"));
+
+    expect(mockCameraProps.facing).toBe("front");
+    expect(shutterDisabled()).toBe(false);
+  });
+});
+
+describe("when the camera cannot start", () => {
+  it("says so, and Try Again starts a new camera", async () => {
+    await openCamera();
+    await cameraFailsToStart();
+
+    expect(screen.getByTestId("camera-error-ui")).toHaveTextContent(
+      new RegExp(I18n.t("camera.mountError"))
+    );
+    expect(screen.queryByTestId("take-picture-button")).toBeNull();
+    expect(mockCameraProps).toBeNull();
+
+    await press(screen.getByTestId("camera-error-retry-button"));
+    expect(screen.queryByTestId("camera-error-ui")).toBeNull();
+    expect(shutterDisabled()).toBe(true);
+
+    await cameraStarts();
+    await takePhoto("second-try");
+    await press(screen.getByTestId("done-button"));
+    expect(submitted.photoFile).toBe("data:image/jpg;base64,second-try");
+  });
+
+  it("holds the shutter on the new camera when a working one fails", async () => {
+    await openCamera();
+    await cameraStarts();
+    await cameraFailsToStart();
+    await press(screen.getByTestId("camera-error-retry-button"));
+
+    expect(shutterDisabled()).toBe(true);
+  });
+
+  it("can be closed, keeping a photo chosen earlier", async () => {
+    await chooseFromGallery(picked("gallery"));
+    await openCamera();
+    await cameraFailsToStart();
+    await press(screen.getByTestId("camera-error-close-button"));
 
     expect(submitted.photoFile).toBe("data:image/jpg;base64,gallery");
     expect(shownPhotos()).toEqual(["file:///gallery.jpg"]);
@@ -160,6 +259,7 @@ describe("choosing a photo from the gallery", () => {
 
   it("keeps the current photo when cancelled", async () => {
     await openCamera();
+    await cameraStarts();
     await takePhoto("camera");
     await press(screen.getByTestId("done-button"));
     await chooseFromGallery(CANCELED);

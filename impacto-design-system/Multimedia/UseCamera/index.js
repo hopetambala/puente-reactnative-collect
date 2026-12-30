@@ -101,6 +101,7 @@ export default function UseCamera({
         takePicture={takePicture}
         toggleCameraType={toggleCameraType}
         isLoading={isLoading}
+        onClose={closeCameraModal}
       />
     );
   }

@@ -325,12 +325,12 @@ jest.mock('expo-camera', () => {
   // eslint-disable-next-line global-require
   const React = require('react');
   return {
-    CameraView: React.forwardRef(({ onInitialized, onError, children, ...props }, ref) => {
+    CameraView: React.forwardRef(({ onCameraReady, onMountError, children, ...props }, ref) => {
       React.useEffect(() => {
-        if (onInitialized) {
-          onInitialized();
+        if (onCameraReady) {
+          onCameraReady();
         }
-      }, [onInitialized]);
+      }, [onCameraReady]);
       // eslint-disable-next-line global-require
       const { View } = require('react-native');
       return React.createElement(

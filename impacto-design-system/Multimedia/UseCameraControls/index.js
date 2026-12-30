@@ -83,14 +83,87 @@ export function useCameraControls(formikProps, formikKey, setImage) {
   };
 }
 
+function CameraErrorUI({ onRetry, onClose }) {
+  const appTheme = useTheme();
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        container: {
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+          backgroundColor: appTheme.colors.surface,
+          padding: 20,
+        },
+        label: {
+          fontSize: 16,
+          fontWeight: "600",
+          color: appTheme.colors.onSurface,
+          marginBottom: 15,
+          textAlign: "center",
+        },
+        button: {
+          marginVertical: 10,
+        },
+      }),
+    [appTheme]
+  );
+
+  return (
+    <View style={styles.container} testID="camera-error-ui">
+      <Text style={styles.label} accessibilityRole="alert">
+        {I18n.t("camera.mountError")}
+      </Text>
+      <Button
+        mode="contained"
+        onPress={onRetry}
+        style={styles.button}
+        testID="camera-error-retry-button"
+      >
+        {I18n.t("global.tryAgain")}
+      </Button>
+      <Button
+        mode="outlined"
+        onPress={onClose}
+        style={styles.button}
+        testID="camera-error-close-button"
+      >
+        {I18n.t("camera.done")}
+      </Button>
+    </View>
+  );
+}
+
 export function CameraActiveUI({
   cameraRef,
   cameraType,
   takePicture,
   toggleCameraType,
   isLoading,
+  onClose,
 }) {
   const appTheme = useTheme();
+
+  // On Android a capture requested before the camera is bound is dropped and
+  // its promise never settles, so the shutter waits for onCameraReady.
+  //
+  // A flip does not reset this: iOS reports ready once per mounted CameraView
+  // and not again when the lens changes, so the shutter would stay off. Android
+  // does not need it: once a camera has started, a capture during a flip settles.
+  const [isCameraReady, setIsCameraReady] = useState(false);
+  const [hasMountError, setHasMountError] = useState(false);
+
+  const handleCameraReady = useCallback(() => setIsCameraReady(true), []);
+
+  // The error screen replaces CameraView, so Try Again mounts a new one, which
+  // is what makes both platforms start the camera and report ready again.
+  const handleMountError = useCallback((error) => {
+    console.warn("Camera error:", error); //eslint-disable-line
+    setIsCameraReady(false);
+    setHasMountError(true);
+  }, []);
+  const retryCamera = useCallback(() => setHasMountError(false), []);
 
   const styles = useMemo(
     () =>
@@ -127,6 +200,10 @@ export function CameraActiveUI({
     [appTheme]
   );
 
+  if (hasMountError) {
+    return <CameraErrorUI onRetry={retryCamera} onClose={onClose} />;
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.cameraContainer}>
@@ -134,12 +211,8 @@ export function CameraActiveUI({
           style={styles.camera}
           ref={cameraRef}
           facing={cameraType}
-          onInitialized={() => {
-            // Camera is ready
-          }}
-          onError={(error) => {
-            console.warn("Camera error:", error); //eslint-disable-line
-          }}
+          onCameraReady={handleCameraReady}
+          onMountError={handleMountError}
           testID="camera-view"
         />
       </View>
@@ -158,7 +231,7 @@ export function CameraActiveUI({
         <Button
           mode="contained"
           onPress={takePicture}
-          disabled={isLoading}
+          disabled={!isCameraReady || isLoading}
           loading={isLoading}
           style={styles.button}
           testID="take-picture-button"

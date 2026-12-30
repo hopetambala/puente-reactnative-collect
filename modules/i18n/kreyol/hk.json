@@ -637,6 +637,7 @@
     "useImage": "Sèvi ak imaj ki soti nan woulo kamera",
     "noAccess": "Pa gen aksè a kamera",
     "requestingPermission": "Ap mande pèmisyon kamera...",
+    "mountError": "Kamera a pa t kapab demare. Fèmen lòt aplikasyon ki sèvi ak kamera a, epi eseye ankò.",
     "retake": "Rekomanse Foto",
     "flip": "Vire",
     "takePicture": "Pran foto",
