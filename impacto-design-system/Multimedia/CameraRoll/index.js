@@ -7,6 +7,7 @@ import { Button, Text, useTheme } from "react-native-paper";
 export default function UseCameraRoll({ formikProps, formikKey, setImage }) {
   const { colors } = useTheme();
   const [hasError, setHasError] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -29,6 +30,7 @@ export default function UseCameraRoll({ formikProps, formikKey, setImage }) {
 
   const pickImage = async () => {
     setHasError(false);
+    setIsLoading(true);
 
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
@@ -54,12 +56,16 @@ export default function UseCameraRoll({ formikProps, formikKey, setImage }) {
     } catch (error) {
       console.warn("Gallery photo error:", error); // eslint-disable-line
       setHasError(true);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <Button onPress={pickImage}>{I18n.t("camera.useImage")}</Button>
+      <Button onPress={pickImage} disabled={isLoading} loading={isLoading}>
+        {I18n.t("camera.useImage")}
+      </Button>
       {hasError && (
         <View testID="gallery-photo-error">
           <Text

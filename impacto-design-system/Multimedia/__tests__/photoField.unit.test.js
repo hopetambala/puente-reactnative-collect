@@ -287,6 +287,30 @@ describe("choosing a photo from the gallery", () => {
   });
 });
 
+// A large photo takes seconds to prepare after the gallery closes. Without a
+// sign of it, a surveyor submits the form before the photo is on it.
+describe("while a chosen photo is being prepared", () => {
+  const galleryButton = () => button("camera.useImage");
+
+  it.each([
+    ["the photo is ready", (finish) => finish.resolve(picked("large"))],
+    ["the photo fails", (finish) => finish.reject(new Error("Out of memory"))],
+    ["the gallery is cancelled", (finish) => finish.resolve(CANCELED)],
+  ])("the gallery button is busy until %s", async (_, end) => {
+    const finish = {};
+    ImagePicker.launchImageLibraryAsync.mockReturnValueOnce(
+      new Promise((resolve, reject) => {
+        Object.assign(finish, { resolve, reject });
+      })
+    );
+    await press(galleryButton());
+    expect(galleryButton().props.disabled).toBe(true);
+
+    await act(async () => end(finish));
+    expect(galleryButton().props.disabled).toBe(false);
+  });
+});
+
 describe("when the chosen photo cannot be added", () => {
   const photoError = () => screen.queryByTestId("gallery-photo-error");
 
