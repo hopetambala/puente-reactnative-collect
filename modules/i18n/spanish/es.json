@@ -638,6 +638,7 @@
     "noAccess": "Sin acceso a la cámara",
     "requestingPermission": "Pidiendo permiso de cámara...",
     "mountError": "No se pudo iniciar la cámara. Cierre las otras aplicaciones que usan la cámara e inténtelo de nuevo.",
+    "photoError": "No se pudo agregar esta foto. Inténtelo de nuevo o elija otra foto.",
     "retake": "Volver a tomar la imagen",
     "flip": "Dar la vuelta",
     "takePicture": "Tomar la foto",

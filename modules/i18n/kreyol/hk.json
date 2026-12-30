@@ -638,6 +638,7 @@
     "noAccess": "Pa gen aksè a kamera",
     "requestingPermission": "Ap mande pèmisyon kamera...",
     "mountError": "Kamera a pa t kapab demare. Fèmen lòt aplikasyon ki sèvi ak kamera a, epi eseye ankò.",
+    "photoError": "Nou pa t kapab ajoute foto sa a. Eseye ankò, oswa chwazi yon lòt foto.",
     "retake": "Rekomanse Foto",
     "flip": "Vire",
     "takePicture": "Pran foto",

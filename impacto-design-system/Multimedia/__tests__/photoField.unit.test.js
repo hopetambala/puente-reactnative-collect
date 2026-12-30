@@ -268,11 +268,83 @@ describe("choosing a photo from the gallery", () => {
     expect(shownPhotos()).toEqual(["file:///camera.jpg"]);
   });
 
+  // At full quality a large photo outgrows the memory Android gives an app
+  // while it is being prepared, and an ordinary one is stored bigger than it was.
+  it("asks for the photo at the camera's quality, not full quality", async () => {
+    await chooseFromGallery(CANCELED);
+
+    expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ quality: 0.8 })
+    );
+  });
+
   it("offers photos only, since a video has no image data to store", async () => {
     await chooseFromGallery(CANCELED);
 
     expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledWith(
       expect.objectContaining({ mediaTypes: ["images"], base64: true })
     );
+  });
+});
+
+describe("when the chosen photo cannot be added", () => {
+  const photoError = () => screen.queryByTestId("gallery-photo-error");
+
+  const galleryFails = async () => {
+    ImagePicker.launchImageLibraryAsync.mockRejectedValueOnce(
+      new Error("Out of memory")
+    );
+    await press(button("camera.useImage"));
+  };
+
+  it("says so and leaves the form without a photo", async () => {
+    await galleryFails();
+
+    expect(photoError()).toHaveTextContent(I18n.t("camera.photoError"));
+    expect(submitted).toEqual({});
+    expect(shownPhotos()).toEqual([]);
+  });
+
+  it("treats a photo with no image data the same way", async () => {
+    await chooseFromGallery({
+      canceled: false,
+      assets: [{ uri: "file:///empty.jpg", base64: null, type: "image" }],
+    });
+
+    expect(photoError()).toHaveTextContent(I18n.t("camera.photoError"));
+    expect(submitted).toEqual({});
+    expect(shownPhotos()).toEqual([]);
+  });
+
+  it("keeps a photo chosen earlier", async () => {
+    await chooseFromGallery(picked("first"));
+    await galleryFails();
+
+    expect(photoError()).toBeTruthy();
+    expect(submitted.photoFile).toBe("data:image/jpg;base64,first");
+    expect(shownPhotos()).toEqual(["file:///first.jpg"]);
+  });
+
+  it("takes the message away once another photo is chosen", async () => {
+    await chooseFromGallery(picked("first"));
+    await galleryFails();
+    await chooseFromGallery(picked("second"));
+
+    expect(photoError()).toBeNull();
+    expect(submitted.photoFile).toBe("data:image/jpg;base64,second");
+    expect(shownPhotos()).toEqual(["file:///second.jpg"]);
+  });
+
+  it("has its own wording in English, Spanish and Haitian Creole", () => {
+    const { locale: before } = I18n;
+    const wordings = ["en", "es", "hk"].map((locale) => {
+      I18n.locale = locale;
+      return I18n.t("camera.photoError");
+    });
+    I18n.locale = before;
+
+    // A missing entry shows as "[missing ...]" or falls back to English.
+    expect(wordings.join()).not.toMatch(/missing/i);
+    expect(new Set(wordings).size).toBe(3);
   });
 });
