@@ -9,7 +9,7 @@
       "distribution": "internal",
       "channel": "development",
       "environment": "development",
-      "node": "20.19.6",
+      "node": "22.22.1",
       "env": {
         "APP_ENV": "dev",
         "EXPO_PUBLIC_APP_ENV": "dev"
@@ -19,7 +19,7 @@
       "distribution": "internal",
       "channel": "preview",
       "environment": "preview",
-      "node": "20.19.6",
+      "node": "22.22.1",
       "env": {
         "APP_ENV": "staging",
         "EXPO_PUBLIC_APP_ENV": "staging"
@@ -27,7 +27,7 @@
     },
     "production": {
       "ios": {
-        "image": "sdk-57",
+        "image": "sdk-58",
         "autoIncrement": true
       },
       "android": {
@@ -39,7 +39,7 @@
       },
       "channel": "production",
       "environment": "production",
-      "node": "20.19.6",
+      "node": "22.22.1",
       "env": {
         "APP_ENV": "prod",
         "EXPO_PUBLIC_APP_ENV": "prod",
