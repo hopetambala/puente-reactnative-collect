@@ -164,10 +164,15 @@ function PaperInputPicker({
               to close the keypad, and the submit button behind it for everyone.
               InputAccessoryView is iOS-only; Android keypads have a system
               dismiss, so the button is not needed there.
+
+              zIndex: React Native leaves an empty, visible placeholder here
+              (0.88). In front of the field it would take every tap meant for
+              it, and nobody could type a number.
             */}
             {Platform.OS === "ios" && (
               <InputAccessoryView
                 nativeID={`numberInput-accessory-${formikKey}`}
+                style={stylesAccessory.placeholder}
               >
                 <View style={stylesAccessory.bar}>
                   <Button
