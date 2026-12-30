@@ -308,6 +308,40 @@ describe('SupplementaryForm Edit Mode - RED-GREEN TDD', () => {
     });
   });
 
+  // The phone's own id for a record is stored on it so a re-sent record is
+  // recognised. It is not something the surveyor answered.
+  describe('Custom form - the offline id is not an answer', () => {
+    test('should not add objectIdOffline to the edited answers', async () => {
+      updateObjectInClass.mockClear();
+      updateObjectInClass.mockResolvedValue({});
+
+      const { getByTestId } = renderWithContext(
+        <SupplementaryForm
+          editMode
+          existingRecord={{
+            objectId: 'form-123',
+            objectIdOffline: 'SupID-abc',
+            fields: [{ title: 'userName', answer: 'John Smith' }],
+          }}
+          customForm={{
+            objectId: 'spec-123',
+            name: 'Test Form',
+            fields: [{ formikKey: 'userName', label: 'User Name', fieldType: 'text' }],
+          }}
+          selectedForm="custom"
+          surveyee={mockSurveyee}
+          surveyingUser="Test User"
+          surveyingOrganization="Test Org"
+          navigation={mockNavigation}
+        />
+      );
+      fireEvent.press(getByTestId('formSubmit'));
+
+      await waitFor(() => expect(updateObjectInClass).toHaveBeenCalled());
+      expect(JSON.stringify(updateObjectInClass.mock.calls[0][2])).not.toContain('SupID-abc');
+    });
+  });
+
   describe('GREEN: Dual mode submission', () => {
     test('should NOT call postSupplementaryForm in edit mode', async () => {
       updateObjectInClass.mockResolvedValue({});

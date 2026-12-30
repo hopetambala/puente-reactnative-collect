@@ -259,10 +259,10 @@ describe("Testing full feature of offline posting", () => {
       // Go back online and run upload + cleanup cycle
       checkOnlineStatus.mockResolvedValue(true);
 
-      const { status } = await postOfflineForms();
+      const { status, uploadedForms, offlineForms } = await postOfflineForms();
       expect(status).toBe("Success");
 
-      await cleanupPostedOfflineForms();
+      await cleanupPostedOfflineForms(uploadedForms, [], offlineForms);
 
       // After cleanup both queue keys must be null — the queue is truly empty
       const idFormsAfterCleanup = await getData("offlineIDForms");

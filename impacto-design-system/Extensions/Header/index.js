@@ -6,6 +6,7 @@ import {
   cleanupPostedOfflineForms,
   postOfflineForms,
 } from "@modules/offline/post";
+import { countQueuedForms } from "@modules/offline/queue";
 import { MOTION_TOKENS } from "@modules/utils/animations";
 import NetInfo from "@react-native-community/netinfo";
 import { useFocusEffect } from "@react-navigation/native";
@@ -41,21 +42,12 @@ function Header({ setSettings, onOpenSettings, onBack }) {
   const cancelledRef = useRef(false);
 
   const loadStatusBar = useCallback(async () => {
-    const [ts, idForms, supForms, assetIdForms, assetSupForms] =
-      await Promise.all([
-        getData("lastSyncTimestamp"),
-        getData("offlineIDForms"),
-        getData("offlineSupForms"),
-        getData("offlineAssetIDForms"),
-        getData("offlineAssetSupForms"),
-      ]);
+    const [ts, total] = await Promise.all([
+      getData("lastSyncTimestamp"),
+      countQueuedForms(),
+    ]);
     if (cancelledRef.current) return;
     setLastSyncTimestamp(ts);
-    const total =
-      (idForms?.length ?? 0) +
-      (supForms?.length ?? 0) +
-      (assetIdForms?.length ?? 0) +
-      (assetSupForms?.length ?? 0);
     setOfflineFormCount(total);
   }, []);
 
@@ -93,7 +85,7 @@ function Header({ setSettings, onOpenSettings, onBack }) {
       cleanupPostedOfflineForms,
       setIsSubmitting,
       setSubmission,
-      getQueuedFormCount: async () => offlineFormCount,
+      getQueuedFormCount: countQueuedForms,
       resetFormCount: setOfflineFormCount,
       storeLastSyncTimestamp: async () => {
         const ts = Date.now();
@@ -158,9 +150,29 @@ function Header({ setSettings, onOpenSettings, onBack }) {
           <Text style={styles.syncTimestampText}>{new Date(lastSyncTimestamp).toLocaleTimeString()}</Text>
         )}
         {offlineFormCount > 0 && (
-          <Button onPress={upload}>{I18n.t("header.retry")}</Button>
+          <Button onPress={upload} loading={isSubmitting} disabled={isSubmitting}>
+            {I18n.t("header.retry")}
+          </Button>
         )}
       </View>
+
+      {submission === false && (
+        <View>
+          <Text style={styles.errorText}>{I18n.t("header.failedAttempt")}</Text>
+          <Text>{I18n.t("offlineSync.stillOnDevice")}</Text>
+          <Button onPress={() => setSubmission(null)}>{I18n.t("header.ok")}</Button>
+        </View>
+      )}
+
+      {typeof submission === "number" && submission > 0 && (
+        <View>
+          <Text style={styles.successText}>
+            {I18n.t("header.success")} {I18n.t("header.justSubmitted")} {submission}{" "}
+            {submission > 1 ? I18n.t("header.forms") : I18n.t("header.form")}
+          </Text>
+          <Button onPress={() => setSubmission(null)}>{I18n.t("header.ok")}</Button>
+        </View>
+      )}
 
       {submission === "SessionExpired" && (
         <View>
@@ -206,40 +218,6 @@ function Header({ setSettings, onOpenSettings, onBack }) {
                 {I18n.t("header.populateOffline")}
               </Button>
             </View>
-
-            {submission === false && (
-              <View>
-                <Text style={styles.errorText}>
-                  {I18n.t("header.failedAttempt")}
-                </Text>
-                <Text style={styles.successText}>
-                  {I18n.t("header.tryAgain")}
-                </Text>
-                <Button onPress={upload}>
-                  {I18n.t("header.retry")}
-                </Button>
-                <Button onPress={() => setSubmission(null)}>
-                  {I18n.t("header.ok")}
-                </Button>
-              </View>
-            )}
-
-            {typeof submission === 'number' && submission > 0 && (
-              <View>
-                <Text style={styles.successText}>
-                  {I18n.t("header.success")}
-                </Text>
-                <Text style={styles.successText}>
-                  {I18n.t("header.justSubmitted")} {submission}{" "}
-                  {submission > 1
-                    ? I18n.t("header.forms")
-                    : I18n.t("header.form")}
-                </Text>
-                <Button onPress={() => setSubmission(null)}>
-                  {I18n.t("header.ok")}
-                </Button>
-              </View>
-            )}
           </>
         </Animated.View>
       )}
