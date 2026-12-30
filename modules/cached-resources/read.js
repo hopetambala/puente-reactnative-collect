@@ -61,6 +61,10 @@ async function cacheAutofillData(surveyingOrganization) {
   return storeData(autofillData, "autofill_information");
 }
 
+/**
+ * The organization's custom forms. Rejects when they cannot be read, leaving the
+ * ones saved before as they were.
+ */
 function customFormsQuery(surveyingOrganization) {
   return checkOnlineStatus().then(async (online) => {
     if (online) {
@@ -92,9 +96,6 @@ function customFormsQuery(surveyingOrganization) {
             return activeForms;
           }
           return getData("customForms").then((customForms) => customForms);
-        },
-        (error) => {
-          console.log(error); //eslint-disable-line
         }
       );
     }
