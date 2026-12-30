@@ -16,9 +16,8 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
     timeout: 20000
 - waitForAnimationToEnd
 - tapOn: "Choose|CROP|Crop|Done"
-# Back on the form. The photo pushes the button just tapped off the screen, so
-# wait for the question's title instead.
-# A large photo takes seconds to prepare, and the form moves when it appears.
+# Back on the form, wait for the photo itself: a large one takes seconds to
+# prepare, and the form moves when it appears.
 - extendedWaitUntil:
     visible:
       id: "form-photo"
