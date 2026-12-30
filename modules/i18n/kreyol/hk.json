@@ -380,7 +380,7 @@
   },
   "forms": {
     "successfullySubmitted": "Fòm soumèt avèk siksè",
-    "savedOffline": "Sove san koneksyon — pral senkronize lè ou rekonekte",
+    "savedOffline": "Sove sou telefòn sa a. Pou voye l, ouvri onglet San entènèt epi peze Eseye ankò.",
     "offlineBanner": "Ou pa gen koneksyon. Dosye yo pral sove epi senkronize otomatikman.",
     "grabCoffee": "Gwo travay, pwan tèt ou yon kafe",
     "suggestedForms": "Sijere pwochen fòm yo",
@@ -791,6 +791,9 @@
     "discard": "Jete",
     "discardTitle": "Jete fòm sa a?",
     "discardWarning": "%{form} poko rive sou sèvè a. Si ou jete l, l ap efase nèt sou aparèy sa a e ou p ap ka jwenn li ankò.",
+    "discardAttached": "Fòm ki ranpli pou dosye sa a k ap efase ansanm avè l: %{count}.",
+    "discardHousehold": "Rezidan ki te ajoute nan kay sa a k ap voye san kay: %{count}.",
+    "unreadable": "Gen fòm sou telefòn sa a ki pa t ka li, kidonk yo poko voye. Pa efase aplikasyon an ni done li yo. Kontakte sipò.",
     "unknownForm": "Fòm ki sere",
     "discardConfirm": "Jete nèt"
   }

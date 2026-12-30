@@ -85,7 +85,7 @@ describe("handleUpload", () => {
     expect(storeLastSyncTimestamp).toHaveBeenCalledTimes(1);
   });
 
-  it("should call resetFormCount(0) even when cleanupPostedOfflineForms throws", async () => {
+  it("should show what is still queued when cleanupPostedOfflineForms throws", async () => {
     const cleanupPostedOfflineForms = jest.fn().mockRejectedValue(new Error("delete failed"));
     const getQueuedFormCount = jest.fn().mockResolvedValue(2);
     const postOfflineForms = jest.fn().mockResolvedValue({ status: "Success", offlineForms: {}, uploadedForms: {} });
@@ -97,7 +97,7 @@ describe("handleUpload", () => {
       await handleUpload({ cleanupPostedOfflineForms, getQueuedFormCount, postOfflineForms, setIsSubmitting, setSubmission, resetFormCount });
     } catch (_) { /* expected: cleanup throws, we only care that resetFormCount ran */ }
 
-    expect(resetFormCount).toHaveBeenCalledWith(0);
+    expect(resetFormCount).toHaveBeenCalledWith(2);
   });
 
   it("should store last sync timestamp even when cleanupPostedOfflineForms throws", async () => {
@@ -133,14 +133,14 @@ describe("handleUpload", () => {
     expect(resetFormCount).toHaveBeenCalledWith(0);
   });
 
-  it("should call setSubmission with the queued form count, not true, on successful upload", async () => {
-    const getQueuedFormCount = jest.fn().mockResolvedValue(3);
+  it("should call setSubmission with how many records left the phone", async () => {
+    const getQueuedFormCount = jest.fn().mockResolvedValueOnce(3).mockResolvedValueOnce(0);
     const postOfflineForms = jest.fn().mockResolvedValue({
       status: "Success",
       offlineForms: {},
       uploadedForms: {},
     });
-    const cleanupPostedOfflineForms = jest.fn().mockResolvedValue();
+    const cleanupPostedOfflineForms = jest.fn().mockResolvedValue(3);
     const setIsSubmitting = jest.fn();
     const setSubmission = jest.fn();
     const resetFormCount = jest.fn();
@@ -171,13 +171,14 @@ describe("handleUpload", () => {
     const failures = [
       { category: "households", offlineId: "Household-2", message: "refused" },
     ];
+    const offlineForms = { households: [{}, {}], residentForms: [{}] };
     const postOfflineForms = jest.fn().mockResolvedValue({
       status: "PartialFailure",
-      offlineForms: {},
+      offlineForms,
       uploadedForms: { status: "PartialFailure", saved },
       failures,
     });
-    const cleanupPostedOfflineForms = jest.fn().mockResolvedValue();
+    const cleanupPostedOfflineForms = jest.fn().mockResolvedValue(2);
     const setIsSubmitting = jest.fn();
     const setSubmission = jest.fn();
     const resetFormCount = jest.fn();
@@ -200,13 +201,70 @@ describe("handleUpload", () => {
 
     // pruned selectively, and told which records failed so it can tell a
     // fully-drained category from a partially-drained one
-    expect(cleanupPostedOfflineForms).toHaveBeenCalledWith(saved, failures);
+    expect(cleanupPostedOfflineForms).toHaveBeenCalledWith(saved, failures, offlineForms);
 
-    // counted from the server's `saved`, not derived by subtraction
+    // counted from what was removed, not derived by subtraction
     expect(setSubmission).toHaveBeenCalledWith(2);
 
     // re-measured after pruning, not assumed from failures.length
     expect(resetFormCount).toHaveBeenCalledWith(1);
     expect(setIsSubmitting).toHaveBeenLastCalledWith(false);
+  });
+
+  it("keeps a form saved during a successful sync, and still shows it as waiting", async () => {
+    const uploadedForms = { residentForms: [{ objectIdOffline: "PatientID-1" }] };
+    const offlineForms = { residentForms: [{ localObject: { objectId: "PatientID-1" } }] };
+    const cleanupPostedOfflineForms = jest.fn().mockResolvedValue();
+    const resetFormCount = jest.fn();
+
+    await handleUpload({
+      postOfflineForms: jest.fn().mockResolvedValue({ status: "Success", offlineForms, uploadedForms }),
+      cleanupPostedOfflineForms,
+      setIsSubmitting: jest.fn(),
+      setSubmission: jest.fn(),
+      getQueuedFormCount: jest.fn().mockResolvedValue(1),
+      resetFormCount,
+    });
+
+    expect(cleanupPostedOfflineForms).toHaveBeenCalledWith(uploadedForms, [], offlineForms);
+    expect(resetFormCount).toHaveBeenLastCalledWith(1);
+  });
+
+  // A form whose resident was refused is kept, however often the server says it
+  // has it. Announcing it as submitted each time hides that nothing moved.
+  it("does not announce forms that are still on the phone as submitted", async () => {
+    const setSubmission = jest.fn();
+
+    await handleUpload({
+      postOfflineForms: jest.fn().mockResolvedValue({
+        status: "PartialFailure",
+        offlineForms: {},
+        uploadedForms: { saved: { residentSupplementaryForms: [{ objectIdOffline: "SupID-1" }] } },
+        failures: [{ category: "residentForms", offlineId: "PatientID-1", message: "refused" }],
+      }),
+      cleanupPostedOfflineForms: jest.fn().mockResolvedValue(0),
+      setIsSubmitting: jest.fn(),
+      setSubmission,
+    });
+
+    expect(setSubmission).toHaveBeenLastCalledWith(false);
+  });
+
+  it("reports a sync in which nothing saved as failed, not as silence", async () => {
+    const setSubmission = jest.fn();
+
+    await handleUpload({
+      postOfflineForms: jest.fn().mockResolvedValue({
+        status: "PartialFailure",
+        offlineForms: {},
+        uploadedForms: { saved: { residentForms: [] } },
+        failures: [{ category: "residentForms", offlineId: "PatientID-1", message: "refused" }],
+      }),
+      cleanupPostedOfflineForms: jest.fn().mockResolvedValue(0),
+      setIsSubmitting: jest.fn(),
+      setSubmission,
+    });
+
+    expect(setSubmission).toHaveBeenLastCalledWith(false);
   });
 });

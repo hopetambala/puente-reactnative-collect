@@ -1,11 +1,9 @@
 import DevOfflineToggle from "@app/domains/Settings/DevOfflineToggle";
 import { ThemeContext } from "@context/theme.context";
 import I18n from "@modules/i18n";
+import { countQueuedForms } from "@modules/offline/queue";
 import { clearOnboardingData } from "@modules/settings";
-import {
-  confirmLogout,
-  countUnsyncedRecords,
-} from "@modules/settings/confirmLogout";
+import { confirmLogout } from "@modules/settings/confirmLogout";
 import { spacing, typography } from "@modules/theme";
 import { getTokens } from "@modules/theme/tokens";
 import { useAccessibilityContext } from "@modules/theme/useAccessibilityContext";
@@ -148,7 +146,7 @@ function SettingsHome({
   // AsyncStorage only -- no network call, so it works during an offline shift.
   useEffect(() => {
     let active = true;
-    countUnsyncedRecords().then((count) => {
+    countQueuedForms().then((count) => {
       if (active) setUnsyncedCount(count);
     });
     return () => {

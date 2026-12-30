@@ -78,18 +78,15 @@ describe("postSupplementaryAssetForm", () => {
     ).resolves.not.toThrow();
   });
 
-  test("queues the form when the online save returns no value, instead of losing it", async () => {
+  test("throws when the server does not save the form, so the surveyor sees the error", async () => {
     checkOnlineStatus.mockResolvedValue(true);
     fulfillWithTimeLimit.mockResolvedValue({ timedOut: false, error: null, value: null });
     storeData.mockClear();
 
-    const result = await postSupplementaryAssetForm({
-      parseParentClassID: "SomeOther-123",
-      localObject: {},
-    });
-
-    expect(result.isOfflineLocal).toBe(true);
-    expect(storeData).toHaveBeenCalledWith(expect.anything(), "offlineAssetSupForms");
+    await expect(
+      postSupplementaryAssetForm({ parseParentClassID: "SomeOther-123", localObject: {} })
+    ).rejects.toThrow();
+    expect(storeData).not.toHaveBeenCalled();
   });
 });
 
@@ -141,6 +138,68 @@ describe("online saves that can't be confirmed", () => {
     expect(sent.objectId).toBeUndefined();
     expect(lastQueued("offlineSupForms").localObject.objectId).toEqual(sent.objectIdOffline);
     expect(result.isOfflineLocal).toBe(true);
+  });
+
+  const parseError = (code, message = "error") => Object.assign(new Error(message), { code });
+
+  // Queueing a refusal would say "saved offline" about a record that can never sync.
+  it.each([
+    ["the server returned nothing", { value: null }],
+    ["the data was refused", { error: parseError(111, "schema mismatch") }],
+    ["Cloud Code failed", { error: parseError(141, "connect the dots") }],
+    ["the photo is too large", { error: parseError(107, "invalid JSON from Parse: 413 Request Entity Too Large") }],
+  ])("throws and queues nothing when %s", async (_, result) => {
+    fulfillWithTimeLimit.mockResolvedValue({ timedOut: false, value: null, ...result });
+
+    await expect(
+      postIdentificationForm({ parseClass: "SurveyData", localObject: { fname: "Ana" } })
+    ).rejects.toThrow();
+    expect(storeData).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the connection failed", parseError(100, "XMLHttpRequest failed")],
+    ["the server had an internal error", parseError(1)],
+    ["a gateway answered instead of Parse", parseError(107, "invalid JSON from Parse: 502 Bad Gateway")],
+    ["the network dropped", new Error("Network request failed")],
+  ])("queues when %s", async (_, error) => {
+    fulfillWithTimeLimit.mockResolvedValue({ timedOut: false, value: null, error });
+
+    const result = await postIdentificationForm({ parseClass: "SurveyData", localObject: { fname: "Ana" } });
+
+    expect(result.isOfflineLocal).toBe(true);
+    expect(lastQueued("offlineIDForms").localObject.fname).toBe("Ana");
+  });
+
+  // Signing in again is the only cure, and that closes the form. So the record
+  // is kept, and the caller is told why it was not sent.
+  it.each([
+    ["resident", () => postIdentificationForm({ parseClass: "SurveyData", localObject: {} })],
+    ["form", () => postSupplementaryForm({ parseParentClassID: "realId", localObject: {} })],
+  ])("queues a %s when the session has expired, and says so", async (_, save) => {
+    fulfillWithTimeLimit.mockResolvedValue({ timedOut: false, value: null, error: parseError(209) });
+
+    const result = await save();
+
+    expect(result).toMatchObject({ isOfflineLocal: true, sessionExpired: true });
+    expect(storeData).toHaveBeenCalled();
+    expect(JSON.stringify(storeData.mock.calls)).not.toContain("sessionExpired");
+  });
+
+  it("queues a household that got no answer, under the id it was sent with", async () => {
+    const result = await postHousehold({ parseClass: "Household", localObject: { latitude: 0 } });
+
+    const sent = postObjectsToClass.mock.calls[0][0].localObject;
+    expect(sent.objectIdOffline).toMatch(/^Household-/);
+    expect(result[result.length - 1].localObject.objectId).toBe(sent.objectIdOffline);
+    expect(lastQueued("offlineHouseholds").localObject.objectId).toBe(sent.objectIdOffline);
+  });
+
+  it("returns the id of a household that was saved", async () => {
+    fulfillWithTimeLimit.mockResolvedValue({ timedOut: false, value: { id: "h1" } });
+
+    expect(await postHousehold({ parseClass: "Household", localObject: {} })).toBe("h1");
+    expect(storeData).not.toHaveBeenCalled();
   });
 
   it("a confirmed save is returned and nothing is queued", async () => {
@@ -280,7 +339,7 @@ describe("timeout protection", () => {
     expect(raceResult).not.toBe(TIMED_OUT_SENTINEL);
   });
 
-  test("postHousehold should throw when Parse call times out", async () => {
+  test("postHousehold should not hang when Parse call times out", async () => {
     checkOnlineStatus.mockResolvedValue(true);
     // Simulate a hanging Parse call that never resolves
     postObjectsToClass.mockReturnValue(new Promise(() => {}));

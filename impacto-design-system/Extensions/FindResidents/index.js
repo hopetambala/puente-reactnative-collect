@@ -2,6 +2,7 @@ import { OfflineContext } from "@context/offline.context";
 import { getData, storeData } from "@modules/async-storage";
 import I18n from "@modules/i18n";
 import checkOnlineStatus from "@modules/offline";
+import { readQueue } from "@modules/offline/queue";
 import { getStaggerDelay } from "@modules/utils/animationRules";
 import { MOTION_TOKENS } from "@modules/utils/animations";
 import * as Haptics from "expo-haptics";
@@ -105,7 +106,7 @@ function FindResidents({
 
     let offlineData = [];
 
-    await getData("offlineIDForms").then((offlineResidentData) => {
+    await readQueue("offlineIDForms").then(({ records: offlineResidentData }) => {
       if (offlineResidentData !== null) {
         Object.entries(offlineResidentData).forEach(([, value]) => {
           //eslint-disable-line

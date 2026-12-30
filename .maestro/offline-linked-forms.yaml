@@ -98,7 +98,7 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
       - waitForAnimationToEnd
 
 - extendedWaitUntil:
-    visible: "Form successfully submitted"
+    visible: "Saved on this phone.*"
     timeout: 10000
 - takeScreenshot: .claude/screenshots/offline-linked-06-id-success
 
@@ -202,7 +202,7 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
       - waitForAnimationToEnd
 
 # SupplementaryForm calls toRoot() after save → navigates to BottomTabNavigator.
-# "Form successfully submitted" is only shown by IdentificationForm (setSelectedForm("")).
+# The after-save headline is only shown by IdentificationForm (setSelectedForm("")).
 # Wait for the navigation animation to settle before tapping the Offline tab.
 - waitForAnimationToEnd
 - waitForAnimationToEnd

@@ -1,4 +1,9 @@
-export async function handleUpload({
+// The header and the Offline screen can both start a sync, and so can a second
+// tap. Two at once would send the same records side by side, and the server
+// would save both copies: it only recognises a record that has finished saving.
+let running = null;
+
+async function runUpload({
   postOfflineForms,
   cleanupPostedOfflineForms,
   setIsSubmitting,
@@ -7,11 +12,7 @@ export async function handleUpload({
   storeLastSyncTimestamp,
   resetFormCount,
 }) {
-  let count = 0;
-  if (getQueuedFormCount) {
-    count = await getQueuedFormCount();
-    if (count === 0) return;
-  }
+  if (getQueuedFormCount && (await getQueuedFormCount()) === 0) return;
 
   const failWith = (reason = false) => {
     setIsSubmitting(false);
@@ -28,58 +29,50 @@ export async function handleUpload({
     return;
   }
 
-  if (!offlineRecords || typeof offlineRecords !== "object") {
+  const status = offlineRecords?.status;
+  if (!["Success", "PartialFailure"].includes(status)) {
     failWith();
     return;
   }
 
-  const { status } = offlineRecords;
-  if (status === "Error" || status === "Offline") {
-    failWith();
-    return;
-  }
+  // On a partial failure some records reached Parse and some did not. Clearing
+  // the whole queue destroys the ones that did not — the device is their only
+  // copy — and re-sending it whole duplicates the ones that did.
+  const { uploadedForms, offlineForms, failures = [] } = offlineRecords;
+  const saved = status === "PartialFailure" ? uploadedForms?.saved : uploadedForms;
 
-  // Some records reached Parse and some did not. Clearing the whole queue
-  // destroys the ones that did not — the device is their only copy — and
-  // re-sending it whole duplicates the ones that did. So prune by the server's
-  // `saved` map and leave the rest queued for a retry.
-  if (status === "PartialFailure") {
-    const failures = offlineRecords.failures || [];
-    const saved = offlineRecords.uploadedForms?.saved;
-
-    // Count what the server SAYS saved. Deriving it as (queued - failures)
-    // assumes those are the same unit, and they are not: `count` comes from the
-    // queue and a failure is one record the server refused.
-    const savedCount = Object.values(saved || {}).reduce(
-      (total, rows) => total + (Array.isArray(rows) ? rows.length : 0),
-      0
-    );
-
-    setSubmission(savedCount);
-    setIsSubmitting(false);
-    try {
-      await cleanupPostedOfflineForms(saved, failures);
-    } finally {
-      // Re-measure. The badge must match what is actually left in the queue
-      // after pruning — zeroing it would tell the surveyor their queue is
-      // empty while records are still in it.
-      if (resetFormCount) {
-        const remaining = getQueuedFormCount
-          ? await getQueuedFormCount()
-          : failures.length;
-        resetFormCount(remaining);
-      }
-      if (storeLastSyncTimestamp) await storeLastSyncTimestamp();
-    }
-    return;
-  }
-
-  setSubmission(count);
-  setIsSubmitting(false);
+  let removed = 0;
   try {
-    await cleanupPostedOfflineForms();
+    removed = await cleanupPostedOfflineForms(saved, failures, offlineForms);
   } finally {
-    if (resetFormCount) resetFormCount(0);
+    // Report what actually left the phone. Anything else would announce forms
+    // as submitted while the list below still shows them waiting. None at all
+    // is a failure: reported as 0 it matches no message, and Retry looks as if
+    // it did nothing.
+    setSubmission(removed || false);
+    setIsSubmitting(false);
+    // Re-measure, even after a full success: a form saved while the upload was
+    // running is still waiting, and a zero would tell the surveyor it is not.
+    if (resetFormCount) {
+      resetFormCount(getQueuedFormCount ? await getQueuedFormCount() : 0);
+    }
     if (storeLastSyncTimestamp) await storeLastSyncTimestamp();
+  }
+}
+
+export async function handleUpload(options) {
+  if (running) {
+    const { setIsSubmitting, getQueuedFormCount, resetFormCount } = options;
+    setIsSubmitting(true);
+    await running.catch(() => {});
+    setIsSubmitting(false);
+    if (resetFormCount && getQueuedFormCount) resetFormCount(await getQueuedFormCount());
+    return;
+  }
+  running = runUpload(options);
+  try {
+    await running;
+  } finally {
+    running = null;
   }
 }

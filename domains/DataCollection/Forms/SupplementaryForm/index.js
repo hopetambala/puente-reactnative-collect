@@ -11,6 +11,7 @@ import {
   postSupplementaryForm,
 } from "@modules/cached-resources";
 import I18n from "@modules/i18n";
+import savedOfflineMessage from "@modules/offline/savedOfflineMessage";
 import { createLayoutStyles } from "@modules/theme";
 import { isEmpty } from "@modules/utils";
 import * as Haptics from "expo-haptics";
@@ -34,6 +35,7 @@ import {
 
 const PARSE_METADATA_FIELDS = new Set([
   'objectId', 'createdAt', 'updatedAt', 'className', '__type', 'ACL', 'sessionToken', 'authData',
+  'objectIdOffline', 'parseParentClassObjectIdOffline',
 ]);
 
 const FORM_STRUCTURE_FIELDS = new Set(['fields', 'title', 'description', 'formSpecificationsId']);
@@ -50,6 +52,7 @@ function SupplementaryForm({
   customForm,
   selectedForm,
   setSelectedForm,
+  onSaved,
   surveyee,
   surveyingUser,
   surveyingOrganization,
@@ -233,9 +236,10 @@ function SupplementaryForm({
           }
 
           const result = await postSupplementaryForm(postParams);
+          onSaved?.(result);
           await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
           if (result?.isOfflineLocal === true || surveyee?.isOfflineLocal === true) {
-            alert(I18n.t("forms.savedOffline"));
+            alert(savedOfflineMessage(result));
           } else {
             alert(I18n.t("forms.successfullySubmitted"));
           }

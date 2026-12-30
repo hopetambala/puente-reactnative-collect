@@ -136,7 +136,11 @@ describe("pruning the queue after a partial failure", () => {
     expect(result.status).toBe("PartialFailure");
     expect(result.failures).toHaveLength(1);
 
-    await cleanupPostedOfflineForms(result.uploadedForms.saved);
+    await cleanupPostedOfflineForms(
+      result.uploadedForms.saved,
+      result.failures,
+      result.offlineForms
+    );
 
     // The saved one is gone from the queue; the refused one survives for a
     // retry. Deleting both loses field data; deleting neither re-sends a
@@ -176,7 +180,11 @@ describe("a queue entry written before the local-id stamp existed", () => {
     const result = await postOfflineForms();
     expect(result.status).toBe("PartialFailure");
 
-    await cleanupPostedOfflineForms(result.uploadedForms.saved, result.failures);
+    await cleanupPostedOfflineForms(
+      result.uploadedForms.saved,
+      result.failures,
+      result.offlineForms
+    );
 
     // households had no failures and the server confirmed as many as were
     // queued, so the whole queue goes despite the missing id

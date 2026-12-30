@@ -5,6 +5,7 @@ import {
   postSupplementaryForm,
 } from "@modules/cached-resources";
 import { cleanupPostedOfflineForms,postOfflineForms } from "@modules/offline/post";
+import { addToQueue } from "@modules/offline/queue";
 
 import checkOnlineStatus from "..";
 import {
@@ -204,21 +205,211 @@ describe("postOfflineForms online success path", () => {
 });
 
 describe("cleanupPostedOfflineForms", () => {
-  afterEach(() => {
-    deleteData.mockReset();
-    deleteData.mockImplementation(() => Promise.resolve());
+  const queued = (objectId, extra = {}) => ({ localObject: { objectId }, ...extra });
+
+  beforeEach(() => {
+    Object.keys(mockAsyncStorageStore).forEach((key) => delete mockAsyncStorageStore[key]);
+    deleteData.mockClear();
   });
 
-  it("should attempt to delete all 5 keys even if the first delete throws", async () => {
-    deleteData.mockImplementation((key) => {
-      if (key === "offlineIDForms") {
-        return Promise.reject(new Error("removeItem failed"));
-      }
-      return Promise.resolve();
+  it("clears the other queues even if one cannot be cleared", async () => {
+    const offlineForms = {
+      households: [queued("Household-1")],
+      residentForms: [queued("PatientID-1")],
+      residentSupplementaryForms: [queued("SupID-1")],
+    };
+    mockAsyncStorageStore.offlineHouseholds = offlineForms.households;
+    mockAsyncStorageStore.offlineIDForms = offlineForms.residentForms;
+    mockAsyncStorageStore.offlineSupForms = offlineForms.residentSupplementaryForms;
+    deleteData.mockRejectedValueOnce(new Error("removeItem failed"));
+
+    await cleanupPostedOfflineForms(
+      { households: [{}], residentForms: [{}], residentSupplementaryForms: [{}] },
+      [],
+      offlineForms
+    );
+
+    expect(mockAsyncStorageStore.offlineHouseholds).toHaveLength(1);
+    expect(mockAsyncStorageStore.offlineIDForms).toBeUndefined();
+    expect(mockAsyncStorageStore.offlineSupForms).toBeUndefined();
+  });
+
+  it("removes nothing when the server names nothing it saved", async () => {
+    mockAsyncStorageStore.offlineIDForms = [queued("PatientID-1")];
+
+    await cleanupPostedOfflineForms({ residentForms: [] }, [], {
+      residentForms: [queued("PatientID-1")],
     });
 
-    await cleanupPostedOfflineForms().catch(() => {});
+    expect(mockAsyncStorageStore.offlineIDForms).toHaveLength(1);
+  });
+});
 
-    expect(deleteData).toHaveBeenCalledTimes(5);
+describe("syncing around trouble", () => {
+  const saveAll = async (forms) =>
+    Object.fromEntries(
+      ["households", "residentForms", "assetForms", "residentSupplementaryForms", "assetSupplementaryForms"]
+        .map((key) => [key, (forms[key] ?? []).map((f) => ({ objectIdOffline: f.localObject.objectId }))])
+    );
+
+  beforeEach(() => {
+    uploadOfflineForms.mockReset();
+    checkOnlineStatus.mockResolvedValue(true);
+    Object.keys(mockAsyncStorageStore).forEach((key) => delete mockAsyncStorageStore[key]);
+    mockAsyncStorageStore.currentUser = { objectId: "u1", organization: "org1" };
+    mockAsyncStorageStore.offlineSupForms = [{ localObject: { objectId: "SupID-1" } }];
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    getData.mockImplementation((key) => Promise.resolve(mockAsyncStorageStore[key] ?? null));
+  });
+
+  it("still uploads the other queues when one cannot be read", async () => {
+    uploadOfflineForms.mockImplementation(saveAll);
+    getData.mockImplementation(async (key) => {
+      if (key === "offlineIDForms") throw new Error("Row too big to fit into CursorWindow");
+      return mockAsyncStorageStore[key] ?? null;
+    });
+
+    const { status, uploadedForms, failures, offlineForms } = await postOfflineForms();
+    const removed = await cleanupPostedOfflineForms(uploadedForms, failures, offlineForms);
+
+    expect(status).toBe("Success");
+    expect(removed).toBe(1);
+    expect(mockAsyncStorageStore.offlineSupForms).toBeUndefined();
+  });
+
+  it("holds a form while its resident might be in a queue that cannot be read", async () => {
+    mockAsyncStorageStore.offlineSupForms[0].parseParentClassID = "PatientID-1";
+    uploadOfflineForms.mockImplementation(saveAll);
+    getData.mockImplementation(async (key) => {
+      if (key === "offlineIDForms") throw new Error("Row too big to fit into CursorWindow");
+      return mockAsyncStorageStore[key] ?? null;
+    });
+
+    const { uploadedForms, failures, offlineForms } = await postOfflineForms();
+    expect(await cleanupPostedOfflineForms(uploadedForms, failures, offlineForms)).toBe(0);
+    expect(mockAsyncStorageStore.offlineSupForms).toHaveLength(1);
+  });
+
+  it("gives up on an upload that never answers, so Retry works again", async () => {
+    uploadOfflineForms.mockReturnValue(new Promise(() => {}));
+    jest.useFakeTimers();
+
+    const sync = postOfflineForms();
+    await jest.advanceTimersByTimeAsync(10 * 60 * 1000);
+
+    expect((await sync).status).toBe("Error");
+    // Left running, it could still land next to the copy Retry sends.
+    expect(uploadOfflineForms.mock.calls[0][1].signal.aborted).toBe(true);
+  });
+
+  it("removes a form queued before local ids existed, though its photo moved meanwhile", async () => {
+    mockAsyncStorageStore.offlineSupForms = [{ photoFile: "p".repeat(30000), localObject: { note: "old" } }];
+    uploadOfflineForms.mockImplementation(async (forms) => {
+      await addToQueue("offlineSupForms", { localObject: { objectId: "SupID-new" } });
+      return saveAll(forms);
+    });
+
+    const { uploadedForms, failures, offlineForms } = await postOfflineForms();
+    await cleanupPostedOfflineForms(uploadedForms, failures, offlineForms);
+
+    expect(mockAsyncStorageStore.offlineSupForms.map((r) => r.localObject.objectId)).toEqual(["SupID-new"]);
+  });
+
+  it("keeps such a form while its resident is still waiting", async () => {
+    mockAsyncStorageStore.offlineIDForms = [{ localObject: { objectId: "PatientID-1" } }];
+    mockAsyncStorageStore.offlineSupForms = [{ parseParentClassID: "PatientID-1", localObject: { note: "old" } }];
+    uploadOfflineForms.mockImplementation(async (forms) => ({
+      status: "PartialFailure",
+      saved: { ...(await saveAll(forms)), residentForms: [] },
+      failures: [{ category: "residentForms", offlineId: "PatientID-1", message: "refused" }],
+    }));
+
+    const { uploadedForms, failures, offlineForms } = await postOfflineForms();
+    await cleanupPostedOfflineForms(uploadedForms.saved, failures, offlineForms);
+
+    expect(mockAsyncStorageStore.offlineSupForms).toHaveLength(1);
+  });
+});
+
+describe("a queue too large for one request", () => {
+  const nothing = {
+    residentForms: [],
+    residentSupplementaryForms: [],
+    households: [],
+    assetForms: [],
+    assetSupplementaryForms: [],
+  };
+  const big = (objectId) => ({ localObject: { objectId, note: "x".repeat(5000000) } });
+  const echo = async (forms) => ({
+    ...nothing,
+    residentForms: forms.residentForms.map((form) => ({
+      objectIdOffline: form.localObject.objectId,
+    })),
+  });
+  const sentIds = () =>
+    uploadOfflineForms.mock.calls.map(([forms]) =>
+      forms.residentForms.map((form) => form.localObject.objectId)
+    );
+
+  beforeEach(() => {
+    uploadOfflineForms.mockReset();
+    checkOnlineStatus.mockResolvedValue(true);
+    Object.keys(mockAsyncStorageStore).forEach((key) => delete mockAsyncStorageStore[key]);
+    mockAsyncStorageStore.currentUser = { objectId: "u1", organization: "org1" };
+    mockAsyncStorageStore.offlineIDForms = ["1", "2", "3"].map((n) => big(`PatientID-${n}`));
+  });
+
+  it("goes up in several requests that together carry every record once", async () => {
+    uploadOfflineForms.mockImplementation(echo);
+
+    const result = await postOfflineForms();
+
+    expect(sentIds()).toEqual([["PatientID-1"], ["PatientID-2"], ["PatientID-3"]]);
+    expect(result.status).toBe("Success");
+    expect(result.uploadedForms.residentForms).toHaveLength(3);
+  });
+
+  it("does not let one refused request block the others", async () => {
+    uploadOfflineForms
+      .mockRejectedValueOnce(Object.assign(new Error("413 too large"), { code: 107 }))
+      .mockImplementation(echo);
+
+    const result = await postOfflineForms();
+    await cleanupPostedOfflineForms(
+      result.uploadedForms.saved,
+      result.failures,
+      result.offlineForms
+    );
+
+    expect(result.status).toBe("PartialFailure");
+    expect(mockAsyncStorageStore.offlineIDForms.map((form) => form.localObject.objectId))
+      .toEqual(["PatientID-1"]);
+  });
+
+  it("stops when the connection is lost, keeping what was not sent", async () => {
+    uploadOfflineForms
+      .mockImplementationOnce(echo)
+      .mockRejectedValueOnce(Object.assign(new Error("connection failed"), { code: 100 }));
+
+    const result = await postOfflineForms();
+
+    expect(uploadOfflineForms).toHaveBeenCalledTimes(2);
+    expect(result.status).toBe("PartialFailure");
+    expect(result.failures.map((failure) => failure.offlineId)).toEqual([
+      "PatientID-2",
+      "PatientID-3",
+    ]);
+  });
+
+  it("throws an expired session, so the screen can ask for a new sign-in", async () => {
+    uploadOfflineForms.mockRejectedValue(
+      Object.assign(new Error("Invalid session token"), { code: 209 })
+    );
+
+    await expect(postOfflineForms()).rejects.toMatchObject({ code: 209 });
+    expect(uploadOfflineForms).toHaveBeenCalledTimes(1);
   });
 });
