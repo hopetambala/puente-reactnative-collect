@@ -1,7 +1,7 @@
 {
   "configVersion": 0,
   "apple": {
-    "version": "15.7.6",
+    "version": "15.7.7",
     "copyright": "2026 Puente Desarrollo Internacional",
     "release": {
       "phasedRelease": true
@@ -11,7 +11,7 @@
         "title": "Puente - Collect",
         "subtitle": "Offline field data collection",
         "description": "Collect and geolocate data in any community worldwide with the Puente app, from Puente Desarrollo Internacional. Our software toolkit is designed for development practitioners and works in low internet connectivity or cellular signal regions.\n\nKey features include:\n*Offline Data Collection\n*Custom Forms\n*Field-Based Data Collection\n*Patient Consent Form (GDPR Compliance)\n*Pre-built surveys that cover key health, education, socioeconomic, and infrastructure-related questions\n*Flexible response formats give community residents the ability to voice any issue\n\nGeolocation & Community Mapping\n*All survey submissions are anchored to the user's location (at the time of submission) unless users specify otherwise\n\nSupport Team\ninfo@puente-dr.org",
-        "releaseNotes": "More reliable offline work\n\n• If you close and reopen the app without a connection, you stay signed in and can reach your queued forms.\n\nClearer sign-up and buttons\n\n• The organization search on the sign-up screen now offers only real organization names.\n• Buttons work better with VoiceOver.\n• Additional maintenance and reliability improvements.\n\nThank you for the work you do in your community!",
+        "releaseNotes": "Your work is safer without a connection\n\n• Forms and photos saved without a connection are kept on your phone and stay with the right resident when they sync.\n• A slow connection no longer stops a large upload that is still moving.\n\nEditing a resident\n\n• Photos you add while editing are now saved.\n• Opening a record again shows your latest answers.\n\nClearer messages\n\n• The app now tells you whether a save or download worked.\n• A blood pressure left blank stays blank.\n• Additional maintenance and reliability improvements.\n\nThank you for the work you do in your community!",
         "keywords": [
           "survey",
           "offline",

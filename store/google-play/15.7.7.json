@@ -1,0 +1,13 @@
+{
+  "releaseNotes": [
+    {
+      "language": "en-US",
+      "text": "Forms and photos saved without a connection are kept safely and stay with the right resident when they sync. Photos added while editing a resident are now saved. A record opened again shows your latest answers. A blood pressure left blank stays blank. Clearer messages say whether your work was saved."
+    },
+    {
+      "language": "es-ES",
+      "text": "Los formularios y las fotos guardados sin conexión se conservan y siguen con la persona correcta al sincronizarse. Las fotos añadidas al editar a una persona ahora se guardan. Al volver a abrir un registro se ven sus últimas respuestas. Una presión arterial en blanco queda en blanco. Mensajes más claros indican si su trabajo se guardó."
+    }
+  ],
+  "contactEmail": "info@puente-dr.org"
+}

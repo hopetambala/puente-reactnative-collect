@@ -1,0 +1,23 @@
+# Choose the first photo in the system gallery and accept the crop.
+#
+# Runs straight after the app's "Use image from camera roll" button is tapped.
+# The picker belongs to the system, not to Collect, so it is matched on text.
+appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter1270348'}"
+---
+- extendedWaitUntil:
+    visible: "Photo, .*|Photo taken .*"
+    timeout: 30000
+- waitForAnimationToEnd
+- tapOn:
+    text: "Photo, .*|Photo taken .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Choose|CROP|Crop|Done"
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn: "Choose|CROP|Crop|Done"
+# Back on the form. The photo pushes the button just tapped off the screen, so
+# wait for the question's title instead.
+- extendedWaitUntil:
+    visible: "Photo Assessment"
+    timeout: 20000
