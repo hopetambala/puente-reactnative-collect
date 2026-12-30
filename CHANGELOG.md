@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [15.7.7](///compare/v15.7.6...v15.7.7) (2026-12-30)
+
+
+### Bug fixes
+
+* **a11y:** keep the consent screen readable after a fresh install ([#660](undefined/undefined/undefined/issues/660)) 4bc0d8c
+* **camera:** hold the shutter until the camera is ready ([#671](undefined/undefined/undefined/issues/671)) 90897be
+* **messages:** say when an offline download or asset edit fails ([#670](undefined/undefined/undefined/issues/670)) e5ed5b6
+* **messages:** show save and error messages on iOS ([#667](undefined/undefined/undefined/issues/667)) 7fb3d2d
+* **offline:** keep slow uploads going and households with the right person ([#664](undefined/undefined/undefined/issues/664)) 054fbf2
+* **offline:** never lose, detach or duplicate a queued record ([#662](undefined/undefined/undefined/issues/662)) eaeac28
+* **photos:** keep the photo a surveyor takes or chooses ([#663](undefined/undefined/undefined/issues/663)) 6348aff
+* **photos:** save a photo added while editing a resident ([#668](undefined/undefined/undefined/issues/668)) fe3f566
+* **records:** reopen a resident with the answers just saved ([#666](undefined/undefined/undefined/issues/666)) 0d3bc5f
+* **release:** build iOS on the image for our Expo SDK ([#659](undefined/undefined/undefined/issues/659)) d29094c
+* **vitals:** store no blood pressure when none was measured ([#669](undefined/undefined/undefined/issues/669)) e359395
+
+
+### Documentation Changes
+
+* **e2e:** describe the edit, camera and photo flows 2e59575
+* **e2e:** say what the camera flow cannot prove e5ff24c
+
 ### [15.7.6](https://github.com/hopetambala/puente-reactnative-collect/compare/v15.7.5...v15.7.6) (2026-12-29)
 
 
