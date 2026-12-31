@@ -1,0 +1,12 @@
+Please focus on these changes:
+
+• On a real iPhone, take a photo with the camera inside a form, save, and sync. Confirm the photo is on the record.
+• Choose the largest photo you have from the gallery, save, and sync. The button is busy until the photo appears on the form. Confirm the photo arrives the right way up.
+• Tap Save near its top or bottom edge. Confirm it responds the same as tapping the middle.
+• With no connection, collect a resident with a photo and one form about that resident. Reconnect and sync. Confirm both arrive once, the form is linked to the resident, and the photo is there.
+• Edit a resident, add a photo and save. Open the same record again and confirm it shows what you just saved.
+• Record Vitals without a blood pressure. Confirm the blood pressure is still blank when you open the record again.
+• With the device language set to Spanish or Haitian Creole, read the new messages. Tell us if any wording sounds wrong.
+• Run a general smoke test: sign in, create a resident, complete a form, attach a photo or location when appropriate, and sync.
+
+When reporting an issue, include the device model, iOS version, organization, connection state, and exact steps to reproduce.

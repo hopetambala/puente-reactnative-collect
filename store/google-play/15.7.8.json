@@ -1,0 +1,13 @@
+{
+  "releaseNotes": [
+    {
+      "language": "en-US",
+      "text": "Very large photos chosen from the gallery now stay on the form. If a photo cannot be added, the app says so and keeps the rest of your form. The photo button shows when it is still working. Save and other buttons respond wherever you tap them."
+    },
+    {
+      "language": "es-ES",
+      "text": "Las fotos muy grandes elegidas de la galería ahora se conservan en el formulario. Si no se puede agregar una foto, la aplicación lo indica y conserva el resto del formulario. El botón de fotos muestra cuando todavía está trabajando. Guardar y otros botones responden en cualquier parte que toque."
+    }
+  ],
+  "contactEmail": "info@puente-dr.org"
+}
