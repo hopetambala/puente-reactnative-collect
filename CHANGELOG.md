@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [15.7.8](///compare/v15.7.7...v15.7.8) (2026-12-31)
+
+
+### Bug fixes
+
+* **button:** respond to taps over the whole button ([#676](undefined/undefined/undefined/issues/676)) fba5442
+* **photos:** keep large gallery photos and say when one cannot be added ([#674](undefined/undefined/undefined/issues/674)) 57f20c9
+
 ### [15.7.7](https://github.com/hopetambala/puente-reactnative-collect/compare/v15.7.6...v15.7.7) (2026-12-30)
 
 
