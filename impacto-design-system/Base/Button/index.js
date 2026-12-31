@@ -52,11 +52,7 @@ function Button({
 
   const buttonStyle = [
     layout.button,
-    {
-      paddingVertical: spacing.md,
-      paddingHorizontal: spacing.lg,
-      borderRadius: spacing.radiusMedium,
-    },
+    { borderRadius: spacing.radiusMedium },
     style,
   ];
 
@@ -78,6 +74,12 @@ function Button({
         disabled={!!disabled}
         theme={theme}
         style={buttonStyle}
+        // Padding goes on the content: on the button itself it adds a coloured
+        // edge that ignores taps.
+        contentStyle={{
+          paddingVertical: spacing.md,
+          paddingHorizontal: spacing.lg,
+        }}
         onPress={onPress}
         compact={!!compact}
         loading={!!loading}
