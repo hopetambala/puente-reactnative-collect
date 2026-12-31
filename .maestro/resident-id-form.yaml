@@ -69,19 +69,11 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 
 # Tap Submit — Formik validates and marks sex/marriageStatus/educationLevel as required.
 # The form stays on screen; ErrorPicker shows a red Snackbar listing the missing fields.
-# Custom Button (Pressable > Animated.View > PaperButton) is not in the accessibility
-# tree so text/id matching doesn't work; use coordinate. The Submit button sits below
-# "Link this individual to an existing house" which is at ~73%. Submit center ≈ (50%, 82%).
 - tapOn:
-    point: "50%, 82%"
-- waitForAnimationToEnd
-# If the tap accidentally opened Household Manager, go back before continuing.
-- runFlow:
-    when:
-      visible: "Household Manager"
-    commands:
-      - tapOn: "<"
-      - waitForAnimationToEnd
+    id: "formSubmit"
+- extendedWaitUntil:
+    visible: "(?s).*Invalid Fields.*"
+    timeout: 10000
 - takeScreenshot: .claude/screenshots/resident-id-06-validation-errors
 
 # Swipe DOWN (finger moves downward) to scroll content back UP,
@@ -127,9 +119,8 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 - takeScreenshot: .claude/screenshots/resident-id-08-form-bottom-ready
 
 # Submit the form with all required fields filled.
-# Same Submit coordinate as the first attempt.
 - tapOn:
-    point: "50%, 82%"
+    id: "formSubmit"
 - waitForAnimationToEnd
 - takeScreenshot: .claude/screenshots/resident-id-09-form-submitted
 
