@@ -1,15 +1,24 @@
-import { faker } from "@faker-js/faker";
 import { storeData } from "@modules/async-storage";
+import { randomBytes } from "crypto";
+
+const TINY_PNG =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
+// Values only need to differ between records, so a random suffix is enough.
+const unique = (label) => `${label}-${randomBytes(4).toString("hex")}`;
+const objectId = () => randomBytes(12).toString("hex");
+const photoUrl = () => `https://example.com/${unique("photo")}.png`;
+const pick = (values) => values[Math.floor(Math.random() * values.length)];
 
 const createOfflineUserMockData = async () => {
   const user = {
-    objectId: faker.database.mongodbObjectId(),
-    username: faker.internet.username(),
-    firstname: faker.person.firstName(),
-    lastname: faker.person.lastName(),
-    organization: faker.company.name(),
-    email: faker.internet.email(),
-    createdAt: faker.date.past(),
+    objectId: objectId(),
+    username: unique("user"),
+    firstname: unique("First"),
+    lastname: unique("Last"),
+    organization: unique("Organization"),
+    email: `${unique("user")}@example.com`,
+    createdAt: new Date(Date.now() - 86400000),
   };
   await storeData(user, "currentUser");
   return user;
@@ -26,13 +35,13 @@ const createResidentMockData = (
     const postParams = {
       parseClass: "SurveyData",
       parseUser: userObjectId,
-      photoFile: faker.image.url(),
+      photoFile: photoUrl(),
       localObject: {
-        fname: faker.person.firstName(),
-        lname: faker.person.lastName(),
-        nickname: faker.person.middleName(),
-        dob: String(faker.date.birthdate()),
-        sex: faker.person.sex(),
+        fname: unique("First"),
+        lname: unique("Last"),
+        nickname: unique("Nick"),
+        dob: String(new Date("1990-01-01")),
+        sex: pick(["female", "male"]),
         householdId,
       },
     };
@@ -52,9 +61,9 @@ const createSupplementaryFormMockData = (
   const supplementaryFormArray = [];
 
   const customFormSpecifications = {
-    objectId: faker.database.mongodbObjectId(),
-    name: `Form ${faker.commerce.productName()}`,
-    description: faker.commerce.productDescription(),
+    objectId: objectId(),
+    name: `Form ${unique("Name")}`,
+    description: unique("Description"),
   };
 
   const fakeTitles = [
@@ -79,8 +88,8 @@ const createSupplementaryFormMockData = (
   const fields = Array(numberOfResponses)
     .fill(0)
     .map(() => ({
-      title: faker.helpers.arrayElement(fakeTitles),
-      answer: faker.helpers.arrayElement(fakeAnswers),
+      title: pick(fakeTitles),
+      answer: pick(fakeAnswers),
     }));
 
   const localObject = {
@@ -98,7 +107,7 @@ const createSupplementaryFormMockData = (
       parseParentClass: "SurveyData",
       parseUser: userObjectId,
       parseClass: "FormResults",
-      photoFile: faker.image.dataUri(),
+      photoFile: TINY_PNG,
       localObject,
     };
 
@@ -134,14 +143,14 @@ const createAssetMockData = (numberOfRecords, userObjectId) => {
     const postParams = {
       parseClass: "Assets",
       parseUser: userObjectId,
-      photoFile: faker.image.url(),
+      photoFile: photoUrl(),
       signature: "Asset Signature",
       localObject: {
-        name: faker.word.noun(),
-        location: faker.location.nearbyGPSCoordinate(),
-        communityname: faker.location.city(),
-        province: faker.location.state(),
-        country: faker.location.country(),
+        name: unique("Asset"),
+        location: [18.5, -69.9],
+        communityname: unique("City"),
+        province: unique("Province"),
+        country: "Dominican Republic",
       },
     };
 
@@ -160,9 +169,9 @@ const createAssetSupplementaryFormMockData = (
   const supplementaryAssetFormArray = [];
 
   const customFormSpecifications = {
-    objectId: faker.database.mongodbObjectId(),
-    name: `Form ${faker.commerce.productName()}`,
-    description: faker.commerce.productDescription(),
+    objectId: objectId(),
+    name: `Form ${unique("Name")}`,
+    description: unique("Description"),
   };
 
   const fakeTitles = [
@@ -187,8 +196,8 @@ const createAssetSupplementaryFormMockData = (
   const fields = Array(numberOfResponses)
     .fill(0)
     .map(() => ({
-      title: faker.helpers.arrayElement(fakeTitles),
-      answer: faker.helpers.arrayElement(fakeAnswers),
+      title: pick(fakeTitles),
+      answer: pick(fakeAnswers),
     }));
 
   const localObject = {
@@ -206,7 +215,7 @@ const createAssetSupplementaryFormMockData = (
       parseParentClass: "Assets",
       parseUser: userObjectId,
       parseClass: "FormAssetResults",
-      photoFile: faker.image.dataUri(),
+      photoFile: TINY_PNG,
       localObject,
       typeOfForm: "Asset",
     };
