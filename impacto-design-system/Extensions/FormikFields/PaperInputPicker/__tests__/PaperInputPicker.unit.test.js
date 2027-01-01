@@ -124,4 +124,23 @@ describe('PaperInputPicker - numberInput keyboard dismissal', () => {
       'numberInput-accessory-numberofIndividualsLivingintheHouse'
     );
   });
+
+  // React Native leaves an empty placeholder view where <InputAccessoryView> is
+  // rendered, and since 0.88 that placeholder is not hidden. In front of the
+  // field it takes every tap, so the number can never be typed and the form
+  // can never be saved.
+  it('keeps the accessory placeholder behind the field so taps reach it', () => {
+    const { InputAccessoryView, StyleSheet } = require('react-native'); // eslint-disable-line global-require
+
+    const { UNSAFE_getByType: getByType } = render(
+      <PaperInputPicker
+        data={numberData}
+        formikProps={buildFormikProps({ numberofIndividualsLivingintheHouse: '' })}
+        customForm
+      />
+    );
+
+    const { style } = getByType(InputAccessoryView).props;
+    expect(StyleSheet.flatten(style)?.zIndex).toBeLessThan(0);
+  });
 });

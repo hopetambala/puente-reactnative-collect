@@ -11,10 +11,6 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "myapp",
-    "splash": {
-      "image": "./assets/images/splash.png",
-      "backgroundColor": "#3d80fc"
-    },
     "updates": {
       "fallbackToCacheTimeout": 0
     },
@@ -74,7 +70,24 @@
       }
     },
     "plugins": [
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "targetSdkVersion": 36,
+            "compileSdkVersion": 37
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash.png",
+          "backgroundColor": "#3d80fc",
+          "imageWidth": 200
+        }
+      ]
     ]
   }
 }

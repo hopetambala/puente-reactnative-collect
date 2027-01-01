@@ -59,7 +59,9 @@ const storeAttachments = (record) => {
         length: value.length,
       };
       written.push(reference);
-      fileFor(reference.queuedFile).write(value);
+      // Not `write`: since SDK 58 it returns before the photo is on the phone, and
+      // a full phone would go unnoticed.
+      fileFor(reference.queuedFile).writeSync(value);
       return reference;
     });
   } catch (error) {

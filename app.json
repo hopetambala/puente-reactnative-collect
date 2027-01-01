@@ -11,10 +11,6 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "myapp",
-    "splash": {
-      "image": "./assets/images/splash.png",
-      "backgroundColor": "#3d80fc"
-    },
     "updates": {
       "fallbackToCacheTimeout": 0
     },
@@ -68,11 +64,19 @@
         {
           "android": {
             "targetSdkVersion": 36,
-            "compileSdkVersion": 36,
-            "enableProguardInReleaseBuilds": true,
+            "compileSdkVersion": 37,
+            "enableMinifyInReleaseBuilds": true,
             "extraProguardRules": "-keep class puente.collect.** { *; }",
             "useLegacyPackaging": false
           }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash.png",
+          "backgroundColor": "#3d80fc",
+          "imageWidth": 200
         }
       ]
     ]

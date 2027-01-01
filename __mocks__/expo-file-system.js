@@ -22,7 +22,16 @@ class File {
     return mockFiles.has(this.uri);
   }
 
-  write(content) {
+  // Since SDK 58 `write` finishes later, like the real one: code that does not
+  // wait for it must not find the file.
+  async write(content) {
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
+    mockFiles.set(this.uri, content);
+  }
+
+  writeSync(content) {
     mockFiles.set(this.uri, content);
   }
 

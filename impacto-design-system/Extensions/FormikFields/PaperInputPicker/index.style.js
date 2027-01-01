@@ -142,6 +142,9 @@ const createPaperInputPickerStyles = (theme) => {
   // is the only affordance that closes it — and the only one VoiceOver can
   // reach (the form's own tap-to-dismiss is accessible={false}).
   const stylesAccessory = StyleSheet.create({
+    placeholder: {
+      zIndex: -1,
+    },
     bar: {
       flexDirection: "row",
       justifyContent: "flex-end",

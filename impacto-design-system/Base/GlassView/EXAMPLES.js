@@ -88,7 +88,7 @@ export function AnimatedGlassExample() {
 
 const styles = StyleSheet.create({
   background: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     height: "100%",
     width: "100%",
   },

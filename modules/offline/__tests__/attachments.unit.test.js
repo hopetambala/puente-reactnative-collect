@@ -56,10 +56,10 @@ describe("photos waiting to sync", () => {
   });
 
   it("leave nothing behind, and report the error, if the phone is full", () => {
-    const write = File.prototype.write; // eslint-disable-line prefer-destructuring
+    const { writeSync } = File.prototype;
     jest
-      .spyOn(File.prototype, "write")
-      .mockImplementationOnce(function first(content) { write.call(this, content); })
+      .spyOn(File.prototype, "writeSync")
+      .mockImplementationOnce(function first(content) { writeSync.call(this, content); })
       .mockImplementationOnce(() => { throw new Error("no space left"); });
 
     expect(() => storeAttachments(record)).toThrow("no space left");

@@ -450,9 +450,20 @@ the wrong database.
 
 ### Node version
 
-`eas-cli@latest` requires Node >= 22; `.nvmrc` pins 20.19.6. Run `nvm use 22` (or
-newer) before any `eas` command, or yarn aborts with
-`@oclif/plugin-autocomplete ... Expected version ">=22.0.0"`.
+Expo SDK 58 requires Node 22.13 or newer (Node 20 is no longer supported), and so
+does `eas-cli`. `.nvmrc`, `eas.json` and every workflow pin Node 22, and
+`nativeProjectRequirements.unit.test.js` fails if one falls behind. Run `nvm use`
+before any `yarn` or `eas` command.
+
+### Upgrading the Expo SDK: `ios/` does not follow by itself
+
+`android/` is generated on EAS, but `ios/` is committed, so an SDK upgrade must
+carry the native changes over by hand:
+
+- Compare `ios/` with `expo-template-bare-minimum@sdk-<N>` and copy what changed.
+- Run `pod install` and commit `ios/Podfile.lock`. If CocoaPods refuses the old
+  lock file, delete it and `ios/Pods`, then install again.
+- Move `build.production.ios.image` in `eas.json` to `sdk-<N>`.
 
 ### Version bumping — use the scripts, never edit versions by hand
 
