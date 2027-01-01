@@ -165,13 +165,15 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 
 # ─── FILL THE ONE REQUIRED FIELD AND SUBMIT ────────────────────────────────
 # Every select on this form is optional; only the household count has
-# validation: true.
-- scroll
-- scroll
-- scroll
-- scroll
-- scroll
-
+# validation: true. Close the search keyboard, which would cover it, and scroll
+# until it shows: screens differ in height.
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "numberInput-numberofIndividualsLivingintheHouse"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
 - tapOn:
     id: "numberInput-numberofIndividualsLivingintheHouse"
 # Erase generously first. inputText APPENDS, and this field holds its value
@@ -190,22 +192,39 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 # flow is what surfaced that; an InputAccessoryView Done button was added to fix
 # it. Targeting the button by id here means the flow FAILS if that accessory
 # ever stops rendering, rather than silently going back to the old dance.
-- extendedWaitUntil:
-    visible:
-      id: "numberInput-done-numberofIndividualsLivingintheHouse"
-    timeout: 10000
-- takeScreenshot: .claude/screenshots/env-health-05-numeric-keypad-done
-- tapOn:
-    id: "numberInput-done-numberofIndividualsLivingintheHouse"
+# Android closes the keypad with its own Back button, so it has no Done bar.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "numberInput-done-numberofIndividualsLivingintheHouse"
+          timeout: 10000
+      - takeScreenshot: .claude/screenshots/env-health-05-numeric-keypad-done
+      - tapOn:
+          id: "numberInput-done-numberofIndividualsLivingintheHouse"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - waitForAnimationToEnd
 
 # Answering an optional select is a thing a surveyor actually does, and it
 # confirms the form is still interactive with the keypad gone.
+- scrollUntilVisible:
+    element: "No assistance"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "No assistance"
 - waitForAnimationToEnd
 
-- scroll
-- scroll
+- scrollUntilVisible:
+    element:
+      id: "formSubmit"
+    direction: DOWN
+    timeout: 60000
 - takeScreenshot: .claude/screenshots/env-health-06-form-filled
 
 # With the keypad dismissed the submit is a single, unconditional tap. It used
