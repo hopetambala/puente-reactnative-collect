@@ -6,8 +6,10 @@ const {
   buildArguments,
   metadataArguments,
   parseBuildOutput,
+  readRecordedBuildNumber,
   readWhatToTest,
   recordBuildNumber,
+  runRelease,
   submitArguments,
   writeWorkflowOutputs,
 } = require("@app/scripts/release/buildSubmitIos");
@@ -129,6 +131,86 @@ describe("iOS build and submit", () => {
 
     it("writes no workflow outputs outside GitHub Actions", () => {
       expect(() => writeWorkflowOutputs({ build_number: "8" }, undefined)).not.toThrow();
+    });
+  });
+
+  describe("finishing a build Apple already has", () => {
+    const steps = () => {
+      const commands = [];
+      return {
+        commands,
+        runPreflight: jest.fn().mockResolvedValue({ localVersion: "15.8.0" }),
+        readWhatToTest: jest.fn(() => "Check the consent box"),
+        readAppStoreCredentials: jest.fn(() => ({ keyId: "key" })),
+        readRecordedBuildNumber: jest.fn(() => "16"),
+        recordBuildNumber: jest.fn(),
+        writeWorkflowOutputs: jest.fn(),
+        setTestFlightNotes: jest.fn().mockResolvedValue({}),
+        runEas: jest.fn((args) => {
+          commands.push(args[0]);
+          return JSON.stringify([{ id: "new-build", platform: "IOS", appBuildVersion: "17" }]);
+        }),
+      };
+    };
+
+    it("sets the notes and store text without building or uploading again", async () => {
+      const finish = steps();
+
+      await runRelease({ finish: true }, finish);
+
+      expect(finish.commands).toEqual(["metadata:lint", "metadata:push"]);
+      expect(finish.setTestFlightNotes).toHaveBeenCalledWith(
+        expect.objectContaining({
+          marketingVersion: "15.8.0",
+          buildNumber: "16",
+          notes: "Check the consent box",
+        })
+      );
+      expect(finish.recordBuildNumber).not.toHaveBeenCalled();
+      expect(finish.writeWorkflowOutputs).not.toHaveBeenCalled();
+    });
+
+    it("still builds, uploads and records a normal release, in that order", async () => {
+      const release = steps();
+
+      await runRelease({}, release);
+
+      expect(release.commands).toEqual(["metadata:lint", "build", "submit", "metadata:push"]);
+      expect(release.recordBuildNumber).toHaveBeenCalledWith("17");
+      expect(release.writeWorkflowOutputs).toHaveBeenCalledWith({
+        version: "15.8.0",
+        build_number: "17",
+      });
+      expect(release.setTestFlightNotes).toHaveBeenCalledWith(
+        expect.objectContaining({ buildNumber: "17" })
+      );
+    });
+
+    it("keeps the recorded build number when Apple is slow to process it", async () => {
+      const release = steps();
+      release.setTestFlightNotes.mockRejectedValue(new Error("Timed out waiting for Apple"));
+
+      await expect(runRelease({}, release)).rejects.toThrow(/Timed out/);
+
+      expect(release.recordBuildNumber).toHaveBeenCalledWith("17");
+      expect(release.commands).not.toContain("metadata:push");
+    });
+
+    it("reads the build number recorded in app.json", () => {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), "finish-"));
+      fs.writeFileSync(
+        path.join(root, "app.json"),
+        JSON.stringify({ expo: { ios: { buildNumber: "16" } } })
+      );
+
+      expect(readRecordedBuildNumber(root)).toBe("16");
+    });
+
+    it("refuses to finish when app.json holds no build number", () => {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), "finish-"));
+      fs.writeFileSync(path.join(root, "app.json"), JSON.stringify({ expo: { ios: {} } }));
+
+      expect(() => readRecordedBuildNumber(root)).toThrow(/build number/);
     });
   });
 });
