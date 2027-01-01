@@ -90,6 +90,7 @@ separate so translating the app cannot break the suite.
 | `authenticated.yaml` | Signs in, visits all five tabs, asserts each | Yes |
 | `organization-scope.yaml` | Regression flow for organization alias-set scoping | Yes |
 | `find-records-history.yaml` | Resident → record history → Identification record | Yes |
+| `resident-search-by-id.yaml` | Finds a resident by ID, by nickname, and by first and last name together; the full name in Find Records and inside a form, online and offline | Yes — needs the staging resident "Ana Testss" |
 | `resident-id-form.yaml` | Formik validation errors, then a successful submit | Yes |
 | `edit-resident.yaml` | Collects a resident, adds a nickname and a gallery photo in an edit, reopens it with the new answers, saves again without losing them | Yes |
 | `vitals-blank-blood-pressure.yaml` | Saves Vitals with the blood pressure cleared (online) and never typed (offline, then synced). Read the two records back: neither may hold a reading | Yes — pass `-e RESIDENT=` with a made-up resident |
