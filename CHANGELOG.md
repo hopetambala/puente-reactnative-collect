@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [15.8.0](https://github.com/hopetambala/puente-reactnative-collect/compare/v15.7.8...v15.8.0) (2027-01-01)
+
+
+### Upgrades
+
+* **expo:** move to Expo SDK 58. The app now needs iOS 16.4 or later ([#665](https://github.com/hopetambala/puente-reactnative-collect/pull/665)) b28223e
+* **deps:** take the open dependency updates ([#680](https://github.com/hopetambala/puente-reactnative-collect/pull/680)) 64c4e4c
+
+
+### Bug fixes
+
+* **a11y:** read the consent row aloud as one checkbox ([#680](https://github.com/hopetambala/puente-reactnative-collect/pull/680)) 64c4e4c
+
+
 ### [15.7.8](https://github.com/hopetambala/puente-reactnative-collect/compare/v15.7.7...v15.7.8) (2026-12-31)
 
 

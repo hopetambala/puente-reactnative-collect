@@ -1,0 +1,13 @@
+{
+  "releaseNotes": [
+    {
+      "language": "en-US",
+      "text": "Updated for the newest phones. Screen readers now read the consent box and say whether it is checked. Includes maintenance and reliability improvements."
+    },
+    {
+      "language": "es-ES",
+      "text": "Actualizada para los teléfonos más nuevos. Los lectores de pantalla ahora leen la casilla de consentimiento e indican si está marcada. Incluye mejoras de mantenimiento y de confiabilidad."
+    }
+  ],
+  "contactEmail": "info@puente-dr.org"
+}
