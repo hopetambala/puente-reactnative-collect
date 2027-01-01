@@ -172,7 +172,11 @@ describe('ResidentIdSearchbar parseSearch', () => {
 
     const patterns = mockSubQueries.flatMap((q) => q.matches.mock.calls.map(([, p]) => p));
     expect(patterns.length).toBeGreaterThan(0);
-    patterns.forEach((pattern) => expect(pattern).toBe('^Mar\\(ia'));
+    patterns.forEach((pattern) => {
+      const regex = new RegExp(pattern, 'i');
+      expect(regex.test('Mar(ia')).toBe(true);
+      expect(regex.test('Maria')).toBe(false);
+    });
   });
 
   it('de-duplicates people who appear under more than one record', async () => {
