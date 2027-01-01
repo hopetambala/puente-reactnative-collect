@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [15.8.0](///compare/v15.7.8...v15.8.0) (2027-01-01)
+
 ### [15.7.8](https://github.com/hopetambala/puente-reactnative-collect/compare/v15.7.7...v15.7.8) (2026-12-31)
 
 
