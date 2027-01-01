@@ -836,7 +836,6 @@ function StepPrivacy({ onNext, onBack }) {
   const theme = useTheme();
 
   const privacyPoints = [
-    { icon: "lock-closed-outline", title: I18n.t("onboarding.dataEncrypted") },
     { icon: "eye-outline", title: I18n.t("onboarding.userPrivacy") },
     { icon: "shield-checkmark-outline", title: I18n.t("onboarding.securePlatform") },
   ];
