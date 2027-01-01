@@ -42,7 +42,7 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 # READINESS GATE. A new install opens on onboarding, and a cold dev client is
 # still loading its bundle, so wait for whichever first screen turns up.
 - extendedWaitUntil:
-    visible: "Skip|Omitir|Sign Up!|¡?Regístrate!"
+    visible: "Skip|Omitir|Sign Up!|¡?Regístrese!"
     timeout: 60000
 - waitForAnimationToEnd
 - runFlow:
@@ -52,9 +52,9 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
       - tapOn: "Skip|Omitir"
       - waitForAnimationToEnd
 - extendedWaitUntil:
-    visible: "Sign Up!|¡?Regístrate!"
+    visible: "Sign Up!|¡?Regístrese!"
     timeout: 20000
-- tapOn: "Sign Up!|¡?Regístrate!"
+- tapOn: "Sign Up!|¡?Regístrese!"
 - waitForAnimationToEnd
 
 # Sign Up focuses First Name, so the software keyboard opens over Organization,

@@ -67,7 +67,7 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
           timeout: 60000
 
 # ── 4. the empty state (captured first, while the queue is genuinely empty) ──
-- assertVisible: "No forms queued. You are all caught up!|No hay formularios en cola. ¡Estás al día!"
+- assertVisible: "No forms queued. You are all caught up!|No hay formularios en cola. ¡Está al día!"
 - takeScreenshot: ${output.dir}/collect-04-all-caught-up
 
 # ─── GO OFFLINE AND OPEN A FORM ────────────────────────────────────────────

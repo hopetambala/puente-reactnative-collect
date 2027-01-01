@@ -19,10 +19,10 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 ---
 - runFlow:
     when:
-      visible: "Your Impact Dashboard|Tu Panel de Impacto|Capture Field Data|Captura Datos de Campo|Search All Records|Busca Todos los Registros|Your Preferences|Tus Preferencias"
+      visible: "Your Impact Dashboard|Su Panel de Impacto|Capture Field Data|Capture Datos de Campo|Search All Records|Busque Todos los Registros|Your Preferences|Sus Preferencias"
     commands:
       - tapOn: "Got it|Entendido"
       - waitForAnimationToEnd
       - extendedWaitUntil:
-          notVisible: "Your Impact Dashboard|Tu Panel de Impacto|Capture Field Data|Captura Datos de Campo|Search All Records|Busca Todos los Registros|Your Preferences|Tus Preferencias"
+          notVisible: "Your Impact Dashboard|Su Panel de Impacto|Capture Field Data|Capture Datos de Campo|Search All Records|Busque Todos los Registros|Your Preferences|Sus Preferencias"
           timeout: 10000

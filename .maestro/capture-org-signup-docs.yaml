@@ -41,9 +41,9 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 # The signup link sits under the sign-in form. Both catalogs render it with an
 # exclamation mark, and Spanish adds a leading inverted one.
 - extendedWaitUntil:
-    visible: "Sign Up!|¡?Regístrate!"
+    visible: "Sign Up!|¡?Regístrese!"
     timeout: 30000
-- tapOn: "Sign Up!|¡?Regístrate!"
+- tapOn: "Sign Up!|¡?Regístrese!"
 - waitForAnimationToEnd
 
 # ── 1. the organization field, before anything is typed ────────────────────

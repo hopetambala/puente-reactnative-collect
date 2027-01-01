@@ -11,13 +11,13 @@
     "city": "Ciudad",
     "commName": "Nombre de comunidad",
     "notes": "Notas",
-    "refresh": "Actualiza",
+    "refresh": "Actualizar",
     "error": "Error",
     "success": "¡Éxito!",
     "ok": "OK",
     "emptyForm": "Forma vacía",
-    "back": "Regresa",
-    "pleaseTryAgain": "Inténtalo de nuevo",
+    "back": "Regresar",
+    "pleaseTryAgain": "Inténtelo de nuevo",
     "loadMore": "Cargar más",
     "settings": "Configuración",
     "tryAgain": "Intentar de nuevo",
@@ -31,7 +31,7 @@
     "email": "Correo electronico",
     "phoneNumber": "Número de teléfono",
     "password": "Contraseña",
-    "password2": "Entra contraseña de nuevo",
+    "password2": "Ingrese la contraseña de nuevo",
     "organization": "Organización",
     "termsOfService": {
       "view": "Ver los términos y el servicio",
@@ -42,7 +42,7 @@
     "toSpanish": "Cambiar el idioma al español",
     "errorTerms": "Error, se deben acordar los términos y el servicio",
     "errorPassword": "Error, sus contraseñas no coinciden.",
-    "usernameError": "Intento de registro fallido.\n\nEs posible que hayas intentado registrarte con un nombre de usuario (correo electrónico/número de teléfono) que ya está registrado con otra cuenta.\n\nComuníquese con su supervisor si cree que esto es un error.",
+    "usernameError": "Intento de registro fallido.\n\nEs posible que haya intentado registrarse con un nombre de usuario (correo electrónico/número de teléfono) que ya está registrado con otra cuenta.\n\nComuníquese con su supervisor si cree que esto es un error.",
     "confirmViaEmail": "¿Enviar confirmación por correo electrónico?",
     "confirmViaText": "¿Enviar confirmación por mensaje de texto?",
     "placeholders": {
@@ -59,19 +59,19 @@
     "password": "Contraseña",
     "showPassword": "Mostrar contraseña",
     "login": "Iniciar sesión",
-    "signUpLink": "Regístrate!",
+    "signUpLink": "¡Regístrese!",
     "deleteCreds": "Eliminar usuario",
-    "noAccount": "¿No tienes una cuenta?",
+    "noAccount": "¿No tiene una cuenta?",
     "puente2020": "Puente 2020 |",
     "termsConditions": "Términos y condiciones",
     "forgotPassword": {
-      "label": "¿olvidado tu contraseña?",
+      "label": "¿Olvidó su contraseña?",
       "enterEmail": "Ingrese su correo electrónico para restablecer su contraseña",
       "sendLink": "Enviar enlace de restablecimiento",
-      "noAccount": "¿No tienes una cuenta?",
-      "signUp": "¡Regístrate!",
-      "rememberPass": "¿Recuerdas tu contraseña?",
-      "signIn": "Registrarse",
+      "noAccount": "¿No tiene una cuenta?",
+      "signUp": "¡Regístrese!",
+      "rememberPass": "¿Recuerda su contraseña?",
+      "signIn": "Iniciar sesión",
       "resetSuccess": "Su enlace de restablecimiento de contraseña se ha enviado a su correo electrónico. Por favor revise su correo electrónico para cambiar su contraseña.",
       "resetError": "Hubo un error al enviar el enlace para restablecer la contraseña. Asegúrese de haber ingresado su correo electrónico correctamente. Puede intentarlo de nuevo haciendo clic en el botón de abajo. Si cree que el correo electrónico es correcto, comuníquese con su gerente.",
       "tryAgain": "Intentar de nuevo",
@@ -87,13 +87,13 @@
     "credentials": "Usuario y contraseña",
     "saveLoginCreds": "¿Le gustaría guardar su usuario y contraseña de inicio de sesión para uso futuro?",
     "registrationSuccess": "¡Cuenta creada!",
-    "registrationSuccessMessage": "Tu cuenta ha sido creada exitosamente. Por favor inicia sesión con tus credenciales."
+    "registrationSuccessMessage": "Su cuenta ha sido creada exitosamente. Por favor inicie sesión con sus credenciales."
   },
   "pinCode": {
     "getPinCode": {
       "enterPinCode": "Ingresar código PIN",
       "incorrect1": "Código PIN incorrecto, inténtelo de nuevo. Esta es su última oportunidad para ingresar su código PIN, su usuario y contraseña se restablecerán y el código PIN se eliminará en otro intento fallido.",
-      "incorrect2": "Código PIN incorrecto, inténtalo de nuevo"
+      "incorrect2": "Código PIN incorrecto, inténtelo de nuevo"
     },
     "storePinCode": {
       "enterPinCode": "Ingrese el código PIN para usar en lugar del nombre de usuario / contraseña"
@@ -106,8 +106,8 @@
     "ourMarketPlace": "Nuestro mercado de formularios",
     "discoverForms": "Descubra formularios creados por empresas de confianza",
     "exploreForms": "Explorar formularios",
-    "noCustomForms": "Sin formularios personalizados — intenta actualizar",
-    "noPinnedForms": "Sin formularios fijados — mantén presionado para fijar",
+    "noCustomForms": "Sin formularios personalizados — intente actualizar",
+    "noPinnedForms": "Sin formularios fijados — mantenga presionado para fijar",
     "checkOutMarketplace": "Visite nuestro mercado para ver los formularios disponibles",
     "viewMarketplace": "Ver mercado de formularios",
     "marketPlace": "Mercado de formularios",
@@ -216,8 +216,8 @@
       "Hospital": "Hospital",
       "None": "Ninguno"
     },
-    "medicalProblemsGo": "¿A dónde vas por problemas médicos?",
-    "dentalAccess": "¿Tienes acceso a un dentista?",
+    "medicalProblemsGo": "¿A dónde va por problemas médicos?",
+    "dentalAccess": "¿Tiene acceso a un dentista?",
     "timesPerWeekTrash": {
       "label": "Veces por semana que se recolecta la basura",
       "Never": "Nunca",
@@ -239,7 +239,7 @@
       "Excellent": "Bueno"
     },
     "floorMaterial": {
-      "label": "¿Material de piso en tu casa?",
+      "label": "¿Material de piso en su casa?",
       "Dirt": "Tierra",
       "Cement": "Cemento",
       "Wood": "Madera",
@@ -258,7 +258,7 @@
       "firewood": "Fogón con leña"
     },
     "houseMaterials": {
-      "label": "¿De qué material está hecha tu casa?",
+      "label": "¿De qué material está hecha su casa?",
       "zinc": "Zinc",
       "wood": "Madera",
       "woodAndBlock": "Madera y Block",
@@ -273,7 +273,7 @@
       "sometimes": "A veces",
       "always": "Siempre"
     },
-    "foodSecurity": "En el último mes, ¿alguna vez te has preocupado que tú o tu familia no tuvieran suficiente comida para comer?",
+    "foodSecurity": "En el último mes, ¿alguna vez se ha preocupado de que usted o su familia no tuvieran suficiente comida para comer?",
     "govAssistance": {
       "label": "¿Tiene acceso a la asistencia del gobierno?",
       "foodStamps": "Cupones de alimentos",
@@ -297,7 +297,7 @@
     "chronicHypertension": "Hipertensión crónica",
     "chronicDiabetes": "Diabetes crónica",
     "chronicOther": "Otra condición crónica",
-    "doctor": "¿Has visto a un médico por este problema?",
+    "doctor": "¿Ha visto a un médico por este problema?",
     "statusOfHealth": {
       "label": "Estado de salud",
       "receivingNoSupport": "Recibir tratamiento o atención de seguimiento | No se necesita apoyo",
@@ -340,7 +340,7 @@
     },
     "generalHealthConsult": "¿Se requiere una consulta de salud general?",
     "surgicalRequired": "¿Necesidad quirúrgica requerida?",
-    "yourGuess": "Tu invitado",
+    "yourGuess": "Su suposición",
     "immediateFollowupRequired": "¿Se requiere seguimiento inmediato?",
     "plan": "Plan"
   },
@@ -348,7 +348,7 @@
     "name": "Partes Vitales",
     "height": "Altura",
     "inches": "Pulgadas",
-    "weight": "Pesos",
+    "weight": "Peso",
     "pounds": "Libras",
     "bmi": "Indice de masa corporal",
     "temp": "Temperatura",
@@ -380,9 +380,9 @@
   },
   "forms": {
     "successfullySubmitted": "Formulario entregado satisfactoriamente",
-    "savedOffline": "Guardado en este teléfono. Para enviarlo, abre la pestaña Sin conexión y toca Reintentar.",
-    "offlineBanner": "Estás sin conexión. Los registros se guardarán y sincronizarán automáticamente.",
-    "grabCoffee": "Buen trabajo, tómate un café",
+    "savedOffline": "Guardado en este teléfono. Para enviarlo, abra la pestaña Sin conexión y toque Reintentar.",
+    "offlineBanner": "Está sin conexión. Los registros se guardarán y sincronizarán automáticamente.",
+    "grabCoffee": "Buen trabajo, tómese un café",
     "suggestedForms": "Formularios siguientes sugeridos",
     "viewGallery": "Ver galería de formularios",
     "returnHome": "Volver a casa"
@@ -429,7 +429,7 @@
   },
   "components": {
     "autofill": {
-      "placeholder": "Entra",
+      "placeholder": "Ingrese",
       "placeholder_end": "Aquí"
     }
   },
@@ -471,15 +471,15 @@
         "demographics": "Demografía",
         "forms": "Formularios",
         "household": "Casa",
-        "goBack": "Vuelve para buscar registros"
+        "goBack": "Volver a la búsqueda de registros"
       },
       "viewRecordHistory": "Ver historial de registros"
     },
     "emptyState": {
       "title": "No se encontraron registros",
-      "body": "Prueba con otro nombre o verifica que el registro se haya guardado."
+      "body": "Pruebe con otro nombre o verifique que el registro se haya guardado."
     },
-    "offlineNotice": "Estás sin conexión. Mostrando registros guardados.",
+    "offlineNotice": "Está sin conexión. Mostrando registros guardados.",
     "searching": "Buscando registros…"
   },
   "householdManager": {
@@ -494,7 +494,7 @@
     "successCreateHousehold": "Ha creado correctamente un nuevo hogar.",
     "noHousehold": "Ha elegido no vincular un hogar.",
     "notChanged": "No se cambió su hogar. Vuelva a elegirlo cuando tenga mejor conexión.",
-    "addCreateHousehold": "Agrega o crea un hogar"
+    "addCreateHousehold": "Agregar o crear un hogar"
   },
   "header": {
     "puente": "PUENTE",
@@ -574,13 +574,13 @@
     "currentReccordsStored": "Registros actuales almacenados",
     "recordStorageLimit": "Límite de almacenamiento de registros",
     "errorMessage": "Hubo un error al procesar su solicitud. Asegúrese de estar conectado a Internet y vuelva a intentarlo.",
-    "successMessage": "Has actualizado tu límite de almacenamiento. Puede experimentar problemas relacionados con la aplicación si su teléfono no puede manejar el nuevo límite. Si esto ocurre, su experiencia puede mejorar si reduce el límite.",
+    "successMessage": "Ha actualizado su límite de almacenamiento. Puede experimentar problemas relacionados con la aplicación si su teléfono no puede manejar el nuevo límite. Si esto ocurre, su experiencia puede mejorar si reduce el límite.",
     "findRecords": "Buscar registros",
     "edit": "Editar",
     "invalidParams": "Parámetros de edición no válidos. Faltan editMode, existingRecord o formType."
   },
   "languageSettings": {
-    "chooseLanguage": "Elige lengua"
+    "chooseLanguage": "Elija un idioma"
   },
   "namePhoneEmailSettings": {
     "errorMessage": "No pudimos guardar sus cambios. Vuelva a intentarlo y contacte a su supervisor si el problema continúa.",
@@ -595,7 +595,7 @@
     "offlineMessage": "Está sin conexión. Este cambio necesita conexión a Internet y no se ha guardado."
   },
   "passwordSettings": {
-    "wrongCreds": "Tu contraseña actual es incorrecta. Inténtalo de nuevo.",
+    "wrongCreds": "Su contraseña actual es incorrecta. Inténtelo de nuevo.",
     "errorMessage": "No pudimos cambiar su contraseña. Vuelva a intentarlo y contacte a su supervisor si el problema continúa.",
     "successMessage": "Ha actualizado su contraseña.",
     "changePassword": "Cambiar la contraseña",
@@ -608,7 +608,7 @@
   },
   "supportHome": {
     "feedback": "Contáctenos / Comentarios",
-    "rateApp": "Califica nuestra aplicación",
+    "rateApp": "Califique nuestra aplicación",
     "helpCenter": "Centro de ayuda",
     "back": "Atrás"
   },
@@ -619,7 +619,7 @@
     "typeFeedback": "Escriba sus comentarios aquí ..."
   },
   "pushNotifications": {
-    "updateApp": "Actualiza en la App Store. Tu aplicación está desactualizada."
+    "updateApp": "Actualice en la App Store. Su aplicación está desactualizada."
   },
   "paperButton": {
     "getLocation": "Obtener ubicación",
@@ -677,7 +677,7 @@
   },
   "submissionError": {
     "error": "¡ERROR!\n\nSu formulario no ha sido enviado. Vuelva a intentarlo o comuníquese con su supervisor si el problema persiste.",
-    "geolocation": "SE ACABÓ EL TIEMPO!\n\nNo se pudo recuperar la geolocalización de tu teléfono. Inténtalo de nuevo"
+    "geolocation": "SE ACABÓ EL TIEMPO!\n\nNo se pudo recuperar la geolocalización de su teléfono. Inténtelo de nuevo"
   },
   "dataAnalysis": {
     "welcome": "Bienvenido a la página de análisis de datos."
@@ -685,7 +685,7 @@
   "formCounts": {
     "surveysCollected": "Encuestas recopiladas",
     "error": "Ha habido un error al obtener sus datos. Verifique su conexión a Internet y vuelva a intentarlo.",
-    "offline": "Actualmente estás desconectado. Vuelva a consultar cuando esté conectado a Internet.",
+    "offline": "Actualmente está sin conexión. Vuelva a consultar cuando esté conectado a Internet.",
     "idForms": "Formularios de identificación",
     "envHealthForms": "Formularios de salud ambiental",
     "vitalsForms": "Formas vitales",
@@ -711,7 +711,7 @@
     "loading": "Cargando historial de registros...",
     "noRecordsFound": "No se encontraron registros",
     "noSubmissionsYet": "%{name} no tiene envíos de formularios todavía.",
-    "offlineNotice": "Estás sin conexión — el historial de registros se cargará cuando te reconectes.",
+    "offlineNotice": "Está sin conexión — el historial de registros se cargará cuando se reconecte.",
     "recordHistory": "Historial de registros:",
     "errorLoadingRecords": "Error al cargar los registros",
     "customForm": "Formulario personalizado",
@@ -720,13 +720,13 @@
     "environmentalHealth": "Salud ambiental",
     "medicalEvaluation": "Evaluación médica",
     "customForms": "Formularios personalizados",
-    "errorBody": "No se pudieron cargar los registros. Verifica tu conexión e intenta de nuevo.",
+    "errorBody": "No se pudieron cargar los registros. Verifique su conexión e inténtelo de nuevo.",
     "resident": "Residente",
     "unknownDate": "Fecha desconocida"
   },
   "onboarding": {
     "welcome": "El Cambio Basado en Datos Comienza Aquí",
-    "welcomeDescription": "Usa la recopilación estructurada de datos para entender las necesidades de tu comunidad e impulsar cambios significativos. Cada respuesta construye la base de evidencia para mejores decisiones.",
+    "welcomeDescription": "Use la recopilación estructurada de datos para entender las necesidades de su comunidad e impulsar cambios significativos. Cada respuesta construye la base de evidencia para mejores decisiones.",
     "tagline": "Conectando comunidades con datos",
     "getStarted": "Vamos  →",
     "next": "Siguiente",
@@ -737,32 +737,32 @@
     "numberField": "Métricas y Conteos",
     "locationField": "Lugar y Geografía",
     "photoField": "Evidencia Visual",
-    "collectionDescription": "Captura el panorama completo de las necesidades de tu comunidad. Las historias proporcionan contexto, los números rastrean el progreso, los datos de ubicación revelan patrones, y las fotos muestran el impacto en el mundo real.",
-    "findRecords": "Convierte Datos en Insights",
+    "collectionDescription": "Capture el panorama completo de las necesidades de su comunidad. Las historias proporcionan contexto, los números rastrean el progreso, los datos de ubicación revelan patrones, y las fotos muestran el impacto en el mundo real.",
+    "findRecords": "Convierta Datos en Insights",
     "findDescription": "Supervisores y tomadores de decisiones buscan datos recopilados para identificar tendencias, prioridades y tomar acciones basadas en evidencia. Nada se pierde—todos los insights permanecen accesibles.",
-    "offlineMode": "Nunca Pierdas un Momento",
-    "offlineDescription": "Trabaja en cualquier lugar, en cualquier momento. Recopila datos sin conectividad y sincroniza cuando te reconectas. Los equipos de campo permanecen productivos incluso en entornos con recursos limitados.",
-    "chooseLanguage": "Trabaja en Tu Idioma",
-    "languageDescription": "Elige el idioma que se adapte a tu comunidad. La comunicación clara garantiza datos precisos y relaciones más sólidas.",
-    "chooseTheme": "Hazlo Tuyo",
+    "offlineMode": "Nunca Pierda un Momento",
+    "offlineDescription": "Trabaje en cualquier lugar, en cualquier momento. Recopile datos sin conectividad y sincronice cuando se reconecte. Los equipos de campo permanecen productivos incluso en entornos con recursos limitados.",
+    "chooseLanguage": "Trabaje en Su Idioma",
+    "languageDescription": "Elija el idioma que se adapte a su comunidad. La comunicación clara garantiza datos precisos y relaciones más sólidas.",
+    "chooseTheme": "Hágalo Suyo",
     "light": "Claro",
     "dark": "Oscuro",
     "toggleTheme": "Cambiar Tema",
-    "themeDescription": "Personaliza tu experiencia. Elige un tema que sea cómodo de usar durante sesiones largas de recopilación de datos.",
-    "privacy": "Tus Datos, Tu Control",
+    "themeDescription": "Personalice su experiencia. Elija un tema que sea cómodo de usar durante sesiones largas de recopilación de datos.",
+    "privacy": "Sus Datos, Su Control",
     "userPrivacy": "Solo las personas autorizadas acceden a los datos de la comunidad",
     "securePlatform": "Construido con soberanía de datos en mente",
-    "privacyDescription": "Los datos de la comunidad pertenecen a la comunidad. Puente utiliza cifrado y controles de acceso estrictos para que los datos permanezcan seguros y bajo tu control.",
-    "youreIn": "Estás Listo",
-    "readyToBegin": "Comienza a recopilar datos que impulsen cambios reales en tu comunidad.",
-    "permissions": "Activa las Funciones Clave",
-    "permissionsDescription": "Puente necesita dos permisos para capturar datos de campo completos. Puedes otorgarlos ahora o más tarde en los ajustes de tu dispositivo.",
+    "privacyDescription": "Los datos de la comunidad pertenecen a la comunidad. Puente utiliza cifrado y controles de acceso estrictos para que los datos permanezcan seguros y bajo su control.",
+    "youreIn": "Está Listo",
+    "readyToBegin": "Comience a recopilar datos que impulsen cambios reales en su comunidad.",
+    "permissions": "Active las Funciones Clave",
+    "permissionsDescription": "Puente necesita dos permisos para capturar datos de campo completos. Puede otorgarlos ahora o más tarde en los ajustes de su dispositivo.",
     "cameraPermission": "Acceso a la Cámara",
-    "cameraPermissionReason": "Toma fotos como evidencia visual para documentar condiciones e impacto en el mundo real.",
+    "cameraPermissionReason": "Tome fotos como evidencia visual para documentar condiciones e impacto en el mundo real.",
     "locationPermission": "Acceso a la Ubicación",
-    "locationPermissionReason": "Etiqueta los datos con coordenadas GPS para que los hallazgos puedan mapearse y analizarse geográficamente.",
+    "locationPermissionReason": "Etiquete los datos con coordenadas GPS para que los hallazgos puedan mapearse y analizarse geográficamente.",
     "permissionGrant": "Permitir",
-    "permissionDenied": "Denegado — activa en Ajustes",
+    "permissionDenied": "Denegado — actívelo en Ajustes",
     "permissionGranted": "Concedido",
     "permissionSkip": "Configurar después",
     "search": "Buscar",
@@ -771,32 +771,32 @@
   "coachmarks": {
     "next": "Siguiente",
     "gotIt": "Entendido",
-    "homeTitle": "Tu Panel de Impacto",
-    "homeDescription": "Consulta estadísticas en tiempo real de los datos recopilados por tu equipo de campo. Toca cualquier tarjeta para ver los detalles.",
-    "collectTitle": "Captura Datos de Campo",
-    "collectDescription": "Inicia un nuevo formulario para recopilar datos de tu comunidad incluso sin internet.",
-    "findTitle": "Busca Todos los Registros",
-    "findDescription": "Busca cualquier residente o activo. Haz clic en un residente para editar formularios anteriores.",
-    "settingsTitle": "Tus Preferencias",
-    "settingsDescription": "Cambia el idioma, activa el modo oscuro y administra tu cuenta todo en un solo lugar.",
+    "homeTitle": "Su Panel de Impacto",
+    "homeDescription": "Consulte estadísticas en tiempo real de los datos recopilados por su equipo de campo. Toque cualquier tarjeta para ver los detalles.",
+    "collectTitle": "Capture Datos de Campo",
+    "collectDescription": "Inicie un nuevo formulario para recopilar datos de su comunidad incluso sin internet.",
+    "findTitle": "Busque Todos los Registros",
+    "findDescription": "Busque cualquier residente o activo. Haga clic en un residente para editar formularios anteriores.",
+    "settingsTitle": "Sus Preferencias",
+    "settingsDescription": "Cambie el idioma, active el modo oscuro y administre su cuenta todo en un solo lugar.",
     "dismiss": "Cerrar consejos"
   },
   "offlineSync": {
     "title": "Sincronización sin conexión",
-    "noForms": "No hay formularios en cola. ¡Estás al día!",
+    "noForms": "No hay formularios en cola. ¡Está al día!",
     "lastSync": "Última sincronización:",
     "queuedOne": "1 formulario está guardado en este dispositivo y todavía no ha llegado al servidor.",
     "queuedMany": "%{count} formularios están guardados en este dispositivo y todavía no han llegado al servidor.",
-    "stillOnDevice": "Tus formularios siguen guardados en este dispositivo. No se ha perdido nada.",
-    "failedOffline": "Estás sin conexión. Conéctate a internet e inténtalo de nuevo.",
-    "failedOnline": "El servidor no aceptó estos formularios. Inténtalo de nuevo en unos minutos y contacta con soporte si sigue ocurriendo.",
+    "stillOnDevice": "Sus formularios siguen guardados en este dispositivo. No se ha perdido nada.",
+    "failedOffline": "Está sin conexión. Conéctese a internet e inténtelo de nuevo.",
+    "failedOnline": "El servidor no aceptó estos formularios. Inténtelo de nuevo en unos minutos y contacte con soporte si sigue ocurriendo.",
     "queuedTitle": "Esperando sincronización",
     "discard": "Descartar",
     "discardTitle": "¿Descartar este formulario?",
     "discardWarning": "%{form} no ha llegado al servidor. Descartarlo lo elimina de este dispositivo de forma permanente y no se puede recuperar.",
     "discardAttached": "Formularios de este registro que se eliminarán con él: %{count}.",
     "discardHousehold": "Residentes agregados a este hogar que se enviarán sin hogar: %{count}.",
-    "unreadable": "Algunos formularios de este teléfono no se pudieron leer y no se han enviado. No elimines la aplicación ni borres sus datos. Contacta a soporte.",
+    "unreadable": "Algunos formularios de este teléfono no se pudieron leer y no se han enviado. No elimine la aplicación ni borre sus datos. Contacte a soporte.",
     "unknownForm": "Formulario guardado",
     "discardConfirm": "Descartar permanentemente"
   }
