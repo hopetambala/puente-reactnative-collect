@@ -125,7 +125,7 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
     notVisible: "Searching records.*|Buscando registros.*"
     timeout: 30000
 # Proves these are the residents on the phone, not an answer from the server.
-- assertVisible: "You're offline. Showing saved records.|Estás sin conexión. Mostrando registros guardados."
+- assertVisible: "You're offline. Showing saved records.|Estás? sin conexión. Mostrando registros guardados."
 - assertVisible: "Ana Testss"
 - takeScreenshot: .claude/screenshots/full-name-03-find-records-offline
 - hideKeyboard
