@@ -750,7 +750,6 @@
     "toggleTheme": "Toggle Theme",
     "themeDescription": "Personalize your experience. Choose a theme that's comfortable to use during long data collection sessions.",
     "privacy": "Your Data, Your Control",
-    "dataEncrypted": "Data is encrypted end-to-end",
     "userPrivacy": "Only authorized people access community data",
     "securePlatform": "Built with data sovereignty in mind",
     "privacyDescription": "Community data belongs to the community. Puente uses encryption and strict access controls so data remains secure and under your control.",
