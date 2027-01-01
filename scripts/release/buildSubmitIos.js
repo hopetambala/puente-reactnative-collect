@@ -109,73 +109,91 @@ function writeWorkflowOutputs(outputs, outputPath = process.env.GITHUB_OUTPUT) {
   fs.appendFileSync(outputPath, lines.join(""));
 }
 
-async function main() {
-  const { localVersion } = await runPreflight();
-  const whatToTest = readWhatToTest(localVersion);
-  const appStoreCredentials = readAppStoreCredentials();
-  const lintResult = spawnSync("eas", ["metadata:lint", "--profile", "production"], {
-    cwd: ROOT,
-    stdio: "inherit",
-  });
-  if (lintResult.error) throw lintResult.error;
-  if (lintResult.status !== 0) process.exit(lintResult.status || 1);
+/** The number of the build Apple already has, as merged by the record-build PR. */
+function readRecordedBuildNumber(root = ROOT) {
+  const appJson = JSON.parse(fs.readFileSync(path.join(root, "app.json"), "utf8"));
+  const buildNumber = appJson.expo?.ios?.buildNumber;
+  if (!buildNumber) throw new Error("app.json holds no iOS build number to finish");
+  return String(buildNumber);
+}
 
-  const buildResult = spawnSync("eas", buildArguments(), {
+function runEas(args, { capture = false } = {}) {
+  const result = spawnSync("eas", args, {
     cwd: ROOT,
-    stdio: ["inherit", "pipe", "inherit"],
+    stdio: capture ? ["inherit", "pipe", "inherit"] : "inherit",
     encoding: "utf8",
   });
 
-  if (buildResult.error) throw buildResult.error;
-  if (buildResult.status !== 0) process.exit(buildResult.status || 1);
+  if (result.error) throw result.error;
+  if (result.status !== 0) process.exit(result.status || 1);
+  return result.stdout;
+}
 
-  const build = parseBuildOutput(buildResult.stdout);
+const defaultSteps = {
+  runPreflight,
+  readWhatToTest,
+  readAppStoreCredentials,
+  readRecordedBuildNumber,
+  recordBuildNumber,
+  writeWorkflowOutputs,
+  setTestFlightNotes,
+  runEas,
+};
+
+function buildAndSubmit(localVersion, steps) {
+  const build = parseBuildOutput(steps.runEas(buildArguments(), { capture: true }));
   console.log(`✅ EAS built ${localVersion} (${build.appBuildVersion}): ${build.id}`);
 
-  const submitResult = spawnSync("eas", submitArguments(build.id), {
-    cwd: ROOT,
-    stdio: "inherit",
-  });
-
-  if (submitResult.error) throw submitResult.error;
-  if (submitResult.status !== 0) process.exit(submitResult.status || 1);
+  steps.runEas(submitArguments(build.id));
 
   // Recorded before the notes and metadata steps: the number is consumed the
   // moment Apple accepts the binary, whether or not those later steps succeed.
-  recordBuildNumber(build.appBuildVersion);
-  writeWorkflowOutputs({ version: localVersion, build_number: build.appBuildVersion });
+  steps.recordBuildNumber(build.appBuildVersion);
+  steps.writeWorkflowOutputs({ version: localVersion, build_number: build.appBuildVersion });
   console.log(`✅ Recorded build ${build.appBuildVersion} in app.json and Info.plist`);
+  return build.appBuildVersion;
+}
 
-  await setTestFlightNotes({
+/**
+ * `finish` picks up a release that stopped after Apple accepted the binary,
+ * such as when Apple was slow to process it. It sets the TestFlight notes and
+ * pushes the listing for the recorded build, and never builds or uploads.
+ */
+async function runRelease({ finish = false } = {}, steps = defaultSteps) {
+  const { localVersion } = await steps.runPreflight();
+  const whatToTest = steps.readWhatToTest(localVersion);
+  const credentials = steps.readAppStoreCredentials();
+  steps.runEas(["metadata:lint", "--profile", "production"]);
+
+  const buildNumber = finish
+    ? steps.readRecordedBuildNumber()
+    : buildAndSubmit(localVersion, steps);
+
+  await steps.setTestFlightNotes({
     appId: "1362371696",
     marketingVersion: localVersion,
-    buildNumber: build.appBuildVersion,
+    buildNumber,
     notes: whatToTest,
-    credentials: appStoreCredentials,
+    credentials,
   });
 
-  const metadataResult = spawnSync(
-    "eas",
-    metadataArguments({ nonInteractive: Boolean(process.env.CI) }),
-    { cwd: ROOT, stdio: "inherit" }
-  );
-
-  if (metadataResult.error) throw metadataResult.error;
-  if (metadataResult.status !== 0) process.exit(metadataResult.status || 1);
+  steps.runEas(metadataArguments({ nonInteractive: Boolean(process.env.CI) }));
 }
 
 module.exports = {
   buildArguments,
   metadataArguments,
   parseBuildOutput,
+  readRecordedBuildNumber,
   readWhatToTest,
   recordBuildNumber,
+  runRelease,
   submitArguments,
   writeWorkflowOutputs,
 };
 
 if (require.main === module) {
-  main().catch((error) => {
+  runRelease({ finish: process.argv.includes("--finish") }).catch((error) => {
     console.error(`❌ iOS build and submit failed: ${error.message}`);
     process.exit(1);
   });

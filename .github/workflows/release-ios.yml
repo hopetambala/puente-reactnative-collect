@@ -6,6 +6,11 @@ on:
     paths:
       - package.json
   workflow_dispatch:
+    inputs:
+      finish:
+        description: Only set the TestFlight notes and store listing for the recorded build. Does not build or upload.
+        type: boolean
+        default: false
 
 concurrency:
   group: release-ios
@@ -88,7 +93,7 @@ jobs:
           CI: 'true'
           EXPO_APPLE_ID: ${{ secrets.EXPO_APPLE_EMAIL_ADDRESS }}
           EXPO_APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.EXPO_APPLE_APP_SPECIFIC_PASSWORD }}
-        run: yarn build-submit-ios
+        run: yarn build-submit-ios ${{ inputs.finish && '--finish' || '' }}
 
       # The checkout is discarded after this job, so the build number Apple
       # accepted has to go back to master as a PR, or the next build of the

@@ -380,9 +380,13 @@ failed with a billing or "not started" annotation, or not at all. In that case:
   GitHub Actions (`Release iOS` → Run workflow; a manual run skips the
   version-change gate). If Actions itself is the problem, release locally as
   above.
-- **Failed after the submit** (notes or metadata): the binary is on TestFlight
-  and the record-build PR is still opened. Merge that PR first, then fix
-  forward; re-running before it merges rebuilds a consumed number.
+- **Failed after the submit** (notes or metadata): the binary is with Apple
+  and the record-build PR is still opened. Merge that PR first, then run
+  `Release iOS` → Run workflow with **finish** ticked (`yarn build-submit-ios
+  --finish` locally). It sets the notes and the listing for the recorded build
+  and never builds or uploads. An ordinary re-run uploads a second build.
+  "Timed out waiting for Apple to process build" is this case: Apple was still
+  processing after 30 minutes.
 
 The workflow's secrets: `EXPO_TOKEN`; `ENVIRONMENT_JS` (production
 `environment.js`, see below); `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY`;
