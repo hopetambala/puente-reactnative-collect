@@ -1,0 +1,12 @@
+Please focus on these changes:
+
+• This version is built with new iPhone software underneath. It needs iOS 16.4 or later. Install it over the version you already have and confirm you are still signed in and your records are there.
+• Before updating, if you can, save a resident with a photo while you have no connection. Update the app, reconnect and sync. Confirm the record and its photo arrive once.
+• On a real iPhone, take a photo with the camera inside a form, save, and sync. Confirm the photo is on the record.
+• Get a location inside a form. Confirm it fills in, and that the map shows streets.
+• Fill in Environmental Health. Confirm you can tap and type in every number field.
+• Turn on VoiceOver and open a form. Confirm the consent box is read out with whether it is checked, and that you can check it and continue.
+• With no connection, collect a resident and one form about that resident. Reconnect and sync. Confirm both arrive once and the form is linked to the resident.
+• Run a general smoke test: sign in, create a resident, complete a form, attach a photo or location when appropriate, and sync.
+
+When reporting an issue, include the device model, iOS version, organization, connection state, and exact steps to reproduce.
