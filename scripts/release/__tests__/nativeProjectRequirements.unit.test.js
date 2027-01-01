@@ -46,6 +46,26 @@ describe("iOS scene life cycle", () => {
   });
 });
 
+describe("iOS protected features", () => {
+  // Apple rejects the upload (error 90683) when the app contains expo-location's
+  // motion code without a sentence saying why. Collect does not use it.
+  it("leaves out expo-location's motion code, or explains it", () => {
+    const leftOut =
+      readJson("ios/Podfile.properties.json")["expo.location.motionActivityEnabled"] === "false";
+    const explained = Boolean(
+      plist.parse(read("ios/Collect/Info.plist")).NSMotionUsageDescription
+    );
+
+    expect(leftOut || explained).toBe(true);
+  });
+
+  it("uses a switch the installed expo-location still understands", () => {
+    expect(read("node_modules/expo-location/ios/ExpoLocation.podspec")).toContain(
+      "expo.location.motionActivityEnabled"
+    );
+  });
+});
+
 describe("Node version", () => {
   const supported = readJson("node_modules/expo/package.json").engines.node;
 

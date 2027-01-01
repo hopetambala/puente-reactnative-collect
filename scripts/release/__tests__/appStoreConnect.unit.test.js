@@ -59,6 +59,28 @@ describe("App Store Connect TestFlight metadata", () => {
     });
   });
 
+  const waitWith = (data) =>
+    waitForProcessedBuild({
+      appId: "1362371696",
+      marketingVersion: "15.8.0",
+      buildNumber: "16",
+      credentials,
+      fetchImpl: jest.fn().mockResolvedValue({ ok: true, json: async () => ({ data }) }),
+      sleep: jest.fn().mockResolvedValue(),
+      attempts: 2,
+      intervalMs: 1,
+    });
+
+  it("says a build Apple never listed was probably rejected, and where to look", async () => {
+    await expect(waitWith([])).rejects.toThrow(/never listed.*rejected.*Build Uploads/);
+  });
+
+  it("says Apple is slow only when the build is listed and still processing", async () => {
+    await expect(
+      waitWith([{ id: "apple-build-id", attributes: { processingState: "PROCESSING" } }])
+    ).rejects.toThrow(/Timed out waiting for Apple to process/);
+  });
+
   it("waits until Apple marks the exact build valid", async () => {
     const responses = ["PROCESSING", "VALID"];
     const fetchImpl = jest.fn().mockImplementation(async () => ({
