@@ -93,6 +93,12 @@ async function waitForProcessedBuild({
     if (state === "FAILED" || state === "INVALID") {
       throw new Error(`Apple marked build ${marketingVersion} (${buildNumber}) as ${state}`);
     }
+    if (attempt >= attempts && !build) {
+      throw new Error(
+        `Apple never listed build ${marketingVersion} (${buildNumber}), so it was probably ` +
+        "rejected. The reason is in App Store Connect: TestFlight → Build Uploads"
+      );
+    }
     if (attempt >= attempts) {
       throw new Error(
         `Timed out waiting for Apple to process build ${marketingVersion} (${buildNumber})`

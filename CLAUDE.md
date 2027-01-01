@@ -385,8 +385,11 @@ failed with a billing or "not started" annotation, or not at all. In that case:
   `Release iOS` → Run workflow with **finish** ticked (`yarn build-submit-ios
   --finish` locally). It sets the notes and the listing for the recorded build
   and never builds or uploads. An ordinary re-run uploads a second build.
-  "Timed out waiting for Apple to process build" is this case: Apple was still
-  processing after 30 minutes.
+  "Timed out waiting for Apple to process build" is this case.
+- **"Apple never listed build":** Apple rejected the upload, which it reports
+  only by email and in App Store Connect → TestFlight → Build Uploads. Read the
+  reason there, fix it, merge the record-build PR, then run `Release iOS` →
+  Run workflow without **finish** to upload a new build of the same version.
 
 The workflow's secrets: `EXPO_TOKEN`; `ENVIRONMENT_JS` (production
 `environment.js`, see below); `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY`;
@@ -468,6 +471,11 @@ carry the native changes over by hand:
 - Run `pod install` and commit `ios/Podfile.lock`. If CocoaPods refuses the old
   lock file, delete it and `ios/Pods`, then install again.
 - Move `build.production.ios.image` in `eas.json` to `sdk-<N>`.
+- Look for new purpose strings in the Expo plugins (`grep -rho
+  "NS[A-Za-z]*UsageDescription" node_modules/expo-*/plugin/build | sort -u`).
+  Apple rejects the upload if the app contains a protected feature without one.
+  Leave out what the app does not use, as `ios/Podfile.properties.json` does for
+  motion.
 
 ### Version bumping — use the scripts, never edit versions by hand
 
