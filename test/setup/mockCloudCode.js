@@ -117,7 +117,7 @@ module.exports = function mockCloudCode(Parse) {
         const ParentClass = Parse.Object.extend(parseParentClass);
         const parent = new ParentClass();
         parent.id = parseParentClassID;
-        obj.set(parseParentClass, parent);
+        obj.set('client', parent);
       }
 
       // A pointer, as the real postObjectsToClassWithRelation stores it.
@@ -229,11 +229,10 @@ module.exports = function mockCloudCode(Parse) {
   });
 
   /**
-   * Cloud function: login
-   * Custom login function for user authentication
-   * Used for: Testing authentication flow
+   * Cloud function: signin
+   * Named as in puente-node-cloudcode's auth.definer.js; it has no `login`.
    */
-  Parse.Cloud.define('login', async (request) => {
+  Parse.Cloud.define('signin', async (request) => {
     const { username, password } = request.params;
 
     if (!username || !password) {
@@ -665,5 +664,5 @@ module.exports = function mockCloudCode(Parse) {
     return saved;
   });
 
-  console.log('✓ Mock Cloud Code functions registered: postObjectsToClass, postObjectsToClassWithRelation, signup, login, uploadOfflineForms, updateObject');
+  console.log('✓ Mock Cloud Code functions registered: postObjectsToClass, postObjectsToClassWithRelation, signup, signin, uploadOfflineForms, updateObject');
 };
