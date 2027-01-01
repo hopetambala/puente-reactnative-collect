@@ -17,10 +17,12 @@
  * different people depending on which screen you are standing in, and the
  * screen that returns less is the one that causes a duplicate person.
  *
- * This asserts they agree on the things that made them drift. It is not a
- * substitute for extracting a shared module; it is the cheap guard that makes
- * the divergence fail loudly if anyone edits one and forgets the other.
+ * WHO a search matches now lives in one place, `@modules/resident-search`, and
+ * this asserts that both use it and add no matching of their own. The scope,
+ * the limit and the selected fields are still written twice, so those are still
+ * compared here.
  */
+import { SEARCHABLE_FIELDS } from '@modules/resident-search';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
@@ -32,36 +34,26 @@ const SOURCES = {
   'ResidentIdSearchbar/utils': read('ResidentIdSearchbar/utils/index.js'),
 };
 
-/** The field list each file declares, parsed out of its SEARCHABLE_FIELDS. */
-const declaredFields = (src) => {
-  const block = src.match(/const SEARCHABLE_FIELDS = \[([\s\S]*?)\];/);
-  if (!block) return null;
-  return block[1]
-    .split(',')
-    .map((entry) => entry.trim().replace(/^["']|["']$/g, ''))
-    .filter(Boolean)
-    .sort();
-};
-
 describe('the two resident searches agree', () => {
-  it('search the same set of fields', () => {
-    const [a, b] = Object.values(SOURCES).map(declaredFields);
-
-    expect(a).not.toBeNull();
-    expect(b).not.toBeNull();
-    expect(a).toEqual(b);
-  });
+  it.each(Object.entries(SOURCES))(
+    '%s matches people with the shared rules and none of its own',
+    (name, src) => {
+      expect(src).toContain('residentSearchQuery(qry)');
+      expect(src).not.toMatch(/\.matches\(|Query\.(or|and)\(|SEARCHABLE_FIELDS/);
+      // startsWith is case-SENSITIVE: prefix "t" matched 0 testORG records
+      // while "T" matched 58. Field users type lowercase.
+      SEARCHABLE_FIELDS.forEach((field) => {
+        expect(src).not.toContain(`startsWith("${field}"`);
+      });
+    }
+  );
 
   it('include the identifier fields the placeholder promises', () => {
     // "Search by name or ID" — cedulaNumber is the national identity card,
     // householdId the label staff read off a paper form.
-    Object.entries(SOURCES).forEach(([name, src]) => {
-      const fields = declaredFields(src) || [];
-      expect(fields).toEqual(
-        expect.arrayContaining(['cedulaNumber', 'fname', 'householdId', 'lname', 'nickname'])
-      );
-      expect(name).toBeTruthy();
-    });
+    expect(SEARCHABLE_FIELDS).toEqual(
+      expect.arrayContaining(['cedulaNumber', 'fname', 'householdId', 'lname', 'nickname'])
+    );
   });
 
   it.each(Object.entries(SOURCES))(
@@ -70,22 +62,6 @@ describe('the two resident searches agree', () => {
       expect(src).toContain('containedIn("surveyingOrganization"');
       expect(src).toContain('loadOrganizationScope');
       expect(src).not.toMatch(/equalTo\(\s*"surveyingOrganization"/);
-    }
-  );
-
-  it.each(Object.entries(SOURCES))(
-    '%s matches case-insensitively rather than with startsWith',
-    (name, src) => {
-      // startsWith is case-SENSITIVE: prefix "t" matched 0 testORG records
-      // while "T" matched 58. Field users type lowercase.
-      //
-      // Scoped to startsWith used as a PARSE CONSTRAINT on a searchable field.
-      // A bare `.startsWith(` check would also flag
-      // `objectId.startsWith("PatientID-")`, which is plain JS on a string.
-      (declaredFields(src) || []).forEach((field) => {
-        expect(src).not.toContain(`startsWith("${field}"`);
-      });
-      expect(src).toContain('"i"');
     }
   );
 

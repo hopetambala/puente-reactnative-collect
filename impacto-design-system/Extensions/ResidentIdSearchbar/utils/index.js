@@ -3,23 +3,8 @@ import {
   dedupeResidents,
   RESIDENT_QUERY_FIELDS,
 } from "@modules/resident-fields";
+import { residentSearchQuery } from "@modules/resident-search";
 import { getFindRecordsLimit } from "@modules/settings";
-import { Parse } from "parse/react-native";
-
-// Prefix-anchored and case-insensitive — field users type lowercase; the data
-// is capitalized. `startsWith` is case-SENSITIVE, which made prefix "t" match
-// nothing while "T" matched 58 rows. Note: the "i" modifier prevents MongoDB
-// from using the field index, so this scans; acceptable at our collection size.
-const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-/** Kept identical to FindResidents/_utils -- see the note there. */
-const SEARCHABLE_FIELDS = [
-  "fname",
-  "lname",
-  "nickname",
-  "cedulaNumber",
-  "householdId",
-];
 
 /**
  * The resident lookup used DURING collection — the searchbar in
@@ -37,16 +22,8 @@ const parseSearch = async (surveyingOrganization, qry) => {
   const organizationValues = await loadOrganizationScopeCached(surveyingOrganization);
   const limit = await getFindRecordsLimit();
 
-  const anchoredQuery = `^${escapeRegex(qry)}`;
-
-  const subQueries = SEARCHABLE_FIELDS.map((field) => {
-    const q = new Parse.Query("SurveyData");
-    q.matches(field, anchoredQuery, "i");
-    return q;
-  });
-
   return new Promise((resolve, reject) => {
-    const query = Parse.Query.or(...subQueries);
+    const query = residentSearchQuery(qry);
 
     // The limit MUST live on the composite query. Verified in the SDK source:
     // ParseQuery._orQuery copies only `q.toJSON().where` from each subquery, so

@@ -3,6 +3,7 @@ import { getData, storeData } from "@modules/async-storage";
 import I18n from "@modules/i18n";
 import checkOnlineStatus from "@modules/offline";
 import { readQueue } from "@modules/offline/queue";
+import { offlineResidentMatcher, residentMatcher } from "@modules/resident-search";
 import { getStaggerDelay } from "@modules/utils/animationRules";
 import { MOTION_TOKENS } from "@modules/utils/animations";
 import * as Haptics from "expo-haptics";
@@ -116,20 +117,9 @@ function FindResidents({
     });
 
     if (!isCurrent()) return undefined;
-    // Queued residents are filtered by a case-insensitive name prefix. This
-    // is close to — not identical to — the online search: parseSearch only
-    // queries fname/lname (nickname is checked here but not server-side),
-    // and the offline list filter uses substring matching. Follow-up: add a
-    // nickname subquery to parseSearch and align the offline filter.
-    const q = (qry || "").toLowerCase();
-    const matchesQuery = (resident) =>
-      !q ||
-      ["fname", "lname", "nickname"].some((field) =>
-        String(resident?.[field] || "")
-          .toLowerCase()
-          .startsWith(q)
-      );
-    const allData = records.concat(offlineData.filter(matchesQuery));
+    // Residents waiting to sync are searched here, by the same rules the server
+    // applied to the rest.
+    const allData = records.concat(offlineData.filter(residentMatcher(qry)));
     setResidentsData(allData.slice());
     setLoading(false);
     return undefined;
@@ -147,18 +137,7 @@ function FindResidents({
     );
   };
 
-  const filterOfflineList = () =>
-    residentsData.filter((listItem) => {
-      const fname = listItem.fname || " ";
-      const lname = listItem.lname || " ";
-      const nickname = listItem.nickname || " ";
-      return (
-        fname.toLowerCase().includes(query.toLowerCase()) ||
-        lname.toLowerCase().includes(query.toLowerCase()) ||
-        `${fname} ${lname}`.toLowerCase().includes(query.toLowerCase()) ||
-        nickname.toLowerCase().includes(query.toLowerCase())
-      );
-    });
+  const filterOfflineList = () => residentsData.filter(offlineResidentMatcher(query));
 
   const onChangeSearch = (input) => {
     setLoading(true);

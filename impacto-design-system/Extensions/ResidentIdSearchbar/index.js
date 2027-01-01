@@ -4,6 +4,7 @@ import { getData } from "@modules/async-storage";
 import I18n from "@modules/i18n";
 import checkOnlineStatus from "@modules/offline";
 import { readQueue } from "@modules/offline/queue";
+import { offlineResidentMatcher, residentMatcher } from "@modules/resident-search";
 import { MOTION_TOKENS } from "@modules/utils/animations";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, View } from "react-native";
@@ -87,7 +88,9 @@ function ResidentIdSearchbar({
     });
 
     if (!isCurrent()) return undefined;
-    const allData = records.concat(offlineData);
+    // Residents waiting to sync are searched here, not by the server. Unfiltered,
+    // every one of them was listed for every search.
+    const allData = records.concat(offlineData.filter(residentMatcher(qry)));
     setResidentsData(allData.slice());
     setLoading(false);
     return undefined;
@@ -105,18 +108,7 @@ function ResidentIdSearchbar({
     );
   };
 
-  const filterOfflineList = () =>
-    residentsData.filter((listItem) => {
-      const fname = listItem.fname || " ";
-      const lname = listItem.lname || " ";
-      const nickname = listItem.nickname || " ";
-      return (
-        fname.toLowerCase().includes(query.toLowerCase()) ||
-        lname.toLowerCase().includes(query.toLowerCase()) ||
-        `${fname} ${lname}`.toLowerCase().includes(query.toLowerCase()) ||
-        nickname.toLowerCase().includes(query.toLowerCase())
-      );
-    });
+  const filterOfflineList = () => residentsData.filter(offlineResidentMatcher(query));
 
   const onChangeSearch = (input) => {
     setLoading(true);
