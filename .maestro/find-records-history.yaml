@@ -1,14 +1,14 @@
 # Puente Collect — Find Records → resident record history → view collected record.
 #
 # Taps through login, navigates to Find Records, selects the first visible
-# resident ("Rararo Long" in staging), opens their Record History screen,
+# resident, opens their Record History screen,
 # and taps into the Identification record to view the previously collected form.
 #
 # Prerequisites:
 #   1. App running against staging backend:
 #      EXPO_PUBLIC_APP_ENV=staging APP_ENV=staging yarn ios
 #   2. Terms already accepted (run accept-terms.yaml first if needed)
-#   3. Staging DB must contain at least one resident (Rararo Long is used by default)
+#   3. Staging DB must contain at least one resident
 #   4. Run:
 #      maestro test -e PARSE_USERNAME=Test -e PARSE_PASSWORD=test .maestro/find-records-history.yaml
 #
@@ -30,36 +30,31 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 # Dismiss "Search All Records" coachmark if present
 - takeScreenshot: .claude/screenshots/find-records-01-list
 
-# Tap the first resident in the list.
-# The FindResidents component doesn't expose names to the accessibility tree,
-# so a coordinate tap is used instead of text.
-# "Rararo Long" is the first row at approximately (50%, 30%) after the search bar.
-# If the list order changes, adjust this coordinate.
+# Tap the first resident in the list. By id: a fixed point can land in the gap
+# between two cards, where nothing opens.
 - tapOn:
-    point: "50%, 30%"
+    id: "resident-card"
+    index: 0
 - waitForAnimationToEnd
 
 # FindResidents shows a ResidentPage detail panel first — wait for it to appear.
 # The panel shows the resident's name and a "View Record History" button.
 - extendedWaitUntil:
-    visible: "View Record History"
+    visible: ".*View Record History"
     timeout: 10000
 - takeScreenshot: .claude/screenshots/find-records-02-resident-page
 
 # Navigate to the full record history screen
-- tapOn: "View Record History"
+- tapOn: ".*View Record History"
 - waitForAnimationToEnd
 
-# The ResidentRecordHistory heading sits inside a ScrollView whose accessibility tree
-# Maestro cannot assert against via extendedWaitUntil. The screen is already loaded
-# after waitForAnimationToEnd (confirmed by diagnostic screenshots).
+- extendedWaitUntil:
+    visible: "Identification - .*"
+    timeout: 30000
 - takeScreenshot: .claude/screenshots/find-records-03-record-history
 
-# Tap the Identification row card (TouchableOpacity below the "Identification" header).
-# The section header is a plain Text (not tappable); the row card sits at ~(50%, 25%).
-# "Identification - <date>" contains the date which varies — coordinate is more reliable.
-# NOTE: Vitals is at ~55%, EnvironmentalHealth ~65%, Custom Forms ~80%.
-- tapOn:
-    point: "50%, 25%"
-- waitForAnimationToEnd
+- tapOn: "Identification - .*"
+- extendedWaitUntil:
+    visible: "First Name"
+    timeout: 20000
 - takeScreenshot: .claude/screenshots/find-records-04-edit-identification
