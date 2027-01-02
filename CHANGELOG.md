@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [15.9.0](///compare/v15.8.0...v15.9.0) (2027-01-02)
+
+
+### Bug fixes
+
+* **ios:** leave out the motion code Apple rejected 15.8.0 for ([#690](undefined/undefined/undefined/issues/690)) cb09c00
+* **onboarding:** remove the end-to-end encryption claim ([#691](undefined/undefined/undefined/issues/691)) 671e0f5
+* **release:** finish an iOS release without rebuilding it ([#689](undefined/undefined/undefined/issues/689)) 20d8770
+
 ## [15.8.0](https://github.com/hopetambala/puente-reactnative-collect/compare/v15.7.8...v15.8.0) (2027-01-01)
 
 
