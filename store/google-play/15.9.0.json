@@ -1,0 +1,13 @@
+{
+  "releaseNotes": [
+    {
+      "language": "en-US",
+      "text": "Find a resident by typing a first and last name together. The app asks for consent before every form and saves when it was given. Your language choice stays after you close the app. Clearer Spanish and Haitian Creole."
+    },
+    {
+      "language": "es-ES",
+      "text": "Busque a un residente escribiendo el nombre y el apellido juntos. La aplicación pide el consentimiento antes de cada formulario y guarda cuándo se dio. El idioma que elija se mantiene al cerrar la aplicación. Español y criollo haitiano más claros."
+    }
+  ],
+  "contactEmail": "info@puente-dr.org"
+}
