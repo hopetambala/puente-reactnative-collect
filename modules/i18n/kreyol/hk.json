@@ -4,7 +4,7 @@
     "no": "Non",
     "notSure": "Pa sèten",
     "other": "Lòt",
-    "submit": "Envoyar",
+    "submit": "Soumèt",
     "saveRecord": "Sove Dosye",
     "fName": "Non",
     "lName": "Sinyati",
@@ -31,18 +31,18 @@
     "email": "Andres elektronik",
     "phoneNumber": "Nimewo telefòn",
     "password": "Modpas",
-    "password2": "Antre Passward ankò",
-    "organization": "Organizationganizasyon",
+    "password2": "Antre modpas la ankò",
+    "organization": "Òganizasyon",
     "termsOfService": {
       "view": "Li Regleman yo ak Sèvis",
       "acknoledgement": "Lè mwen tcheke bwat sa a, mwen rekonèt ke mwen te li epi mwen konprann Tèm ak Akò Sèvis la"
     },
-    "submit": "Envoyer",
+    "submit": "Soumèt",
     "toEnglish": "Chanje lang pou English",
     "toSpanish": "Chanje lang pou Espanol",
-    "errorTerms": "Erè, tèm ak sèvis yo bezwen dakò.",
-    "errorPassword": "Erè, modpas ou pa matche ak.",
-    "usernameError": "Tantativ enskri echwe. \n nOu te ka eseye enskri ak yon non itilizatè (imèl / nimewo telefòn) ki te deja anrejistre ak yon lòt kont. \n nTanpri kontakte sipèvizè ou si ou kwè sa se yon erè.",
+    "errorTerms": "Erè, ou dwe dakò ak tèm ak sèvis yo.",
+    "errorPassword": "Erè, modpas yo pa menm.",
+    "usernameError": "Tantativ enskri echwe.\n\nOu te ka eseye enskri ak yon non itilizatè (imèl / nimewo telefòn) ki te deja anrejistre ak yon lòt kont.\n\nTanpri kontakte sipèvizè ou si ou kwè sa se yon erè.",
     "confirmViaEmail": "Voye konfirmasyon pa imèl?",
     "confirmViaText": "Voye konfirmasyon pa tèks?",
     "placeholders": {
@@ -60,7 +60,7 @@
     "showPassword": "Montre modpas",
     "login": "ouvri sesyon an",
     "signUpLink": "enskri!",
-    "deleteCreds": "Efase kalifikasyon",
+    "deleteCreds": "Efase enfòmasyon koneksyon",
     "noAccount": "Ou pa gen yon kont?",
     "puente2020": "Puente 2020 |",
     "termsConditions": "Tèm ak Kondisyon",
@@ -78,22 +78,22 @@
       "backToSignIn": "Retounen konekte"
     },
     "credentialsModal": {
-      "useCreds": "Èske ou ta renmen itilize kalifikasyon login ou sove?"
+      "useCreds": "Èske ou ta renmen itilize enfòmasyon koneksyon ou te sove yo?"
     },
-    "unableLogin": "Kapab konekte",
-    "usernamePasswordIncorrect": "Non itilizatè ou an oswa modpas ou ka kòrèk, tanpri eseye ankò.",
+    "unableLogin": "Ou pa kapab konekte",
+    "usernamePasswordIncorrect": "Non itilizatè ou an oswa modpas ou ka pa kòrèk, tanpri eseye ankò.",
     "offlineLoginError": "Ou pa gen entènèt. Pou konekte ou bezwen yon koneksyon entènèt, kidonk ou pa kapab konekte san entènèt. Tanpri konekte ak entènèt epi eseye ankò.",
     "invalidSessionToken": "Sesyon ou expere. Tanpri konekte ankò.",
     "credentials": "Enfòmasyon koneksyon",
-    "saveLoginCreds": "Èske ou ta renmen sove kalifikasyon login ou pou itilize nan lavni?",
+    "saveLoginCreds": "Èske ou ta renmen sove enfòmasyon koneksyon ou pou itilize yo pita?",
     "registrationSuccess": "Kont Kreye!",
-    "registrationSuccessMessage": "Kont ou a te kreye avèk siksè. Tanpri konektje avèk kredansyal ou."
+    "registrationSuccessMessage": "Kont ou a te kreye avèk siksè. Tanpri konekte ak enfòmasyon koneksyon ou."
   },
   "pinCode": {
     "getPinCode": {
-      "enterPinCode": "Antre nan kod",
-      "incorrect1": "Pincode kòrèk, tanpri eseye ankò. Sa a se dènye chans ou a antre nan pincode ou, kalifikasyon ou yo pral Reyajiste ak pincode yo pral efase sou yon lòt tantativ echwe.",
-      "incorrect2": "Pincode kòrèk, tanpri eseye ankò."
+      "enterPinCode": "Antre kòd sekrè ou a",
+      "incorrect1": "Kòd sekrè a pa kòrèk, tanpri eseye ankò. Sa a se dènye chans ou pou antre kòd sekrè ou a. Si ou echwe ankò, enfòmasyon koneksyon ou yo pral reyajiste epi kòd sekrè a pral efase.",
+      "incorrect2": "Kòd sekrè a pa kòrèk, tanpri eseye ankò."
     },
     "storePinCode": {
       "enterPinCode": "Antre kòd sekrè ou a olye de non itilizatè ak modpas"
@@ -108,8 +108,8 @@
     "exploreForms": "Eksplore Fòm yo",
     "noCustomForms": "Pa gen fòm pèsonalize — eseye aktyalize",
     "noPinnedForms": "Pa gen fòm pwen ankò — kenbe nenpòt fòm pou mare li",
-    "checkOutMarketplace": "Ou pa gen okenn fòm koutim",
-    "viewMarketplace": "VAl gade nan Marketplace",
+    "checkOutMarketplace": "Gade nan Marketplace nou an pou wè fòm ki disponib yo",
+    "viewMarketplace": "Al gade nan Marketplace",
     "marketPlace": "Marketplace",
     "workflows": "Workflows",
     "noWorflowAssigned": "Pa gen Workflow asiyen"
@@ -192,12 +192,12 @@
       "everyday": "Chakjou",
       "4_6": "4-6 jou nan semèn nan",
       "2_3": "2-3 jou nan semèn nan",
-      "1perWeek": "Mwens jou nan semèn nan",
+      "1perWeek": "1 jou oswa mwens nan semèn nan",
       "1perMonth": "1 jou chak mwa",
       "never": "Jamè"
     },
     "typeOfWater": {
-      "label": "Ki katite dlo kew itilize?",
+      "label": "Ki kalite dlo ou bwè?",
       "bottled": "Met nan boutèy",
       "tap": "Tiyo",
       "filtered": "Filtre"
@@ -208,7 +208,7 @@
       "Latrine": "Latrin",
       "None": "Okenn"
     },
-    "latrineAccess": "Aksè gen aksè nan yon latrin?",
+    "latrineAccess": "Èske ou gen aksè nan yon latrin?",
     "clinicAccess": {
       "label": "Ou gen aksè ak yon klinik",
       "Clinic": "Klinik / sant medikal",
@@ -225,27 +225,27 @@
       "TwiceAWeek": "Defwa pa semèn",
       "OnceOrTwiceAMonth": "Yon fwa oswa de fwa nan yon mwa"
     },
-    "trashBetweenPickups": "Ki kote roun yo jete fatra?",
+    "trashBetweenPickups": "Ki kote moun yo jete fatra?",
     "houseOwnership": {
       "label": "Pwopriyetè kay",
-      "Own": "Pwòp",
+      "Own": "Pwopriyetè",
       "Rent": "Lwe",
       "Provided": "Bay"
     },
     "floorCondition": {
-      "label": "Kijan atè a fèt?",
+      "label": "Kijan atè a ye?",
       "Poor": "Pòv",
       "Working": "Travay",
       "Excellent": "Ekselan"
     },
     "roofCondition": {
-      "label": "Kijan anlè kay la fèt?",
+      "label": "Kijan do kay la ye?",
       "Poor": "Pòv",
       "Working": "Travay",
       "Excellent": "Ekselan"
     },
     "floorMaterial": {
-      "label": "Materyèl nan etaj nan kay ou a?",
+      "label": "Ak ki materyèl atè kay ou a fèt?",
       "Dirt": "Pousyè tè",
       "Cement": "Siman",
       "Wood": "Bwa",
@@ -283,7 +283,7 @@
     },
     "numberIndividualsHouse": "Kantite moun k ap viv nan kay la",
     "numberChildrenUnder5": {
-      "label": "Kantite timoun k ap viv nan kay sa a ki poko gen laj 5 an",
+      "label": "Èske gen timoun k ap viv nan kay la ki nan gwoup laj sa yo?",
       "under_5": "Mwens pase 5",
       "6_12": "6-12",
       "13_18": "13-18",
@@ -318,7 +318,7 @@
       "nutritionIssues": "Pwoblèm nitrisyon",
       "---": "---"
     },
-    "partOfBodyDescription": "Pati nan deskripsyon kò",
+    "partOfBodyDescription": "Deskripsyon pati nan kò a",
     "duration": {
       "label": "Dire",
       "lastMonth": "Mwa pase",
@@ -336,25 +336,25 @@
       "label": "Pwogrè nan kondisyon",
       "improving": "Amelyore",
       "worsening": "Vin pi mal",
-      "constant": "Konpoze"
+      "constant": "Pa chanje"
     },
     "generalHealthConsult": "Sante general rekomande?",
     "surgicalRequired": "Èske bezwen chirijikal Nesesè?",
-    "yourGuess": "Devine ou",
+    "yourGuess": "Sa ou panse",
     "immediateFollowupRequired": "Èske  swivi imedya nesesè?",
     "plan": "Plan"
   },
   "vitals": {
     "name": "Siy vital",
     "height": "Otè",
-    "inches": "Pye",
+    "inches": "Pous",
     "weight": "Pwa",
     "pounds": "Liv",
     "bmi": "Indis mas koporèl",
     "temp": "Tanperati",
     "celsius": "°Santigrad",
     "pulse": "Batman (batman pa minit)",
-    "bpm": "Respirasyon pa minit",
+    "bpm": "Batman pa minit",
     "respRate": "Nivo respirasyon",
     "breathspm": "Souf pou chak minit",
     "bloodPressure": {
@@ -429,7 +429,7 @@
   },
   "components": {
     "autofill": {
-      "placeholder": "Antre nan la",
+      "placeholder": "Antre",
       "placeholder_end": "isit la"
     }
   },
@@ -440,7 +440,7 @@
       "history": "Listwa",
       "medical": "Medikal",
       "evaluation": "Evalyasyon",
-      "vitals": "Pativital"
+      "vitals": "Siy vital"
     }
   },
   "findResident": {
@@ -461,7 +461,7 @@
         "license": "Nimero kat didantite:"
       },
       "forms": {
-        "completedForms": "Ranpli Fòm",
+        "completedForms": "Fòm ki ranpli",
         "formCategory": "Fòm Kategori",
         "comingSoon": "Vini Talè",
         "suggestedForms": "Fòm sijere"
@@ -501,7 +501,7 @@
     "surveysCollected": "Sondaj kolekte",
     "submitOffline": "Soumèt fòm san entènèt",
     "populateOffline": "Sere done rezidan yo",
-    "settingsPage": "Paj Anviwònman",
+    "settingsPage": "Paj Paramèt",
     "failedAttempt": "Echwe Tant pou soumèt fòm san entènèt.",
     "tryAgain": "Tanpri asire ke ou konekte ak entènèt la epi eseye ankò.",
     "ok": "Ok",
@@ -535,9 +535,9 @@
     "invalidFields": "Jaden ki pa valab:"
   },
   "accountSettings": {
-    "settings": "Anviwònman",
+    "settings": "Paramèt",
     "support": "Sipò",
-    "accountSettings": "Anviwònman Kont",
+    "accountSettings": "Paramèt Kont",
     "namePhoneEmail": "Non, Telefòn, Imèl",
     "changePassword": "Chanje Modpas",
     "findRecords": "Jwenn Dosye",
@@ -608,25 +608,25 @@
   },
   "supportHome": {
     "feedback": "Kontakte nou / Feedback",
-    "rateApp": "To app nou an",
+    "rateApp": "Evalye aplikasyon nou an",
     "helpCenter": "Sant Èd",
     "back": "Retounen"
   },
   "feedback": {
     "feedback": "Kòmantè",
     "enterFeedback": "Tanpri antre fidbak ou nan opinyon ki anba a epi peze bouton \"Voye Feedback\" la. Sa a pral redireksyon ou nan imèl ou kote ou ka voye voye fidbak ou.",
-    "sendMail": "Voye lapòs",
+    "sendMail": "Voye imèl",
     "typeFeedback": "Tape fidbak ou isit la ..."
   },
   "pushNotifications": {
-    "updateApp": "Tanpri mete ajou nan magazen an App. Aplikasyon w la pa gen dat."
+    "updateApp": "Tanpri mete aplikasyon an ajou nan App Store. Aplikasyon ou an pa ajou."
   },
   "paperButton": {
     "getLocation": "Jwenn Kote",
     "getLocationAgain": "Jwenn Kote Ankò",
     "takePhoto": "Pran foto",
-    "addAdditional": "Add Lòt ",
-    "removePrevious": "Retire Previous "
+    "addAdditional": "Ajoute Lòt ",
+    "removePrevious": "Retire Dènye "
   },
   "bottomTab": {
     "dataCollection": "Done Koleksyon",
@@ -642,7 +642,7 @@
     "retake": "Rekomanse Foto",
     "flip": "Vire",
     "takePicture": "Pran foto",
-    "done": "Fè",
+    "done": "Fini",
     "sorryAlert": "Nou bezwen otorizasyon woulo liv kamera pou fè travay sa a!"
   },
   "peopleModal": {
@@ -650,7 +650,7 @@
     "fname": "Premye Non",
     "enterFname": "Mete Premye Non",
     "lname": "Siyati",
-    "enterLname": "Antre Non",
+    "enterLname": "Antre Siyati",
     "relationship": "Relasyon",
     "remove": "Retire",
     "add": "Ajoute"
@@ -658,7 +658,7 @@
   "assetCore": {
     "newAsset": "Nouvo resous",
     "nameOfAssets": "Non Byen yo",
-    "addPeople": "Add Moun",
+    "addPeople": "Ajoute Moun",
     "getLocation": "Jwenn Kote",
     "communityName": "Non kominote a",
     "province": "Pwovens",
@@ -685,17 +685,17 @@
   "formCounts": {
     "surveysCollected": "Sondaj kolekte",
     "error": "Te gen yon erè ap resevwa done ou. Tcheke koneksyon entènèt ou an epi eseye ankò.",
-    "offline": "Ou se kounye a offline. Tanpri tcheke tounen lè ou konekte ak entènèt la.",
+    "offline": "Ou pa gen entènèt kounye a. Tanpri tcheke ankò lè ou konekte ak entènèt la.",
     "idForms": "Fòm ID",
     "envHealthForms": "Fòm Sante Anviwonman",
-    "vitalsForms": "Fòm Vitals",
-    "customForms": "Fòm Custom",
+    "vitalsForms": "Fòm Siy Vital",
+    "customForms": "Fòm pèsonalize",
     "assetForms": "Fòm Byen",
     "back": "Retounen"
   },
   "theme": {
     "title": "Tèm",
-    "light": "Limyè",
+    "light": "Klè",
     "dark": "Fènwa"
   },
   "findRecords": {
@@ -725,36 +725,36 @@
     "unknownDate": "Dat enkoni"
   },
   "onboarding": {
-    "welcome": "Chanj ki Baze sou Dònnees Kòmanse Isit",
-    "welcomeDescription": "Itilize koleksyon dònnees estriktire pou konprann bezwen kominote w ak vni chanj ki gen sans. Chak repons bati fonddasyon prèv pou desizyon ki pi bon.",
+    "welcome": "Chanjman ki Baze sou Done Kòmanse Isit",
+    "welcomeDescription": "Itilize koleksyon done estriktire pou konprann bezwen kominote w epi pote chanjman ki gen sans. Chak repons bati fondasyon prèv pou desizyon ki pi bon.",
     "tagline": "Konekte kominote ak done",
     "getStarted": "Ann ale  →",
-    "next": "Suiv",
+    "next": "Swivan",
     "back": "Retounen",
     "skip": "Pase",
-    "howToCollect": "Kouman Ekip yo nan Jaden Kaptire Enpak",
-    "textField": "Istwa ak Klè Entèlijans",
+    "howToCollect": "Kouman Ekip Tèren yo Kaptire Enpak",
+    "textField": "Istwa ak Enfòmasyon",
     "numberField": "Metrik ak Kont",
     "locationField": "Kote ak Jografi",
     "photoField": "Prèv Vizyèl",
-    "collectionDescription": "Kaptire tout imaj bezwen kominote w. Istwa yo bay kontèks, nimewo yo swiv pwogrè, dònnees kote yo revele patèn, ak foto yo montre enpak nan mond rèel la.",
-    "findRecords": "Vire Dònnees Vini Klè Entèlijans",
-    "findDescription": "Chèf ak moun ki pran desizyon fouye dònnees kolekte pou dekri tandans, piriorité ak pran aksyon baze sou prèv. Anyen pa pèdi—tout klè entèlijans rete aksesib.",
+    "collectionDescription": "Kaptire tout imaj bezwen kominote w. Istwa yo bay kontèks, nimewo yo swiv pwogrè, done kote yo revele patèn, ak foto yo montre enpak nan mond reyèl la.",
+    "findRecords": "Fè Done Tounen Enfòmasyon Itil",
+    "findDescription": "Chèf ak moun ki pran desizyon fouye done ki kolekte yo pou wè tandans, idantifye priyorite epi pran aksyon baze sou prèv. Anyen pa pèdi—tout enfòmasyon rete aksesib.",
     "offlineMode": "Pa Janm Pèdi yon Moman",
-    "offlineDescription": "Travay nenpòt kote, nenpòt lè. Kolekte dònnees san konektivite ak senkronize lè w konekte. Ekip nan jaden yo rete produktif menm nan anviwònman ki gen resous limite.",
+    "offlineDescription": "Travay nenpòt kote, nenpòt lè. Kolekte done san koneksyon epi senkronize lè w konekte ankò. Ekip tèren yo rete pwodiktif menm nan kote ki gen resous limite.",
     "chooseLanguage": "Travay nan Lang W",
-    "languageDescription": "Chwazi lang ki adapte nan kominote w. Koneksyon klè asire dònnees jis ak relasyon pi fò.",
+    "languageDescription": "Chwazi lang ki adapte ak kominote w. Kominikasyon klè asire done ki kòrèk ak relasyon ki pi fò.",
     "chooseTheme": "Fè L Ou",
     "light": "Klè",
     "dark": "Nwa",
-    "toggleTheme": "Basile Tèm",
-    "themeDescription": "Pèsonalize eksperyans w. Chwazi yon tèm ki komfòtab sè itilize pandan sesyon long koleksyon dònnees.",
-    "privacy": "Dònnees W, Kontwòl W",
-    "userPrivacy": "Sèlman moun yo otorize aksede dònnees kominote",
-    "securePlatform": "Bati ak souverennte dònnees nan mèn",
-    "privacyDescription": "Dònnees kominote yo pèten kominote a. Puente itilize enkriptaj ak kontwòl aksè strik pou dònnees yo rete sekirize ak anba kontwòl w.",
-    "youreIn": "W Prépa",
-    "readyToBegin": "Kòmanse kolekte dònnees ki vni chanj rèel nan kominote w.",
+    "toggleTheme": "Chanje Tèm",
+    "themeDescription": "Pèsonalize eksperyans w. Chwazi yon tèm ki konfòtab pou itilize pandan sesyon long koleksyon done.",
+    "privacy": "Done W, Kontwòl W",
+    "userPrivacy": "Se sèlman moun ki otorize ki gen aksè ak done kominote a",
+    "securePlatform": "Bati ak souverènte done nan lespri",
+    "privacyDescription": "Done kominote a se pou kominote a. Puente itilize enkriptaj ak kontwòl aksè strik pou done yo rete an sekirite epi anba kontwòl w.",
+    "youreIn": "Ou Pare",
+    "readyToBegin": "Kòmanse kolekte done ki pote vrè chanjman nan kominote w.",
     "permissions": "Aktive Fonksyon Kle Yo",
     "permissionsDescription": "Puente bezwen de pèmisyon pou kaptire done tèren konplè. Ou ka ba yo kounye a oswa pita nan paramèt aparèy ou.",
     "cameraPermission": "Aksè Kamera",
@@ -769,10 +769,10 @@
     "recordLabel": "Dosye %{index}"
   },
   "coachmarks": {
-    "next": "Anvan",
+    "next": "Swivan",
     "gotIt": "Konprann",
-    "homeTitle": "Tableau de Bord Enpak Ou",
-    "homeDescription": "Wè estatistik an tan rèl sou done ekip tèren ou kolekte. Touche nenpot kat pou wè detay yo.",
+    "homeTitle": "Tablo Enpak Ou",
+    "homeDescription": "Wè estatistik an tan reyèl sou done ekip tèren ou kolekte. Touche nenpot kat pou wè detay yo.",
     "collectTitle": "Kaptire Done Tèren",
     "collectDescription": "Kòmanse yon nouvo fòmilè pou kolekte done sou kominote a menm san entennèt.",
     "findTitle": "Chèche Tout Dosye",
@@ -783,7 +783,7 @@
   },
   "offlineSync": {
     "title": "Senkronizasyon san entènèt",
-    "noForms": "Pa gen fòm nan fiel. Ou konplè!",
+    "noForms": "Pa gen fòm k ap tann. Tout bagay ajou!",
     "lastSync": "Dènye senkronizasyon:",
     "queuedOne": "1 fòm sere sou aparèy sa a e li poko rive sou sèvè a.",
     "queuedMany": "%{count} fòm sere sou aparèy sa a e yo poko rive sou sèvè a.",
