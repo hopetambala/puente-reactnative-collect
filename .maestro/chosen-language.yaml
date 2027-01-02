@@ -1,0 +1,77 @@
+# A chosen language survives closing the app.
+#
+# The choice was saved only from Settings and applied only by the sign-in
+# screen, so someone who stays signed in was back in the phone's language every
+# time they opened the app. This chooses on both screens and reopens after each.
+#
+# Run it on a phone set to English.
+#
+#   yarn maestro .maestro/chosen-language.yaml
+appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter1270348'}"
+---
+# Chosen on the sign-in screen.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 60000
+- waitForAnimationToEnd
+- tapOn: "Skip"
+- extendedWaitUntil:
+    visible: "Log-In"
+    timeout: 15000
+- waitForAnimationToEnd
+- tapOn: "English"
+- tapOn: "Haitian Creole"
+- extendedWaitUntil:
+    visible: "ouvri sesyon an"
+    timeout: 10000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "ouvri sesyon an"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: .claude/screenshots/language-01-sign-in-reopened
+- tapOn: "Kreyòl.*"
+- tapOn: "English"
+- extendedWaitUntil:
+    visible: "Log-In"
+    timeout: 10000
+
+# Chosen in Settings, signed in.
+- runFlow: subflows/login.yaml
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB_ID: "tab-settings"
+      EXPECT: "Language"
+- tapOn: "Language"
+- tapOn:
+    id: "language-es"
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Últimos 7 Días"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: .claude/screenshots/language-02-signed-in-reopened
+
+# English is a choice too: it must replace the one that was saved.
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB_ID: "tab-settings"
+      EXPECT: "Idioma"
+- tapOn: "Idioma"
+# The tick. It used to follow the saved choice while the app was in another
+# language, and the ticked button cannot be tapped.
+- assertVisible:
+    id: "language-es-icon-container"
+- tapOn:
+    id: "language-en"
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Last 7 Days"
+    timeout: 60000

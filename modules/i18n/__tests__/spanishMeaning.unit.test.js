@@ -45,7 +45,8 @@ describe('questions and headings', () => {
     ['environmentalHealth.numberChildrenUnder5.label', /grupos de edad/],
     ['environmentalHealth.trashBetweenPickups', /entre una recogida y otra/],
     ['evaluationMedical.problemSuddenness.label', /^Inicio del problema$/],
-    ['vitals.bloodSugar', /en ayunas/],
+    // Short, because the field cuts a longer label off before "en ayunas".
+    ['vitals.bloodSugar', /^Glucosa en ayunas$/],
     ['vitals.breathspm', /^Respiraciones por minuto$/],
   ])('%s asks what the English asks', (key, wording) => {
     expect(phrase(key)).toMatch(wording);
