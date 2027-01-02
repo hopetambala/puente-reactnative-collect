@@ -8,18 +8,15 @@
  */
 
 import Language from '@app/domains/Settings/SettingsHome/AccountSettings/Language';
-import { render, waitFor } from '@testing-library/react-native';
+import I18n from '@modules/i18n';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-jest.mock('@modules/i18n', () => ({ t: (key) => key, locale: 'en' }));
+jest.mock('@modules/i18n', () => ({ t: (key) => key, locale: 'es' }));
 
 jest.mock('@app/domains/Settings/index.styles', () => ({
   createSettingsStyles: () => ({ languageContainer: {}, text: {} }),
-}));
-
-jest.mock('@modules/async-storage', () => ({
-  getData: jest.fn().mockResolvedValue('es'),
-  storeData: jest.fn().mockResolvedValue(undefined),
 }));
 
 jest.mock('react-native-paper', () => {
@@ -69,5 +66,22 @@ describe('Language settings', () => {
       expect(getByTestId('language-es').props.icon).toBe('check');
     });
     expect(getByTestId('language-en').props.icon).toBeUndefined();
+  });
+
+  // The tick used to come from the saved choice while the app was in another
+  // language. The ticked button does nothing, so the language that was wanted
+  // was the one that could not be picked.
+  it('ticks the language the app is in, and lets any other be chosen', async () => {
+    await AsyncStorage.setItem('locale', JSON.stringify('hk'));
+    const { getByTestId } = render(<Language />);
+    await act(async () => {});
+
+    expect(getByTestId('language-es').props.icon).toBe('check');
+
+    await act(async () => { fireEvent.press(getByTestId('language-hk')); });
+
+    expect(I18n.locale).toBe('hk');
+    expect(getByTestId('language-hk').props.icon).toBe('check');
+    expect(await AsyncStorage.getItem('locale')).toBe(JSON.stringify('hk'));
   });
 });

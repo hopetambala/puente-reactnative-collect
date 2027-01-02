@@ -41,7 +41,9 @@ function GdprCompliance({ setConsent }) {
           flexDirection: "row",
         },
         checkboxText: {
-          marginLeft: 15,
+          // Without this a long sentence runs off the screen instead of wrapping.
+          flex: 1,
+          marginHorizontal: 15,
           marginTop: 10,
         },
       }),

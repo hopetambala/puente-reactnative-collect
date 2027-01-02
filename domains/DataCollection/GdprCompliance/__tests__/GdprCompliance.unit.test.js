@@ -4,9 +4,16 @@ import english from '@modules/i18n/english/en.json';
 import spanish from '@modules/i18n/spanish/es.json';
 import { fireEvent, render, userEvent } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 jest.mock('@impacto-design-system/Extensions/TermsModal', () => () => null);
 jest.mock('@modules/i18n', () => ({ t: (key) => key }));
+// The shared mock's Text drops its style.
+jest.mock('react-native-paper', () => ({
+  ...jest.requireActual('@app/__mocks__/react-native-paper'),
+  // eslint-disable-next-line global-require
+  Text: require('react-native').Text,
+}));
 
 describe('GdprCompliance automation hooks', () => {
   // Seven Maestro steps across the offline flows tapped "Continue to Form" at
@@ -90,5 +97,18 @@ describe('GdprCompliance accessible consent gate', () => {
     await user.press(getByTestId('gdpr-continue-button'));
     expect(setConsent).toHaveBeenCalledTimes(1);
     expect(setConsent).toHaveBeenCalledWith(true);
+  });
+});
+
+// The Spanish sentence ran off the right edge: "...acepta la política de dato".
+// Text in a row takes the width of its longest line unless it may shrink, so
+// whether it fitted depended on the language and on the phone's text size.
+describe('the consent sentence', () => {
+  it('wraps inside the screen instead of running off it', () => {
+    const { getByText } = render(<GdprCompliance setConsent={jest.fn()} />);
+
+    const style = StyleSheet.flatten(getByText('gdpr.communityMemAgrees').props.style);
+    expect(style.flex).toBe(1);
+    expect(style.marginRight ?? style.marginHorizontal).toBeGreaterThan(0);
   });
 });

@@ -671,9 +671,11 @@ When writing data-collection code:
 String source of truth: `modules/i18n/english/en.json`.
 `yarn lint:locale-sync` checks for orphaned or missing keys across locales.
 
-**The app renders in the DEVICE language.** `modules/i18n/index.js` reads
-expo-localization once at module load; there is no runtime override except the
-picker on the sign-in screen. So changing the language for a test means changing
+**The app renders in the DEVICE language until someone chooses another one.**
+`modules/i18n/index.js` reads expo-localization once at module load. A language
+chosen in onboarding, on the sign-in screen or in Settings is saved on the phone
+and applied before the first screen (`modules/i18n/language.js`), and it wins
+over the device. So on a cleared app, changing the language for a test means changing
 the SIMULATOR's language and rebooting it — relaunching the app is not enough,
 because the system reads the preference at boot.
 

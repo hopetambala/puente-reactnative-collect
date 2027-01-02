@@ -31,11 +31,6 @@ const inlineStyles = StyleSheet.create({
     fontSize: typography.heading3.fontSize, // typography.size.xl ~25px, using heading3=24px (closest token)
     // TODO(dlite): typography.size.xl (25px) has no exact token match, using heading3.fontSize=24px
   },
-  grabCoffeeText: {
-    fontSize: typography.body2.fontSize, // typography.size.md ~15px, using body2=14px (closest token)
-    marginTop: t.tkDliteSemanticSpacing200, // spacing.xs ~10px, using 200=8px (closest token)
-    marginBottom: t.tkDliteSemanticSpacing200, // spacing.xs ~10px, using 200=8px (closest token)
-  },
   suggestedFormsText: {
     fontSize: typography.body2.fontSize, // typography.size.md ~15px, using body2=14px (closest token)
     marginBottom: t.tkDliteSemanticSpacing200, // spacing.xxs ~5px, using 200=8px (closest token)
@@ -57,6 +52,84 @@ const SuccessEntrance = new Keyframe({
   60: { opacity: 1, transform: [{ scale: 1.05 }], easing: Easing.out(Easing.ease) },
   100: { opacity: 1, transform: [{ scale: 1 }], easing: Easing.inOut(Easing.ease) },
 });
+
+/**
+ * One form, from asking for consent to saving it.
+ *
+ * Forms mounts a new one each time a form is started, so the person is asked
+ * every time and no record can carry the consent given for another.
+ */
+function FormWithConsent({
+  navigation,
+  scrollViewScroll,
+  setScrollViewScroll,
+  selectedForm,
+  setSelectedForm,
+  surveyee,
+  setSurveyee,
+  onSaved,
+  surveyingUser,
+  surveyingOrganization,
+  customForm,
+}) {
+  const theme = useTheme();
+  const layout = createLayoutStyles(theme);
+  // When the person agreed. Text rather than a Date, because a record waiting
+  // on the phone is stored as JSON and would reach the server as text anyway.
+  const [consentGivenAt, setConsentGivenAt] = useState(null);
+
+  if (!consentGivenAt) {
+    return (
+      <GdprCompliance
+        navigation={navigation}
+        setConsent={() => setConsentGivenAt(new Date().toISOString())}
+      />
+    );
+  }
+
+  if (selectedForm === "id") {
+    return (
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <IdentificationForm
+          navigation={navigation}
+          scrollViewScroll={scrollViewScroll}
+          setScrollViewScroll={setScrollViewScroll}
+          setSelectedForm={setSelectedForm}
+          setSurveyee={setSurveyee}
+          onSaved={onSaved}
+          surveyingOrganization={surveyingOrganization}
+          surveyingUser={surveyingUser}
+          consentGivenAt={consentGivenAt}
+        />
+      </TouchableWithoutFeedback>
+    );
+  }
+
+  return (
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+      <View>
+        <View style={layout.container}>
+          <ResidentIdSearchbar
+            surveyee={surveyee}
+            setSurveyee={setSurveyee}
+            surveyingOrganization={surveyingOrganization}
+          />
+        </View>
+        <SupplementaryForm
+          navigation={navigation}
+          selectedForm={selectedForm}
+          setSelectedForm={setSelectedForm}
+          surveyee={surveyee}
+          onSaved={onSaved}
+          surveyingUser={surveyingUser}
+          surveyingOrganization={surveyingOrganization}
+          customForm={customForm}
+          consentGivenAt={consentGivenAt}
+        />
+      </View>
+    </TouchableWithoutFeedback>
+  );
+}
 
 function Forms(props) {
   const theme = useTheme();
@@ -80,7 +153,6 @@ function Forms(props) {
     navigateToRoot,
   } = props;
 
-  const [consent, setConsent] = useState(false);
   // Set when the last record saved is waiting on this phone, not submitted.
   const [waitingMessage, setWaitingMessage] = useState(null);
   const onSaved = (record) =>
@@ -88,50 +160,21 @@ function Forms(props) {
 
   return (
     <View style={layout.screenContainer}>
-      {consent === true && selectedForm === "id" && (
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-          <IdentificationForm
-            navigation={navigation}
-            scrollViewScroll={scrollViewScroll}
-            setScrollViewScroll={setScrollViewScroll}
-            setSelectedForm={setSelectedForm}
-            setSurveyee={setSurveyee}
-            onSaved={onSaved}
-            surveyingOrganization={surveyingOrganization}
-            surveyingUser={surveyingUser}
-          />
-        </TouchableWithoutFeedback>
-      )}
-      {consent === true && selectedForm !== "id" && selectedForm !== "" && (
-        <View>
-          <TouchableWithoutFeedback
-            onPress={Keyboard.dismiss}
-            accessible={false}
-          >
-            <View>
-              <View style={layout.container}>
-                <ResidentIdSearchbar
-                  surveyee={surveyee}
-                  setSurveyee={setSurveyee}
-                  surveyingOrganization={surveyingOrganization}
-                />
-              </View>
-              <SupplementaryForm
-                navigation={navigation}
-                selectedForm={selectedForm}
-                setSelectedForm={setSelectedForm}
-                surveyee={surveyee}
-                onSaved={onSaved}
-                surveyingUser={surveyingUser}
-                surveyingOrganization={surveyingOrganization}
-                customForm={customForm}
-              />
-            </View>
-          </TouchableWithoutFeedback>
-        </View>
-      )}
-      {consent === false && (
-        <GdprCompliance navigation={navigation} setConsent={setConsent} />
+      {selectedForm !== "" && (
+        <FormWithConsent
+          key={`${selectedForm} ${customForm?.objectId ?? ""}`}
+          navigation={navigation}
+          scrollViewScroll={scrollViewScroll}
+          setScrollViewScroll={setScrollViewScroll}
+          selectedForm={selectedForm}
+          setSelectedForm={setSelectedForm}
+          surveyee={surveyee}
+          setSurveyee={setSurveyee}
+          onSaved={onSaved}
+          surveyingUser={surveyingUser}
+          surveyingOrganization={surveyingOrganization}
+          customForm={customForm}
+        />
       )}
       {selectedForm === "" && (
         <View>
@@ -145,11 +188,6 @@ function Forms(props) {
             >
               {waitingMessage ?? I18n.t("forms.successfullySubmitted")}
             </Text>
-            {!waitingMessage && (
-              <Text style={inlineStyles.grabCoffeeText}>
-                {I18n.t("forms.grabCoffee")}
-              </Text>
-            )}
           </Animated.View>
           <View style={layout.container}>
             <Text style={inlineStyles.suggestedFormsText}>

@@ -42,6 +42,7 @@ const FORM_STRUCTURE_FIELDS = new Set(['fields', 'title', 'description', 'formSp
 // Fields written by the app, not entered by the user — excluded from the field-building loop
 const FORM_RESULT_METADATA = new Set([
   'surveyingUser', 'surveyingOrganization', 'client', 'appVersion', 'editedBy', 'editedAt',
+  'consentGivenAt',
 ]);
 
 function SupplementaryForm({
@@ -55,6 +56,7 @@ function SupplementaryForm({
   surveyee,
   surveyingUser,
   surveyingOrganization,
+  consentGivenAt,
 }) {
   const theme = useTheme();
   const layout = createLayoutStyles(theme);
@@ -216,7 +218,7 @@ function SupplementaryForm({
             parseParentClass: "SurveyData",
             parseUser: user.objectId,
             parseClass: config.class,
-            localObject: formObjectUpdated,
+            localObject: { ...formObjectUpdated, consentGivenAt },
             loop: loopsAdded !== 0,
             isOfflineLocal: surveyee?.isOfflineLocal || false,
           };
@@ -230,6 +232,7 @@ function SupplementaryForm({
               fields: Object.entries(formObjectUpdated).map(([title, answer]) => ({ title, answer })),
               surveyingUser: formObject.surveyingUser,
               surveyingOrganization: formObject.surveyingOrganization,
+              consentGivenAt,
             };
           }
 

@@ -11,9 +11,14 @@ const i18n = new I18n({
   hk: haitian,
 });
 
+// Phones call Haitian Creole "ht"; the app files it under "hk". The key stays
+// "hk" because that is what phones already have saved as the chosen language.
+const APP_LANGUAGE = { ht: "hk" };
+
 // Set locale from device settings, with fallback
 const locales = Localization.getLocales();
-i18n.locale = locales && locales[0] ? locales[0].languageCode : "en";
+const deviceLanguage = locales && locales[0] ? locales[0].languageCode : "en";
+i18n.locale = APP_LANGUAGE[deviceLanguage] || deviceLanguage;
 i18n.enableFallback = true;
 i18n.defaultLocale = "en";
 

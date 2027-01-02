@@ -60,7 +60,7 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 - tapOn:
     id: "formSubmit"
 - extendedWaitUntil:
-    visible: ".*successfully submitted.*"
+    visible: ".*Form sent.*"
     timeout: 30000
 - takeScreenshot: .claude/screenshots/vitals-bp-03-saved-online
 - tapOn: "View Forms Gallery"

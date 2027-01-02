@@ -13,7 +13,7 @@
 #   if (result?.isOfflineLocal || surveyee?.isOfflineLocal)
 #     alert("Saved on this phone. To send it, open the Offline tab and tap Retry.")
 #   else
-#     alert("Form successfully submitted")
+#     alert("Form sent.")
 #
 # So a silent fallback to the offline queue — the failure that loses a
 # surveyor's work without telling them — is visible in the copy. This flow
@@ -239,7 +239,7 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 # ─── THE ASSERTION THIS FLOW EXISTS FOR ────────────────────────────────────
 # Online submit must report an online save...
 - extendedWaitUntil:
-    visible: "Form successfully submitted"
+    visible: "Form sent."
     timeout: 30000
 # ...and must NOT have quietly fallen back to the offline queue. This is the
 # pair that makes the flow able to fail: the offline path also ends in an alert

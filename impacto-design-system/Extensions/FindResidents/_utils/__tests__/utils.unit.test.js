@@ -84,7 +84,9 @@ describe('parseSearch - case-insensitive resident search', () => {
     );
     expect(patterns.length).toBeGreaterThan(0);
     patterns.forEach((pattern) => {
-      expect(pattern).toBe('^Mar\\(ia');
+      const regex = new RegExp(pattern, 'i');
+      expect(regex.test('Mar(ia')).toBe(true);
+      expect(regex.test('Maria')).toBe(false);
     });
   });
 

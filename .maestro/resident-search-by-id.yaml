@@ -1,4 +1,4 @@
-# Puente Collect — resident search by ID and nickname.
+# Puente Collect — resident search by ID, nickname and full name.
 #
 # WHY THIS EXISTS
 # The searchbar's placeholder says "Search by name or ID" and there was no ID
@@ -25,6 +25,16 @@
 #   old code: 0 results for either term  ->  this flow fails
 #   new code: 1 result for each          ->  this flow passes
 #
+# THE FULL NAME
+# "Ana Test" is the first name and the start of the last name of that same
+# record. Each online search compared the whole text with one field at a time, so
+# a first and last name together found nobody: 0 rows on the old code, 1 on the
+# new (measured 2027-01-01). It is searched in both places a resident can be
+# looked up, Find Records and inside a form, with a signal and without one.
+#
+# It stops short of the whole last name on purpose. "Ana Testss" can then only be
+# the person found, never the text sitting in the search box.
+#
 # The records are synthetic staging fixtures ("Ana Testss"), not real residents.
 # If staging is reseeded and these disappear, re-derive the terms rather than
 # loosening the assertions — a search term that any name could also match
@@ -33,6 +43,9 @@
 # Run:
 #   yarn start:staging-clear      # Metro FIRST
 #   yarn maestro .maestro/resident-search-by-id.yaml
+# An Android release build made with the staging environment needs no Metro. The
+# offline half turns airplane mode on there, and uses the developer switch on iOS.
+# If the flow stops in that half, turn the connection back on before the next run.
 appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter1270348'}"
 ---
 - launchApp
@@ -64,3 +77,68 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
       id: "resident-card"
     timeout: 30000
 - assertVisible: ".*Testss.*"
+
+# ─── 3. first and last name together, in Find Records ──────────────────────
+# Somebody who does not exist, first: this empties the list, so the card below
+# cannot be the one left over from the nickname search.
+- eraseText: 10
+- inputText: "Ana Nobody"
+- extendedWaitUntil:
+    visible: "No records found|No se encontraron registros"
+    timeout: 30000
+- eraseText: 12
+- inputText: "Ana Test"
+- extendedWaitUntil:
+    notVisible: "Searching records.*|Buscando registros.*"
+    timeout: 30000
+- assertVisible: "Ana Testss"
+- takeScreenshot: .claude/screenshots/full-name-01-find-records-online
+- hideKeyboard
+
+# ─── 4. the same, inside a form ────────────────────────────────────────────
+# The subflow picks the first result. The search box empties when it does, so the
+# name can only come from the person who was picked.
+- runFlow:
+    file: subflows/open-vitals-for-resident.yaml
+    env:
+      RESIDENT: "Ana Test"
+- assertVisible: "Ana Testss"
+- takeScreenshot: .claude/screenshots/full-name-02-form-online
+
+# ─── 5. both again without a signal ────────────────────────────────────────
+# Opening Find Records above is what put the residents on the phone. Restarting
+# leaves the unfinished form behind.
+- launchApp
+- runFlow: subflows/login.yaml
+- runFlow:
+    file: subflows/set-offline-mode.yaml
+    env:
+      STATE: "ON"
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB_ID: "tab-find-records"
+      EXPECT: "Search Individual|Buscar individuo"
+- tapOn: "Search by name or ID|Buscar por nombre o ID"
+- inputText: "Ana Test"
+- extendedWaitUntil:
+    notVisible: "Searching records.*|Buscando registros.*"
+    timeout: 30000
+# Proves these are the residents on the phone, not an answer from the server.
+- assertVisible: "You're offline. Showing saved records.|Estás? sin conexión. Mostrando registros guardados."
+- assertVisible: "Ana Testss"
+- takeScreenshot: .claude/screenshots/full-name-03-find-records-offline
+- hideKeyboard
+- runFlow:
+    file: subflows/open-vitals-for-resident.yaml
+    env:
+      RESIDENT: "Ana Test"
+- assertVisible: "Ana Testss"
+- takeScreenshot: .claude/screenshots/full-name-04-form-offline
+
+- launchApp
+- runFlow: subflows/login.yaml
+- runFlow:
+    file: subflows/set-offline-mode.yaml
+    env:
+      STATE: "OFF"

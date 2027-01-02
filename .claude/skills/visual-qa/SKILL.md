@@ -296,7 +296,7 @@ Substitute the form name (e.g. `"Resident ID"`, `"Environmental Health"`).
       - waitForAnimationToEnd
 
 - extendedWaitUntil:
-    visible: "Form successfully submitted"
+    visible: "Form sent."
     timeout: 10000
 ```
 
@@ -354,7 +354,7 @@ dismisses the keyboard on the first tap. A second tap is required to fire `handl
 ```
 
 After submission, SupplementaryForm calls `toRoot()` → `navigation.navigate("Root")`
-→ navigates to BottomTabNavigator. **"Form successfully submitted" never appears
+→ navigates to BottomTabNavigator. **"Form sent." never appears
 for SupplementaryForm** — that screen is IdentificationForm-only (`setSelectedForm("")`).
 Add extra `waitForAnimationToEnd` calls and navigate directly to the Offline tab.
 

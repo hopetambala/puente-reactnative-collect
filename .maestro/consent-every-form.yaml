@@ -1,0 +1,128 @@
+# Consent is asked before EVERY form, not once per visit to the form screen.
+#
+# A form opened from "Suggested next forms" after saving used to go straight to
+# the questions. This saves a resident, opens Vitals from the suggestions, and
+# requires the consent screen both times.
+#
+# The records also keep the time the person agreed (`consentGivenAt`). The
+# screen does not show it, so check the saved records afterwards: both must have
+# it, and the second must be later than the first.
+#
+#   yarn maestro .maestro/consent-every-form.yaml
+#   yarn maestro -e OFFLINE=true .maestro/consent-every-form.yaml
+appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter1270348'}"
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/login.yaml
+- runFlow:
+    when:
+      true: ${OFFLINE == 'true'}
+    commands:
+      - runFlow:
+          file: subflows/set-offline-mode.yaml
+          env:
+            STATE: "ON"
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB_ID: "tab-data-collection"
+      EXPECT: "Puente Forms"
+
+# A pinned form is what the success screen suggests.
+- repeat:
+    times: 4
+    while:
+      notVisible: "Vitals"
+    commands:
+      - swipe:
+          from: "Environmental Health|Medical Evaluation"
+          direction: LEFT
+          duration: 500
+      - waitForAnimationToEnd
+- longPressOn: "Vitals"
+- extendedWaitUntil:
+    notVisible: ".*No pinned forms yet.*"
+    timeout: 10000
+- repeat:
+    times: 4
+    while:
+      notVisible: "Resident ID"
+    commands:
+      - swipe:
+          from: "Environmental Health|Medical Evaluation"
+          direction: RIGHT
+          duration: 500
+      - waitForAnimationToEnd
+
+# First form: asked. (give-consent.yaml gets past the screen without requiring
+# it, so that is asserted here.)
+- tapOn: "Resident ID"
+- extendedWaitUntil:
+    visible:
+      id: "gdpr-consent-row"
+    timeout: 15000
+- assertNotVisible: "First Name"
+- takeScreenshot: .claude/screenshots/consent-01-first-form
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Puente Forms"
+    timeout: 15000
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/collect-resident.yaml
+    env:
+      RESIDENT: "ConsentQA"
+      PHOTO: "false"
+      EXPECT: "Form sent.|Saved on this phone.*"
+- assertNotVisible:
+    id: "gdpr-consent-row"
+- takeScreenshot: .claude/screenshots/consent-02-saved
+
+# The suggested form: asked again.
+- scrollUntilVisible:
+    element: "Vitals"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Vitals"
+- extendedWaitUntil:
+    visible:
+      id: "gdpr-consent-row"
+    timeout: 15000
+- assertNotVisible:
+    id: "resident-searchbar-input"
+- takeScreenshot: .claude/screenshots/consent-03-asked-again
+- runFlow: subflows/give-consent.yaml
+- scrollUntilVisible:
+    element: "Weight"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Weight"
+- inputText: "103"
+- tapOn: "Body Mass Index"
+- scrollUntilVisible:
+    element:
+      id: "formSubmit"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: "formSubmit"
+- extendedWaitUntil:
+    visible: "Form sent.|Saved on this phone.*"
+    timeout: 30000
+- takeScreenshot: .claude/screenshots/consent-04-second-saved
+
+- runFlow:
+    when:
+      true: ${OFFLINE == 'true'}
+    commands:
+      - runFlow:
+          file: subflows/set-offline-mode.yaml
+          env:
+            STATE: "OFF"
+      - tapOn:
+          id: "offline-retry-button"
+      - extendedWaitUntil:
+          visible: "No forms queued. You are all caught up!"
+          timeout: 60000
+      - takeScreenshot: .claude/screenshots/consent-05-synced

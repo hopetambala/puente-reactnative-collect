@@ -2,6 +2,7 @@ import PuenteLogo from "@app/assets/graphics/static/Logo-Black.svg";
 import { ThemeContext } from "@context/theme.context";
 import { Ionicons } from "@expo/vector-icons";
 import I18n from "@modules/i18n";
+import { chooseLanguage } from "@modules/i18n/language";
 import { clearOnboardingStep,getOnboardingStep, setHasSeenOnboarding, setOnboardingStep } from "@modules/settings";
 import { spacing, typography } from "@modules/theme";
 import { useCameraPermissions } from "expo-camera";
@@ -625,7 +626,7 @@ function StepLanguage({ onNext, onBack }) {
 
   const handleLanguageSelect = (code) => {
     setSelectedLanguage(code);
-    I18n.locale = code;
+    chooseLanguage(code);
     triggerHaptic("Medium");
   };
 
