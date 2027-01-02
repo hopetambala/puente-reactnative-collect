@@ -1,10 +1,10 @@
 {
   "global": {
-    "yes": "Si",
+    "yes": "Sí",
     "no": "No",
-    "notSure": "No esta seguro",
+    "notSure": "No está seguro/a",
     "other": "Otro",
-    "submit": "Entrega",
+    "submit": "Enviar",
     "saveRecord": "Guardar Registro",
     "fName": "Primer Nombre",
     "lName": "Apellido",
@@ -15,7 +15,7 @@
     "error": "Error",
     "success": "¡Éxito!",
     "ok": "OK",
-    "emptyForm": "Forma vacía",
+    "emptyForm": "Formulario vacío",
     "back": "Regresar",
     "pleaseTryAgain": "Inténtelo de nuevo",
     "loadMore": "Cargar más",
@@ -26,21 +26,21 @@
     "done": "Listo"
   },
   "signUp": {
-    "firstName": "Nombre de verdadero",
+    "firstName": "Nombre",
     "lastName": "Apellido",
-    "email": "Correo electronico",
+    "email": "Correo electrónico",
     "phoneNumber": "Número de teléfono",
     "password": "Contraseña",
     "password2": "Ingrese la contraseña de nuevo",
     "organization": "Organización",
     "termsOfService": {
-      "view": "Ver los términos y el servicio",
-      "acknoledgement": "Al marcar esta casilla, reconozco que he leído y comprendido los Términos y el acuerdo de servicio."
+      "view": "Ver los términos del servicio",
+      "acknoledgement": "Al marcar esta casilla, reconozco que he leído y comprendido los términos del servicio."
     },
     "submit": "Enviar",
     "toEnglish": "Cambiar el idioma al inglés",
     "toSpanish": "Cambiar el idioma al español",
-    "errorTerms": "Error, se deben acordar los términos y el servicio",
+    "errorTerms": "Error, debe aceptar los términos del servicio.",
     "errorPassword": "Error, sus contraseñas no coinciden.",
     "usernameError": "Intento de registro fallido.\n\nEs posible que haya intentado registrarse con un nombre de usuario (correo electrónico/número de teléfono) que ya está registrado con otra cuenta.\n\nComuníquese con su supervisor si cree que esto es un error.",
     "confirmViaEmail": "¿Enviar confirmación por correo electrónico?",
@@ -55,12 +55,12 @@
   },
   "signIn": {
     "user": "Nombre de usuario",
-    "username": "Número de teléfono o Correo electronico ",
+    "username": "Número de teléfono o correo electrónico",
     "password": "Contraseña",
     "showPassword": "Mostrar contraseña",
     "login": "Iniciar sesión",
     "signUpLink": "¡Regístrese!",
-    "deleteCreds": "Eliminar usuario",
+    "deleteCreds": "Borrar usuario y contraseña",
     "noAccount": "¿No tiene una cuenta?",
     "puente2020": "Puente 2020 |",
     "termsConditions": "Términos y condiciones",
@@ -75,12 +75,12 @@
       "resetSuccess": "Su enlace de restablecimiento de contraseña se ha enviado a su correo electrónico. Por favor revise su correo electrónico para cambiar su contraseña.",
       "resetError": "Hubo un error al enviar el enlace para restablecer la contraseña. Asegúrese de haber ingresado su correo electrónico correctamente. Puede intentarlo de nuevo haciendo clic en el botón de abajo. Si cree que el correo electrónico es correcto, comuníquese con su gerente.",
       "tryAgain": "Intentar de nuevo",
-      "backToSignIn": "Volver a iniciar sesión"
+      "backToSignIn": "Volver al inicio de sesión"
     },
     "credentialsModal": {
-      "useCreds": "¿Le gustaría guardar su usuario y contraseña?"
+      "useCreds": "¿Le gustaría usar su usuario y contraseña guardados?"
     },
-    "unableLogin": "No puede iniciar sesión",
+    "unableLogin": "No se pudo iniciar sesión",
     "usernamePasswordIncorrect": "Su nombre de usuario o contraseña pueden ser incorrectos. Vuelva a intentarlo.",
     "offlineLoginError": "Está sin conexión. Iniciar sesión requiere conexión a internet, por lo que no se puede iniciar sesión sin conexión. Por favor, conéctese a internet e inténtelo de nuevo.",
     "invalidSessionToken": "Su sesión ha expirado. Inicie sesión de nuevo.",
@@ -141,15 +141,15 @@
     "occupation": "Ocupación",
     "educationLevel": {
       "label": "Nivel de Educación",
-      "lessPrim": "No termino la primaria",
-      "prim": "Termino la primaria",
-      "hs": "Termino la escuela secundaria",
-      "someHS": "Algún instituto",
+      "lessPrim": "No terminó la primaria",
+      "prim": "Terminó la primaria",
+      "hs": "Terminó la escuela secundaria",
+      "someHS": "No terminó la escuela secundaria",
       "college": "Universidad terminada",
       "someCollege": "Alguna educación superior",
       "technicalCourse": "Curso técnico"
     },
-    "cedulaNumber": "Número de cedula",
+    "cedulaNumber": "Número de cédula",
     "location": "Ubicación",
     "province": "Provincia",
     "insurance": "Seguro",
@@ -158,7 +158,7 @@
     "clinicProvider": "Proveedor de la clínica",
     "latitude": "Latitud",
     "longitude": "Longitud",
-    "household": "Casa",
+    "household": "Hogar",
     "subcounty": "Sub-condado",
     "region": "Región",
     "country": "País",
@@ -184,14 +184,14 @@
       "HouseRepairs": "Reparaciones de la casa",
       "education": "Educación",
       "sports": "Deportes",
-      "sanitation": "Sanemiento",
+      "sanitation": "Saneamiento",
       "communityAwareness": "Concientización comunitaria"
     },
     "waterAccess": {
       "label": "Acceso al agua",
       "everyday": "Todos los días",
-      "4_6": "4-6 dias por semana",
-      "2_3": "2-3 dias por semana",
+      "4_6": "4-6 días por semana",
+      "2_3": "2-3 días por semana",
       "1perWeek": "Menor o igual a 1 día a la semana",
       "1perMonth": "1 día al mes",
       "never": "Nunca"
@@ -199,7 +199,7 @@
     "typeOfWater": {
       "label": "Tipo de agua que toma",
       "bottled": "Embotellada",
-      "tap": "Llave",
+      "tap": "De la llave",
       "filtered": "Filtrada"
     },
     "bathroomAccess": {
@@ -211,7 +211,7 @@
     "latrineAccess": "Acceso a letrinas",
     "clinicAccess": {
       "label": "Acceso a la clínica",
-      "Clinic": "Clinica/centro médico",
+      "Clinic": "Clínica/centro médico",
       "Polyclinic": "Policlínica",
       "Hospital": "Hospital",
       "None": "Ninguno"
@@ -225,7 +225,7 @@
       "TwiceAWeek": "2 veces a la semana",
       "OnceOrTwiceAMonth": "1-2 veces al mes"
     },
-    "trashBetweenPickups": "¿Dónde deja su basura al momento de ser recogida?",
+    "trashBetweenPickups": "¿Dónde deja la basura entre una recogida y otra?",
     "houseOwnership": {
       "label": "¿Esta casa es propia?",
       "Own": "Propia",
@@ -262,7 +262,7 @@
       "zinc": "Zinc",
       "wood": "Madera",
       "woodAndBlock": "Madera y Block",
-      "block": "Cuadra",
+      "block": "Block",
       "brick": "Ladrillo",
       "clay": "Arcilla",
       "woodAndZinc": "Madera y Zinc"
@@ -283,8 +283,8 @@
     },
     "numberIndividualsHouse": "Número de personas que viven en la casa",
     "numberChildrenUnder5": {
-      "label": "Número de niños menores de 5 años que viven en esta casa",
-      "under_5": "Bajo 5",
+      "label": "¿Viven en la casa niños de los siguientes grupos de edad?",
+      "under_5": "Menos de 5",
       "6_12": "6-12",
       "13_18": "13-18",
       "under_5_textQuestion": "¿Cuántos niños menores de 5 años?",
@@ -300,8 +300,8 @@
     "doctor": "¿Ha visto a un médico por este problema?",
     "statusOfHealth": {
       "label": "Estado de salud",
-      "receivingNoSupport": "Recibir tratamiento o atención de seguimiento | No se necesita apoyo",
-      "receivingSupport": "Recibir tratamiento o atención de seguimiento | Se necesita apoyo",
+      "receivingNoSupport": "Recibiendo tratamiento o atención de seguimiento | No se necesita apoyo",
+      "receivingSupport": "Recibiendo tratamiento o atención de seguimiento | Se necesita apoyo",
       "awaitingNoSupport": "En espera de tratamiento o atención de seguimiento | No se necesita apoyo",
       "noTreatmentSupport": "Sin tratamiento | Se necesita apoyo"
     },
@@ -318,18 +318,18 @@
       "nutritionIssues": "Problema de nutrición",
       "---": "---"
     },
-    "partOfBodyDescription": "Descripción de parte del cuerpo",
+    "partOfBodyDescription": "Descripción de la parte del cuerpo",
     "duration": {
       "label": "Duración",
       "lastMonth": "En el último mes",
-      "lastYear": "Dentro del año pasado",
+      "lastYear": "En el último año",
       "last5Years": "En los últimos 5 años",
-      "past5Years": "Últimos 5 años"
+      "past5Years": "Hace más de 5 años"
     },
     "problemSuddenness": {
-      "label": "Problema repentino",
-      "suddenTrauma": "Repentina y debido a un trauma",
-      "suddenNoTrauma": "Repentina pero no por un trauma",
+      "label": "Inicio del problema",
+      "suddenTrauma": "Repentino y debido a un trauma",
+      "suddenNoTrauma": "Repentino, pero no por un trauma",
       "gradually": "Gradualmente"
     },
     "progressionOfCondition": {
@@ -339,43 +339,43 @@
       "constant": "Constante"
     },
     "generalHealthConsult": "¿Se requiere una consulta de salud general?",
-    "surgicalRequired": "¿Necesidad quirúrgica requerida?",
+    "surgicalRequired": "¿Se requiere cirugía?",
     "yourGuess": "Su suposición",
     "immediateFollowupRequired": "¿Se requiere seguimiento inmediato?",
     "plan": "Plan"
   },
   "vitals": {
-    "name": "Partes Vitales",
+    "name": "Signos vitales",
     "height": "Altura",
     "inches": "Pulgadas",
     "weight": "Peso",
     "pounds": "Libras",
-    "bmi": "Indice de masa corporal",
+    "bmi": "Índice de masa corporal",
     "temp": "Temperatura",
     "celsius": "°Celsius",
     "pulse": "Pulso",
     "bpm": "Latidos por minuto",
     "respRate": "Frecuencia respiratoria",
-    "breathspm": "espiras por minuto",
+    "breathspm": "Respiraciones por minuto",
     "bloodPressure": {
-      "label": "Presion sanguinia",
-      "systolic": "Sistólico",
-      "diastolic": "Diastólico"
+      "label": "Presión arterial",
+      "systolic": "Sistólica",
+      "diastolic": "Diastólica"
     },
-    "bloodOxygen": "Saturacion de oxígeno en la sangre",
+    "bloodOxygen": "Saturación de oxígeno en la sangre",
     "mmHg": "mm Hg",
-    "bloodSugar": "Nivel de azucar",
+    "bloodSugar": "Glucosa en la sangre en ayunas",
     "mgdL": "mg/dL",
     "hemoglobinLevels": "Niveles de hemoglobina",
-    "hemoglobinA1c": "Hemoglobina de A1c",
+    "hemoglobinA1c": "Hemoglobina A1c (HbA1c)",
     "gdL": "g/dL",
     "pain": "Nivel de dolor"
   },
   "supplementaryForms": {
-    "attachResident": "Adjuntar una residente de la comunidad"
+    "attachResident": "Adjuntar un residente de la comunidad"
   },
   "assetForms": {
-    "attachForm": "Adjuntar una forma y un activo",
+    "attachForm": "Adjuntar un formulario y un activo",
     "createAsset": "Crear un activo"
   },
   "forms": {
@@ -384,7 +384,7 @@
     "offlineBanner": "Está sin conexión. Los formularios se guardan en este teléfono. Envíelos desde la pestaña Sin conexión cuando tenga señal.",
     "suggestedForms": "Formularios siguientes sugeridos",
     "viewGallery": "Ver galería de formularios",
-    "returnHome": "Volver a casa"
+    "returnHome": "Volver al inicio"
   },
   "gdpr": {
     "consentForm": "Formulario de consentimiento",
@@ -397,11 +397,11 @@
   "dataCollection": {
     "collectData": "Recopilar datos",
     "manageAssets": "Gestionar activos",
-    "newRecord": "Nuevo record",
+    "newRecord": "Nuevo registro",
     "newAsset": "Nuevo activo",
     "findRecord": "Buscar registro",
     "viewAll": "Ver todos los formularios",
-    "viewAssets": "Ver todos los activo",
+    "viewAssets": "Ver todos los activos",
     "back": "Atrás"
   },
   "home": {
@@ -436,10 +436,10 @@
     "smallCards": {
       "residentID": "Identificación de residente",
       "environmental": "Medio ambiente",
-      "history": "Historia",
+      "history": "Historial",
       "medical": "Médica",
       "evaluation": "Evaluación",
-      "vitals": "Partes vitales"
+      "vitals": "Signos vitales"
     }
   },
   "findResident": {
@@ -457,7 +457,7 @@
         "city": "Ciudad:",
         "community": "Comunidad:",
         "province": "Provincia:",
-        "license": "Número de licencia:"
+        "license": "Número de cédula:"
       },
       "forms": {
         "completedForms": "Formularios completados",
@@ -469,7 +469,7 @@
         "editProfile": "Editar perfil",
         "demographics": "Demografía",
         "forms": "Formularios",
-        "household": "Casa",
+        "household": "Hogar",
         "goBack": "Volver a la búsqueda de registros"
       },
       "viewRecordHistory": "Ver historial de registros"
@@ -484,7 +484,7 @@
   "householdManager": {
     "createHousehold": "Crear un nuevo hogar",
     "linkIndividual": "Vincular ID con un hogar existente",
-    "household": "Casa",
+    "household": "Hogar",
     "householdManager": "Administrador del hogar",
     "relationshipHousehold": "¿Cuál es su función / relación en el hogar?",
     "linked": "Vinculada",
@@ -506,15 +506,15 @@
     "ok": "Okay",
     "success": "¡Éxito!",
     "justSubmitted": "Usted acaba de enviar",
-    "form": "formar!",
-    "forms": "formas!",
+    "form": "formulario.",
+    "forms": "formularios.",
     "offline": "Sin conexión",
     "online": "En línea",
     "retry": "Reintentar",
     "sessionExpired": "Sesión expirada. Por favor inicie sesión de nuevo."
   },
   "languagePicker": {
-    "english": "Ingles",
+    "english": "Inglés",
     "spanish": "Español",
     "creole": "Kreyòl"
   },
@@ -612,7 +612,7 @@
     "back": "Atrás"
   },
   "feedback": {
-    "feedback": "Realimentación",
+    "feedback": "Comentarios",
     "enterFeedback": "Ingrese sus comentarios en la entrada a continuación y presione el botón \"Enviar comentarios\". Esto lo redireccionará a su correo electrónico donde puede enviar sus comentarios.",
     "sendMail": "Enviar correo",
     "typeFeedback": "Escriba sus comentarios aquí ..."
@@ -672,11 +672,11 @@
     "ResidentID": "Identificación de residente",
     "EnvironmentalHealth": "Salud Ambiental",
     "MedicalEvaluation": "Evaluación Médica",
-    "Vitals": "Partes vitales"
+    "Vitals": "Signos Vitales"
   },
   "submissionError": {
     "error": "¡ERROR!\n\nSu formulario no ha sido enviado. Vuelva a intentarlo o comuníquese con su supervisor si el problema persiste.",
-    "geolocation": "SE ACABÓ EL TIEMPO!\n\nNo se pudo recuperar la geolocalización de su teléfono. Inténtelo de nuevo"
+    "geolocation": "¡SE ACABÓ EL TIEMPO!\n\nNo se pudo recuperar la geolocalización de su teléfono. Inténtelo de nuevo"
   },
   "dataAnalysis": {
     "welcome": "Bienvenido a la página de análisis de datos."
@@ -687,10 +687,10 @@
     "offline": "Actualmente está sin conexión. Vuelva a consultar cuando esté conectado a Internet.",
     "idForms": "Formularios de identificación",
     "envHealthForms": "Formularios de salud ambiental",
-    "vitalsForms": "Formas vitales",
+    "vitalsForms": "Formularios de signos vitales",
     "customForms": "Formularios personalizados",
     "assetForms": "Formularios de activos",
-    "back": "atrás"
+    "back": "Atrás"
   },
   "theme": {
     "title": "Tema",
