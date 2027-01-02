@@ -4,8 +4,9 @@ import LanguagePicker, {
   OFFERED_LANGUAGE_KEYS,
 } from "@impacto-design-system/Extensions/LanguagePicker";
 import TermsModal from "@impacto-design-system/Extensions/TermsModal";
-import { deleteData, getData } from "@modules/async-storage";
+import { deleteData } from "@modules/async-storage";
 import I18n from "@modules/i18n";
+import { chooseLanguage } from "@modules/i18n/language";
 import checkOnlineStatus from "@modules/offline";
 import { spacing, typography } from "@modules/theme";
 import { MOTION_TOKENS } from "@modules/utils/animations";
@@ -55,7 +56,7 @@ function SignIn({ navigation, route }) {
   const theme = useTheme();
   const [checked, setChecked] = useState(false);
   // The language the app is ACTUALLY rendering in, not a guess. Collect picks
-  // its locale from the device at launch (modules/i18n), so a hardcoded "en"
+  // its locale at launch, from the saved choice or the device, so a hardcoded "en"
   // here put a button reading "Ingles" above a sign-in screen rendered entirely
   // in Spanish -- telling a surveyor the app is in a language it is not in.
   //
@@ -128,21 +129,6 @@ function SignIn({ navigation, route }) {
   );
 
   useEffect(() => {
-    async function checkLanguage() {
-      const currentLocale = await getData("locale").catch(() => null);
-
-      if (
-        currentLocale !== "en" &&
-        currentLocale !== null &&
-        currentLocale !== undefined
-      ) {
-        handleLanguage(currentLocale);
-      }
-    }
-    checkLanguage();
-  }, []);
-
-  useEffect(() => {
     // Show success message if user just registered
     if (route?.params?.registered) {
       Alert.alert(
@@ -185,7 +171,7 @@ function SignIn({ navigation, route }) {
 
   const handleLanguage = (lang) => {
     setLanguage(lang);
-    I18n.locale = lang;
+    chooseLanguage(lang);
   };
 
   const handleTermsModal = () => {

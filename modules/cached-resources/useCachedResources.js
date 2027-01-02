@@ -1,3 +1,4 @@
+import { applySavedLanguage } from "@modules/i18n/language";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect } from "react";
 
@@ -9,6 +10,7 @@ export default function useCachedResources() {
     async function loadResourcesAndDataAsync() {
       try {
         // SplashScreen.preventAutoHideAsync();
+        await applySavedLanguage();
       } catch (e) {
         // We might want to provide this error information to an error reporting service
         // console.warn(e);

@@ -1,6 +1,6 @@
-import { getData, storeData } from "@modules/async-storage";
 import I18n from "@modules/i18n";
-import React, { useEffect, useMemo, useState } from "react";
+import { chooseLanguage } from "@modules/i18n/language";
+import React, { useMemo, useState } from "react";
 import { View } from "react-native";
 import { Button, Text, useTheme } from "react-native-paper";
 
@@ -10,22 +10,12 @@ function Language() {
   const theme = useTheme();
   const styles = useMemo(() => createSettingsStyles(theme), [theme]);
 
-  useEffect(() => {
-    async function setUserInformation() {
-      const currentLocale = await getData("locale");
-      setLanguage(currentLocale);
-    }
-    setUserInformation();
-  }, [updated]);
+  // The language on screen, so the tick can never name a different one.
+  const [language, setLanguage] = useState(I18n.locale);
 
-  const [language, setLanguage] = useState("");
-  const [updated, setUpdated] = useState(false);
-
-  const handleLanguage = async (lang) => {
+  const handleLanguage = (lang) => {
     setLanguage(lang);
-    await storeData(lang, "locale");
-    setUpdated(true);
-    I18n.locale = lang;
+    chooseLanguage(lang);
   };
 
   const languages = [

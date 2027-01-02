@@ -1,6 +1,7 @@
 import { UserContext } from '@app/context/auth.context';
 import SignIn from '@app/domains/Auth/SignIn';
-import { render } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, render } from '@testing-library/react-native';
 import React from 'react';
 
 jest.mock('@app/assets/graphics/static/Logo-Black.svg', () => 'PuenteLogo');
@@ -105,5 +106,16 @@ describe('the language picker reflects the language the app is in', () => {
 
   it('still starts on English on an English device', () => {
     expect(languageShownByThePicker('en')).toBe('en');
+  });
+
+  // Chosen here and nowhere else, it was gone the next time the app opened.
+  it('keeps the language chosen on this screen for next time', async () => {
+    renderSignIn();
+
+    await act(async () => { capturedLanguagePickerProps.onChangeLanguage('hk'); });
+
+    expect(I18n.locale).toBe('hk');
+    expect(capturedLanguagePickerProps.language).toBe('hk');
+    expect(await AsyncStorage.getItem('locale')).toBe(JSON.stringify('hk'));
   });
 });
