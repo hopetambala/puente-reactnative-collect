@@ -1,0 +1,12 @@
+Please focus on these changes:
+
+• Open any resident, health or custom form. Confirm the consent screen appears first. Save the form, then open another from "Suggested next forms" and confirm consent is asked again.
+• In Find Records, search for a resident by first and last name together, in either order. Try it again with no connection, and from the resident search inside a form.
+• Choose Spanish or Haitian Creole in Settings. Close the app completely and open it again. Confirm it is still in that language.
+• In Spanish and Haitian Creole, read through Vitals, Medical Evaluation and Environmental Health. Confirm the questions and answers make sense.
+• With no connection, save a resident and one form about that resident. Confirm the app says they are saved on this phone. Reconnect, open the Offline tab and tap Retry. Confirm both arrive once.
+• Edit a saved resident and confirm the changes are kept.
+• Install this over the version you already have. Confirm you are still signed in and your records are there.
+• Run a general smoke test: sign in, create a resident, complete a form, attach a photo or location when appropriate, and sync.
+
+When reporting an issue, include the device model, iOS version, organization, connection state, and exact steps to reproduce.

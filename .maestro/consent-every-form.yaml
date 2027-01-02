@@ -50,7 +50,8 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
       notVisible: "Resident ID"
     commands:
       - swipe:
-          from: "Environmental Health|Medical Evaluation"
+          # Not Environmental Health: on an iPhone it is nearly off the edge here.
+          from: "Medical Evaluation"
           direction: RIGHT
           duration: 500
       - waitForAnimationToEnd
@@ -99,12 +100,21 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
     centerElement: true
 - tapOn: "Weight"
 - inputText: "103"
-- tapOn: "Body Mass Index"
+# Close the keyboard: on an iPhone it covers Submit.
+- scrollUntilVisible:
+    element: "Systolic"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: "Blood Pressure"
 - scrollUntilVisible:
     element:
       id: "formSubmit"
     direction: DOWN
     timeout: 60000
+# The button counts as visible while the floating tab bar still covers it.
+- scroll
+- waitForAnimationToEnd
 - tapOn:
     id: "formSubmit"
 - extendedWaitUntil:

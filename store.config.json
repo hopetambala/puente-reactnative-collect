@@ -1,7 +1,7 @@
 {
   "configVersion": 0,
   "apple": {
-    "version": "15.8.0",
+    "version": "15.9.0",
     "copyright": "2026 Puente Desarrollo Internacional",
     "release": {
       "phasedRelease": true
@@ -11,7 +11,7 @@
         "title": "Puente Collect",
         "subtitle": "Offline field data collection",
         "description": "Collect household surveys offline, in English or Spanish.\n\nPuente Collect is the phone app for community health workers (CHWs) and partner organizations who survey households. It works with Puente Manage, the website where organizations build forms and review records.\n\nWith Puente Collect you can:\n• Fill in surveys without signal. They stay on your phone until you send them.\n• Use ready-made forms for medical evaluations, vital signs and environmental health.\n• Use your organization's own forms, built in Puente Manage.\n• Save each household's location and add a photo.\n• Find a resident you have already visited and add to their record.\n• Show the resident a consent form before you start.\n\nThe app also comes in Haitian Creole.\n\nAbout Puente\nPuente Desarrollo Internacional is a 501(c)(3) nonprofit founded in 2018 and based in Constanza, Dominican Republic. Puente means \"bridge\" in Spanish, and that is our work: we connect data and development. We train local residents to survey their own communities with Puente Collect, review the results with partner organizations in Puente Manage, and bring in partners to fund the projects residents choose, from bathrooms and clean water to monthly health visits. Since 2023–24, our team in the Dominican Republic has been run by Dominicans.\n\nQuestions? Write to info@puente-dr.org.",
-        "releaseNotes": "Updated for the newest iPhones\n\n• This version is built for the newest iOS. It needs iOS 16.4 or later.\n\nEasier to use with VoiceOver\n\n• The consent box is now read aloud, along with whether it is checked.\n• Additional maintenance and reliability improvements.\n\nThank you for the work you do in your community!",
+        "releaseNotes": "Find people by their full name\n\n• Type a first and last name together, in either order, with or without a connection.\n\nConsent for every form\n\n• The app asks for consent before every form and saves when it was given.\n\nClearer in Spanish and Haitian Creole\n\n• We corrected questions and answers in both languages.\n• The language you choose now stays after you close the app.\n\nThank you for the work you do in your community!",
         "keywords": [
           "survey",
           "offline",
