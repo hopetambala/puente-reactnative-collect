@@ -115,6 +115,7 @@ function IdentificationFormWrapper({
   onSaved,
   surveyingUser,
   surveyingOrganization,
+  consentGivenAt,
   editMode,
   existingRecord,
   navigation,
@@ -247,7 +248,7 @@ function IdentificationFormWrapper({
         parseClass: "SurveyData",
         parseUser: user.objectId,
         photoFile,
-        localObject: formObject,
+        localObject: { ...formObject, consentGivenAt },
       };
 
       const surveyee = await postIdentificationForm(postParams);

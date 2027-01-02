@@ -342,6 +342,34 @@ describe('SupplementaryForm Edit Mode - RED-GREEN TDD', () => {
     });
   });
 
+  // Consent belongs to the day the form was filled in. Correcting an answer
+  // later is not a new consent, and the old one is not an answer.
+  describe('consent when a record is edited', () => {
+    test.each([
+      ['custom', { fields: [{ title: 'userName', answer: 'John Smith' }] }],
+      ['vitals', { bloodPressure: '120/80' }],
+    ])('is left as it was on a %s record', async (selectedForm, answers) => {
+      updateObjectInClass.mockClear();
+      updateObjectInClass.mockResolvedValue({});
+
+      const { getByTestId } = renderWithContext(
+        <SupplementaryForm
+          editMode
+          existingRecord={{ objectId: 'form-123', consentGivenAt: '2027-01-01T12:00:00.000Z', ...answers }}
+          selectedForm={selectedForm}
+          surveyee={mockSurveyee}
+          surveyingUser="Test User"
+          surveyingOrganization="Test Org"
+          navigation={mockNavigation}
+        />
+      );
+      fireEvent.press(getByTestId('formSubmit'));
+
+      await waitFor(() => expect(updateObjectInClass).toHaveBeenCalled());
+      expect(JSON.stringify(updateObjectInClass.mock.calls[0][2])).not.toContain('consentGivenAt');
+    });
+  });
+
   describe('GREEN: Dual mode submission', () => {
     test('should NOT call postSupplementaryForm in edit mode', async () => {
       updateObjectInClass.mockResolvedValue({});
