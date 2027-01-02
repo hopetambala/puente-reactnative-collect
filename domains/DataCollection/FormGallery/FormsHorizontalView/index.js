@@ -49,37 +49,37 @@ function FormsHorizontalView({
         <Text style={styles.mediumHeader}>{header}</Text>
       </View>
     )}
-    <ScrollView horizontal>
-      {safeForms.map((form, index) => (
-        <Animated.View
-          key={form.objectId || form.name}
-          entering={ListItemEntrance
-            .delay(MOTION_TOKENS.duration.substantial + index * 50)
-            .duration(MOTION_TOKENS.duration.base)}
-        >
-          <ModernCard
-            style={layout.cardSmallStyle}
-            onPress={() => navigateToCustomForm(form)}
-            onLongPress={pinForm ? () => pinForm(form) : undefined}
+    {safeForms.length > 0 ? (
+      <ScrollView horizontal>
+        {safeForms.map((form, index) => (
+          <Animated.View
+            key={form.objectId || form.name}
+            entering={ListItemEntrance
+              .delay(MOTION_TOKENS.duration.substantial + index * 50)
+              .duration(MOTION_TOKENS.duration.base)}
           >
-            <View style={styles.cardContainer}>
-              <View style={styles.textContainer}>
-                <Text style={styles.text}>{form.name}</Text>
+            <ModernCard
+              style={layout.cardSmallStyle}
+              onPress={() => navigateToCustomForm(form)}
+              onLongPress={pinForm ? () => pinForm(form) : undefined}
+            >
+              <View style={styles.cardContainer}>
+                <View style={styles.textContainer}>
+                  <Text style={styles.text}>{form.name}</Text>
+                </View>
               </View>
-            </View>
-          </ModernCard>
-        </Animated.View>
-      ))}
-      {safeForms.length < 1 && (
-        <View style={layout.screenRow}>
-          <ModernCard key="no-custom-forms">
-            <View style={hViewInlineStyles.noCustomFormsCard}>
-              <Text>{"📋  "}{I18n.t("formsGallery.noCustomForms")}</Text>
-            </View>
-          </ModernCard>
+            </ModernCard>
+          </Animated.View>
+        ))}
+      </ScrollView>
+    ) : (
+      // Outside the horizontal ScrollView, where text never wraps.
+      <ModernCard>
+        <View style={hViewInlineStyles.noCustomFormsCard}>
+          <Text>{"📋  "}{I18n.t("formsGallery.noCustomForms")}</Text>
         </View>
-      )}
-    </ScrollView>
+      </ModernCard>
+    )}
   </View>
 }
 
