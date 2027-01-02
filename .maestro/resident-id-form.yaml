@@ -125,10 +125,10 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 - takeScreenshot: .claude/screenshots/resident-id-09-form-submitted
 
 # After a successful save, IdentificationFormWrapper calls setSelectedForm("") which renders
-# the Forms success page — a full screen with SVG, "Form successfully submitted" headline,
-# "Great job, grab yourself a coffee" subtitle, and "View Forms Gallery" / "Return Home" CTAs.
+# the Forms success page — a full screen with SVG, "Form sent." headline,
+# and "View Forms Gallery" / "Return Home" CTAs.
 # This is a stable static page (not a dismissable toast), so extendedWaitUntil is reliable.
 - extendedWaitUntil:
-    visible: "Form successfully submitted"
+    visible: "Form sent."
     timeout: 10000
 - takeScreenshot: .claude/screenshots/resident-id-10-form-success

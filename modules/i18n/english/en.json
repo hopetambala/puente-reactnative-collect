@@ -379,10 +379,9 @@
     "createAsset": "Create an Asset"
   },
   "forms": {
-    "successfullySubmitted": "Form successfully submitted",
+    "successfullySubmitted": "Form sent.",
     "savedOffline": "Saved on this phone. To send it, open the Offline tab and tap Retry.",
     "offlineBanner": "You're offline. Records will save and sync automatically.",
-    "grabCoffee": "Great job, grab yourself a coffee",
     "suggestedForms": "Suggested next forms",
     "viewGallery": "View Forms Gallery",
     "returnHome": "Return Home"

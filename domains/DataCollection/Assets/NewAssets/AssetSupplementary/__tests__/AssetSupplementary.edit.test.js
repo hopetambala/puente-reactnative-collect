@@ -353,7 +353,7 @@ describe('Asset Forms Edit Mode - RED-GREEN TDD', () => {
       const alert = editAsset();
 
       await waitFor(() => expect(mockNavigation.goBack).toHaveBeenCalled());
-      expect(alert.mock.calls).toEqual([[expect.stringMatching(/successfully submitted/i)]]);
+      expect(alert.mock.calls).toEqual([[expect.stringMatching(/form sent/i)]]);
     });
   });
 

@@ -379,10 +379,9 @@
     "createAsset": "Kreye yon Byen"
   },
   "forms": {
-    "successfullySubmitted": "Fòm soumèt avèk siksè",
+    "successfullySubmitted": "Fòm nan voye.",
     "savedOffline": "Sove sou telefòn sa a. Pou voye l, ouvri onglet San entènèt epi peze Eseye ankò.",
     "offlineBanner": "Ou pa gen koneksyon. Dosye yo pral sove epi senkronize otomatikman.",
-    "grabCoffee": "Gwo travay, pwan tèt ou yon kafe",
     "suggestedForms": "Sijere pwochen fòm yo",
     "viewGallery": "Gade Fòm Galeri",
     "returnHome": "Retounen nan ekran lakay ou"

@@ -29,7 +29,7 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
     env:
       RESIDENT: ${output.resident}
       PHOTO: "false"
-      EXPECT: ".*successfully submitted.*"
+      EXPECT: ".*Form sent.*"
 - takeScreenshot: .claude/screenshots/edit-resident-01-created
 
 # Find them and open the Identification record.
@@ -83,7 +83,7 @@ appId: "${maestro.platform == 'android' ? 'puente.collect' : 'io.ionic.starter12
 - tapOn:
     id: "formSubmit"
 - extendedWaitUntil:
-    visible: "${output.resident} MadeUp .*successfully submitted.*"
+    visible: "${output.resident} MadeUp .*Form sent.*"
     timeout: 60000
 - takeScreenshot: .claude/screenshots/edit-resident-03-saved-message
 

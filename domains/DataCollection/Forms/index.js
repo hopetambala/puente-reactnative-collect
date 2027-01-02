@@ -31,11 +31,6 @@ const inlineStyles = StyleSheet.create({
     fontSize: typography.heading3.fontSize, // typography.size.xl ~25px, using heading3=24px (closest token)
     // TODO(dlite): typography.size.xl (25px) has no exact token match, using heading3.fontSize=24px
   },
-  grabCoffeeText: {
-    fontSize: typography.body2.fontSize, // typography.size.md ~15px, using body2=14px (closest token)
-    marginTop: t.tkDliteSemanticSpacing200, // spacing.xs ~10px, using 200=8px (closest token)
-    marginBottom: t.tkDliteSemanticSpacing200, // spacing.xs ~10px, using 200=8px (closest token)
-  },
   suggestedFormsText: {
     fontSize: typography.body2.fontSize, // typography.size.md ~15px, using body2=14px (closest token)
     marginBottom: t.tkDliteSemanticSpacing200, // spacing.xxs ~5px, using 200=8px (closest token)
@@ -145,11 +140,6 @@ function Forms(props) {
             >
               {waitingMessage ?? I18n.t("forms.successfullySubmitted")}
             </Text>
-            {!waitingMessage && (
-              <Text style={inlineStyles.grabCoffeeText}>
-                {I18n.t("forms.grabCoffee")}
-              </Text>
-            )}
           </Animated.View>
           <View style={layout.container}>
             <Text style={inlineStyles.suggestedFormsText}>

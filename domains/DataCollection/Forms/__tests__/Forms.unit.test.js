@@ -8,6 +8,9 @@
  */
 
 import Forms from '@app/domains/DataCollection/Forms';
+import en from '@modules/i18n/english/en.json';
+import hk from '@modules/i18n/kreyol/hk.json';
+import es from '@modules/i18n/spanish/es.json';
 import { act, render } from '@testing-library/react-native';
 import React from 'react';
 import { ScrollView } from 'react-native';
@@ -99,6 +102,20 @@ describe('Forms', () => {
       const screen = headlineAfterSaving({ objectId: 'abc' });
       expect(screen).toContain('forms.successfullySubmitted');
       expect(screen).not.toContain('forms.savedOffline');
+    });
+
+    it('says nothing more than that the form was sent', () => {
+      const screen = headlineAfterSaving({ objectId: 'abc' });
+      expect(screen).not.toContain('forms.grabCoffee');
+    });
+
+    it.each([
+      ['English', en, 'Form sent.'],
+      ['Spanish', es, 'Formulario enviado.'],
+      ['Kreyòl', hk, 'Fòm nan voye.'],
+    ])('%s says the form was sent', (_language, catalog, message) => {
+      expect(catalog.forms.successfullySubmitted).toBe(message);
+      expect(catalog.forms.grabCoffee).toBeUndefined();
     });
   });
 

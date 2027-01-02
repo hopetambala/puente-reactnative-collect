@@ -379,10 +379,9 @@
     "createAsset": "Crear un activo"
   },
   "forms": {
-    "successfullySubmitted": "Formulario entregado satisfactoriamente",
+    "successfullySubmitted": "Formulario enviado.",
     "savedOffline": "Guardado en este teléfono. Para enviarlo, abra la pestaña Sin conexión y toque Reintentar.",
     "offlineBanner": "Está sin conexión. Los registros se guardarán y sincronizarán automáticamente.",
-    "grabCoffee": "Buen trabajo, tómese un café",
     "suggestedForms": "Formularios siguientes sugeridos",
     "viewGallery": "Ver galería de formularios",
     "returnHome": "Volver a casa"
