@@ -381,7 +381,7 @@
   "forms": {
     "successfullySubmitted": "Form sent.",
     "savedOffline": "Saved on this phone. To send it, open the Offline tab and tap Retry.",
-    "offlineBanner": "You're offline. Records will save and sync automatically.",
+    "offlineBanner": "You're offline. Forms are saved on this phone. Send them from the Offline tab when you have signal.",
     "suggestedForms": "Suggested next forms",
     "viewGallery": "View Forms Gallery",
     "returnHome": "Return Home"
